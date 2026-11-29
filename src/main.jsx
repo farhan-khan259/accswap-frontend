@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -241,11 +241,45 @@ function Header() {
   } = useApp()
   const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState(false)
+  const menuButtonRef = useRef(null)
+  const drawerRef = useRef(null)
   const loc = useLocation()
   useEffect(() => {
     setOpen(false)
     setProfile(false)
   }, [loc.pathname, loc.search])
+  useEffect(() => {
+    if (!open) return
+    document.body.classList.add('mobile-nav-open')
+    const focusable = drawerRef.current?.querySelectorAll('a[href], button')
+    focusable?.[0]?.focus()
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        menuButtonRef.current?.focus()
+        return
+      }
+      if (event.key !== 'Tab' || !focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.classList.remove('mobile-nav-open')
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+  const closeNavigation = () => {
+    setOpen(false)
+    menuButtonRef.current?.focus()
+  }
   const logout = async () => {
     try {
       await post('/auth/logout')
@@ -256,134 +290,241 @@ function Header() {
     }
   }
   return (
-    <header className="topbar">
-      <div className="wrap topbar-inner">
-        <Logo name={site.siteName} media={site.logo} />
-        <nav className={'topnav' + (open ? ' open' : '')} aria-label="Main">
-          <NavLink to="/marketplace">Marketplace</NavLink>
-          <NavLink to="/escrow-services">Escrow</NavLink>
-          <NavLink to="/escrow-fee">Fees</NavLink>
-          <NavLink to="/support">Support</NavLink>
-        </nav>
-        <div className="head-actions">
-          <select
-            aria-label="Display currency"
-            className="header-select"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            title={
-              currency === 'USD'
-                ? 'Display currency'
-                : 'Estimated display rate: 1 USD = ' + rate + ' ' + currency
-            }
-          >
-            {currencies.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <label className="theme-control" title="Appearance">
-            {theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
+    <>
+      <header className="topbar">
+        <div className="wrap topbar-inner">
+          <Logo name={site.siteName} media={site.logo} />
+          <nav className="topnav" aria-label="Main">
+            <NavLink to="/marketplace">Marketplace</NavLink>
+            <NavLink to="/escrow-services">Escrow</NavLink>
+            <NavLink to="/escrow-fee">Fees</NavLink>
+            <NavLink to="/support">Support</NavLink>
+          </nav>
+          <div className="head-actions">
             <select
-              aria-label="Appearance theme"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
+              aria-label="Display currency"
+              className="header-select"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              title={
+                currency === 'USD'
+                  ? 'Display currency'
+                  : 'Estimated display rate: 1 USD = ' + rate + ' ' + currency
+              }
             >
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
+              {currencies.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
             </select>
-          </label>
-          {user ? (
-            <>
-              <Link
-                className="icon-button head-wallet"
-                to="/app/wallet"
-                aria-label="Wallet"
+            <label className="theme-control" title="Appearance">
+              {theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
+              <select
+                aria-label="Appearance theme"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
               >
-                <Wallet size={19} />
-              </Link>
-              <div className="account-menu">
-                <button
-                  className="avatar-button"
-                  aria-expanded={profile}
-                  onClick={() => setProfile(!profile)}
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            {user ? (
+              <>
+                <Link
+                  className="icon-button head-wallet"
+                  to="/app/wallet"
+                  aria-label="Wallet"
                 >
-                  <span className="avatar">{user.name[0]}</span>
-                  <ChevronDown size={15} />
-                  <span className="sr-only">Account</span>
-                </button>
-                {profile && (
-                  <div className="dropdown">
-                    <strong>{user.name}</strong>
-                    <Link to="/app/profile">My profile</Link>
-                    <Link to="/app">Dashboard</Link>
-                    <Link to="/app/listings">My listings</Link>
-                    <Link to="/app/deals">My deals</Link>
-                    <Link to="/app/chat">Messages</Link>
-                    <Link to="/app/wallet">Wallet</Link>
-                    <Link to="/app/wishlist">Wishlist</Link>
-                    <Link to="/app/invoices">Invoices</Link>
-                    <Link to="/app/referrals">Referrals</Link>
-                    <Link to="/app/kyc">Identity verification</Link>
-                    <Link to="/app/support">Support</Link>
-                    <Link to="/app/notifications">Notifications</Link>
-                    <Link to="/app/settings">Settings</Link>
-                    {isStaff(user) && <Link to="/admin">Admin panel</Link>}
-                    <button onClick={logout}>Sign out</button>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : !publicOnly ? (
-            <Link className="signin-head" to="/auth">
-              Log in
-            </Link>
-          ) : null}
-          {!publicOnly && (
-            <Link className="btn btn-primary head-sell" to="/sell">
-              <Plus size={17} /> List a channel
-            </Link>
-          )}
-          <button
-            className="icon-button mobile-menu"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-label="Toggle navigation"
-          >
-            {open ? <X size={24} /> : <Menu size={24} />}
-          </button>
+                  <Wallet size={19} />
+                </Link>
+                <div className="account-menu">
+                  <button
+                    className="avatar-button"
+                    aria-expanded={profile}
+                    onClick={() => setProfile(!profile)}
+                  >
+                    <span className="avatar">{user.name[0]}</span>
+                    <ChevronDown size={15} />
+                    <span className="sr-only">Account</span>
+                  </button>
+                  {profile && (
+                    <div className="dropdown">
+                      <strong>{user.name}</strong>
+                      <Link to="/app/profile">My profile</Link>
+                      <Link to="/app">Dashboard</Link>
+                      <Link to="/app/listings">My listings</Link>
+                      <Link to="/app/deals">My deals</Link>
+                      <Link to="/app/chat">Messages</Link>
+                      <Link to="/app/wallet">Wallet</Link>
+                      <Link to="/app/wishlist">Wishlist</Link>
+                      <Link to="/app/invoices">Invoices</Link>
+                      <Link to="/app/referrals">Referrals</Link>
+                      <Link to="/app/kyc">Identity verification</Link>
+                      <Link to="/app/support">Support</Link>
+                      <Link to="/app/notifications">Notifications</Link>
+                      <Link to="/app/settings">Settings</Link>
+                      {isStaff(user) && <Link to="/admin">Admin panel</Link>}
+                      <button onClick={logout}>Sign out</button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : !publicOnly ? (
+              <Link className="signin-head" to="/auth">
+                Log in
+              </Link>
+            ) : null}
+            {!publicOnly && (
+              <Link className="btn btn-primary head-sell" to="/sell">
+                <Plus size={17} /> List a channel
+              </Link>
+            )}
+            <button
+              ref={menuButtonRef}
+              className="icon-button mobile-menu"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? 'Close navigation' : 'Open navigation'}
+            >
+              {open ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      {open && (
+        <div className="mobile-nav-layer">
+          <button
+            className="mobile-nav-backdrop"
+            onClick={closeNavigation}
+            aria-label="Close navigation"
+          />
+          <aside
+            id="mobile-nav"
+            ref={drawerRef}
+            className="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+          >
+            <div className="mobile-nav-heading">
+              <div>
+                <span className="mobile-nav-kicker">Navigation</span>
+                <h2>Explore Accswap</h2>
+                <p>Find listings, learn about transfers, and get support.</p>
+              </div>
+              <button
+                className="icon-button mobile-nav-close"
+                onClick={closeNavigation}
+                aria-label="Close navigation"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <nav className="mobile-nav-links" aria-label="Main">
+              <NavLink to="/marketplace" onClick={closeNavigation}>
+                <span className="mobile-nav-icon"><Search size={19} /></span>
+                <span className="mobile-nav-copy">
+                  <strong>Marketplace</strong>
+                  <small>Browse creator channels</small>
+                </span>
+              </NavLink>
+              <NavLink to="/escrow-services" onClick={closeNavigation}>
+                <span className="mobile-nav-icon"><Wallet size={19} /></span>
+                <span className="mobile-nav-copy">
+                  <strong>Escrow</strong>
+                  <small>Understand the transfer process</small>
+                </span>
+              </NavLink>
+              <NavLink to="/escrow-fee" onClick={closeNavigation}>
+                <span className="mobile-nav-icon mobile-nav-fee-icon">%</span>
+                <span className="mobile-nav-copy">
+                  <strong>Fees</strong>
+                  <small>Review marketplace pricing</small>
+                </span>
+              </NavLink>
+              <NavLink to="/support" onClick={closeNavigation}>
+                <span className="mobile-nav-icon"><Headphones size={19} /></span>
+                <span className="mobile-nav-copy">
+                  <strong>Support</strong>
+                  <small>Get help with your questions</small>
+                </span>
+              </NavLink>
+            </nav>
+            {!publicOnly && (
+              <Link
+                className="btn btn-primary mobile-nav-cta"
+                to="/sell"
+                onClick={closeNavigation}
+              >
+                <Plus size={17} /> List a channel
+              </Link>
+            )}
+            <p className="mobile-nav-note">
+              Accswap · A marketplace for creator channels
+            </p>
+          </aside>
+        </div>
+      )}
+    </>
   )
 }
 function Footer() {
   const { site } = useApp()
   return (
     <footer className="footer">
-      <div className="wrap footer-inner">
-        <div>
-          <Logo name={site.siteName} media={site.logo} />
-          <p>Marketplace for creator channels.</p>
+      <div className="wrap">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Logo name={site.siteName} media={site.logo} />
+            <p>
+              Discover creator channels, compare listings, and learn about
+              safer marketplace transfers.
+            </p>
+            <Link className="footer-cta" to="/marketplace">
+              Explore marketplace
+            </Link>
+          </div>
+          <div className="footer-column">
+            <h2>Marketplace</h2>
+            <nav aria-label="Marketplace links">
+              <Link to="/marketplace">Browse all</Link>
+              <Link to="/top-sellers">Top sellers</Link>
+              <Link to="/sold-out-channels">Sold listings</Link>
+            </nav>
+          </div>
+          <div className="footer-column">
+            <h2>Resources</h2>
+            <nav aria-label="Resources">
+              <Link to="/how-it-works">How it works</Link>
+              <Link to="/escrow-services">Escrow services</Link>
+              <Link to="/escrow-fee">Fees</Link>
+              <Link to="/blog">Guides</Link>
+            </nav>
+          </div>
+          <div className="footer-column">
+            <h2>Company</h2>
+            <nav aria-label="Company">
+              <Link to="/about">About Accswap</Link>
+              <Link to="/contact">Contact</Link>
+              <Link to="/support">Support</Link>
+            </nav>
+          </div>
+          <div className="footer-column">
+            <h2>Legal</h2>
+            <nav aria-label="Legal">
+              <Link to="/refund">Refund policy</Link>
+              <Link to="/terms">Terms of use</Link>
+              <Link to="/privacy">Privacy policy</Link>
+            </nav>
+          </div>
         </div>
-        <nav aria-label="Footer">
-          <Link to="/marketplace">Marketplace</Link>
-          <Link to="/how-it-works">How it works</Link>
-          <Link to="/escrow-services">Escrow</Link>
-          <Link to="/escrow-fee">Fees</Link>
-          <Link to="/top-sellers">Top sellers</Link>
-          <Link to="/sold-out-channels">Sold listings</Link>
-          <Link to="/blog">Guides</Link>
-          <Link to="/about">About</Link>
-          <Link to="/contact">Contact</Link>
-          <Link to="/refund">Refunds</Link>
-          <Link to="/support">Support</Link>
-          <Link to="/terms">Terms</Link>
-          <Link to="/privacy">Privacy</Link>
-        </nav>
-        <span>
-          © {new Date().getFullYear()} {site.siteName}
-        </span>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} {site.siteName}. All rights reserved.
+          </span>
+          <span>Marketplace for creator channels.</span>
+        </div>
       </div>
     </footer>
   )
@@ -405,41 +546,28 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
-      {publicOnly ? (
-        <nav className="bottom-nav" aria-label="Mobile shortcuts">
-          <NavLink to="/marketplace">
-            <Search size={19} />
-            Explore
-          </NavLink>
-          <NavLink to="/support">
-            <Headphones size={19} />
-            Support
-          </NavLink>
-        </nav>
-      ) : (
-        <nav className="bottom-nav" aria-label="Mobile shortcuts">
-          <NavLink to="/marketplace">
-            <Search size={19} />
-            Explore
-          </NavLink>
-          <NavLink to="/app/chat">
-            <MessageSquare size={19} />
-            Chat
-          </NavLink>
-          <NavLink to="/sell">
-            <Plus size={20} />
-            Sell
-          </NavLink>
-          <NavLink to="/support">
-            <Headphones size={19} />
-            Support
-          </NavLink>
-          <NavLink to={user ? '/app' : '/auth'}>
-            {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}
-            Account
-          </NavLink>
-        </nav>
-      )}
+      <nav className="bottom-nav" aria-label="Mobile shortcuts">
+        <NavLink to="/marketplace">
+          <Search size={19} />
+          Explore
+        </NavLink>
+        <NavLink to="/app/chat">
+          <MessageSquare size={19} />
+          Chat
+        </NavLink>
+        <NavLink to="/sell">
+          <Plus size={20} />
+          Sell
+        </NavLink>
+        <NavLink to="/support">
+          <Headphones size={19} />
+          Support
+        </NavLink>
+        <NavLink to={user ? '/app' : '/auth'}>
+          {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}
+          Account
+        </NavLink>
+      </nav>
     </>
   )
 }
