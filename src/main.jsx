@@ -396,12 +396,6 @@ function Layout() {
       {site.announcement && (
         <div className="announcement">{site.announcement}</div>
       )}
-      {publicOnly && (
-        <div className="announcement">
-          Public preview · Example listings only · Accounts and transactions are
-          disabled
-        </div>
-      )}
       {!publicOnly && startup && (
         <div className="wrap">
           <ErrorBox text={startup} />

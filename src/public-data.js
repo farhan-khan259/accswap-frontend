@@ -1,4 +1,6 @@
-export const publicOnly = import.meta.env.VITE_PUBLIC_ONLY === 'true'
+export const publicOnly =
+  import.meta.env.VITE_PUBLIC_ONLY === 'true' ||
+  (import.meta.env.PROD && import.meta.env.VITE_PUBLIC_ONLY !== 'false')
 
 export const publicSite = {
   siteName: 'Accswap',
