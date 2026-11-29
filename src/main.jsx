@@ -75,6 +75,7 @@ import {
   savePreference,
   themes,
 } from './preferences.js'
+import { publicOnly, publicSite } from './public-data.js'
 
 const initialSite = {
   siteName: 'Accswap',
@@ -89,7 +90,7 @@ const initialSite = {
   methods: {},
 }
 function Provider({ children }) {
-  const [site, setSite] = useState(initialSite)
+  const [site, setSite] = useState(publicOnly ? publicSite : initialSite)
   const [theme, updateTheme] = useState(() =>
     readPreference('theme', themes, 'system'),
   )
@@ -119,7 +120,7 @@ function Provider({ children }) {
     return () => media.removeEventListener('change', apply)
   }, [theme])
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!publicOnly)
   const [favorites, setFavorites] = useState([])
   const [toast, setToast] = useState('')
   const [startup, setStartup] = useState('')
@@ -132,6 +133,7 @@ function Provider({ children }) {
       return account
     })
   useEffect(() => {
+    if (publicOnly) return
     Promise.allSettled([
       refreshSite().catch((error) => setStartup(error.message)),
       refreshUser().catch((error) => setAuthError(error.message)),
@@ -332,14 +334,16 @@ function Header() {
                 )}
               </div>
             </>
-          ) : (
+          ) : !publicOnly ? (
             <Link className="signin-head" to="/auth">
               Log in
             </Link>
+          ) : null}
+          {!publicOnly && (
+            <Link className="btn btn-primary head-sell" to="/sell">
+              <Plus size={17} /> List a channel
+            </Link>
           )}
-          <Link className="btn btn-primary head-sell" to="/sell">
-            <Plus size={17} /> List a channel
-          </Link>
           <button
             className="icon-button mobile-menu"
             onClick={() => setOpen(!open)}
@@ -392,7 +396,13 @@ function Layout() {
       {site.announcement && (
         <div className="announcement">{site.announcement}</div>
       )}
-      {startup && (
+      {publicOnly && (
+        <div className="announcement">
+          Public preview · Example listings only · Accounts and transactions are
+          disabled
+        </div>
+      )}
+      {!publicOnly && startup && (
         <div className="wrap">
           <ErrorBox text={startup} />
         </div>
@@ -401,28 +411,41 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <nav className="bottom-nav" aria-label="Mobile shortcuts">
-        <NavLink to="/marketplace">
-          <Search size={19} />
-          Explore
-        </NavLink>
-        <NavLink to="/app/chat">
-          <MessageSquare size={19} />
-          Chat
-        </NavLink>
-        <NavLink to="/sell">
-          <Plus size={20} />
-          Sell
-        </NavLink>
-        <NavLink to="/support">
-          <Headphones size={19} />
-          Support
-        </NavLink>
-        <NavLink to={user ? '/app' : '/auth'}>
-          {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}
-          Account
-        </NavLink>
-      </nav>
+      {publicOnly ? (
+        <nav className="bottom-nav" aria-label="Mobile shortcuts">
+          <NavLink to="/marketplace">
+            <Search size={19} />
+            Explore
+          </NavLink>
+          <NavLink to="/support">
+            <Headphones size={19} />
+            Support
+          </NavLink>
+        </nav>
+      ) : (
+        <nav className="bottom-nav" aria-label="Mobile shortcuts">
+          <NavLink to="/marketplace">
+            <Search size={19} />
+            Explore
+          </NavLink>
+          <NavLink to="/app/chat">
+            <MessageSquare size={19} />
+            Chat
+          </NavLink>
+          <NavLink to="/sell">
+            <Plus size={20} />
+            Sell
+          </NavLink>
+          <NavLink to="/support">
+            <Headphones size={19} />
+            Support
+          </NavLink>
+          <NavLink to={user ? '/app' : '/auth'}>
+            {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}
+            Account
+          </NavLink>
+        </nav>
+      )}
     </>
   )
 }
@@ -524,63 +547,76 @@ function App() {
           <Route path="terms" element={<Policy kind="terms" />} />
           <Route path="privacy" element={<Policy kind="privacy" />} />
           <Route path="support" element={<SupportPublic />} />
-          <Route path="auth" element={<Auth />} />
-          <Route path="login" element={<Auth initialMode="login" />} />
-          <Route path="signup" element={<Auth initialMode="register" />} />
+          {!publicOnly && (
+            <React.Fragment>
+              <Route path="auth" element={<Auth />} />
+              <Route path="login" element={<Auth initialMode="login" />} />
+              <Route path="signup" element={<Auth initialMode="register" />} />
+              <Route
+                path="forgot-password"
+                element={<Auth initialMode="forgot" />}
+              />
+              {Object.entries(compatibilityPaths).map(([path, to]) => (
+                <Route key={path} path={path} element={<Forward to={to} />} />
+              ))}
+              <Route path="kyc/:stage" element={<Forward to="/app/kyc" />} />
+              <Route element={<Guard />}>
+                <Route path="sell" element={<Sell />} />
+                <Route path="sell-youtube-channel" element={<Sell />} />
+                <Route path="sell/:id" element={<Sell />} />
+                <Route path="app" element={<Account />}>
+                  <Route index element={<Dashboard />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route path="listings/import" element={<ImportListings />} />
+                  <Route path="listings" element={<MyListings />} />
+                  <Route path="wishlist" element={<Wishlist />} />
+                  <Route path="notifications" element={<Notifications />} />
+                  <Route path="settings" element={<Settings />} />
+                  <Route path="kyc" element={<Kyc />} />
+                  <Route path="kyc/:stage" element={<Kyc />} />
+                  <Route path="settings/:stage" element={<Settings />} />
+                  <Route
+                    path="notifications/settings"
+                    element={<Notifications />}
+                  />
+                  <Route path="support" element={<Support />} />
+                  <Route path="referrals" element={<Referrals />} />
+                  <Route path="invoices" element={<Invoices />} />
+                  <Route path="wallet" element={<WalletPage key="wallet" />} />
+                  <Route
+                    path="wallet/add-funds"
+                    element={<WalletPage key="fund" initialAction="deposit" />}
+                  />
+                  <Route
+                    path="wallet/withdraw"
+                    element={
+                      <WalletPage key="withdraw" initialAction="withdraw" />
+                    }
+                  />
+                  <Route path="wallet/payment/:id" element={<WalletPayment />} />
+                  <Route
+                    path="wallet/reseller"
+                    element={
+                      <WalletPage key="reseller" initialAction="reseller" />
+                    }
+                  />
+                  <Route path="deals" element={<Deals />} />
+                  <Route path="deals/:id" element={<Deal />} />
+                  <Route path="chat" element={<Chat />} />
+                  <Route path="chat/:id" element={<Chat />} />
+                </Route>
+              </Route>
+              <Route element={<Guard admin />}>
+                <Route path="admin/:section?" element={<Admin />} />
+              </Route>
+            </React.Fragment>
+          )}
           <Route
-            path="forgot-password"
-            element={<Auth initialMode="forgot" />}
+            path="*"
+            element={
+              publicOnly ? <Navigate replace to="/" /> : <DetailNotFound />
+            }
           />
-          {Object.entries(compatibilityPaths).map(([path, to]) => (
-            <Route key={path} path={path} element={<Forward to={to} />} />
-          ))}
-          <Route path="kyc/:stage" element={<Forward to="/app/kyc" />} />
-          <Route element={<Guard />}>
-            <Route path="sell" element={<Sell />} />
-            <Route path="sell-youtube-channel" element={<Sell />} />
-            <Route path="sell/:id" element={<Sell />} />
-            <Route path="app" element={<Account />}>
-              <Route index element={<Dashboard />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="listings/import" element={<ImportListings />} />
-              <Route path="listings" element={<MyListings />} />
-              <Route path="wishlist" element={<Wishlist />} />
-              <Route path="notifications" element={<Notifications />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="kyc" element={<Kyc />} />
-              <Route path="kyc/:stage" element={<Kyc />} />
-              <Route path="settings/:stage" element={<Settings />} />
-              <Route
-                path="notifications/settings"
-                element={<Notifications />}
-              />
-              <Route path="support" element={<Support />} />
-              <Route path="referrals" element={<Referrals />} />
-              <Route path="invoices" element={<Invoices />} />
-              <Route path="wallet" element={<WalletPage key="wallet" />} />
-              <Route
-                path="wallet/add-funds"
-                element={<WalletPage key="fund" initialAction="deposit" />}
-              />
-              <Route
-                path="wallet/withdraw"
-                element={<WalletPage key="withdraw" initialAction="withdraw" />}
-              />
-              <Route path="wallet/payment/:id" element={<WalletPayment />} />
-              <Route
-                path="wallet/reseller"
-                element={<WalletPage key="reseller" initialAction="reseller" />}
-              />
-              <Route path="deals" element={<Deals />} />
-              <Route path="deals/:id" element={<Deal />} />
-              <Route path="chat" element={<Chat />} />
-              <Route path="chat/:id" element={<Chat />} />
-            </Route>
-          </Route>
-          <Route element={<Guard admin />}>
-            <Route path="admin/:section?" element={<Admin />} />
-          </Route>
-          <Route path="*" element={<DetailNotFound />} />
         </Route>
       </Routes>
     </Provider>

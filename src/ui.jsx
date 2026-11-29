@@ -21,10 +21,16 @@ import {
   X,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { getPublicData, publicOnly } from './public-data.js'
 
 export const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
 export async function api(path, options = {}) {
+  if (publicOnly) {
+    if (options.method && options.method !== 'GET')
+      throw new Error('This feature is not available in the public preview.')
+    return getPublicData(path)
+  }
   const { body, headers, ...rest } = options
   const form = body instanceof FormData
   const response = await fetch('/api' + path, {
@@ -349,6 +355,7 @@ export function ListingCard({ item }) {
           {labelPlatform(item.platform)}
         </span>
         {item.status !== 'sold' &&
+          !publicOnly &&
           (user ? (
             <button
               className={

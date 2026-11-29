@@ -50,6 +50,7 @@ import {
   useData,
   centsInput,
 } from './ui.jsx'
+import { publicOnly } from './public-data.js'
 
 export function Home() {
   const { site } = useApp()
@@ -102,9 +103,11 @@ export function Home() {
                   {labelPlatform(network)}
                 </Link>
               ))}
-              <Link to="/sell">
-                Sell a channel <ArrowUpRight size={15} />
-              </Link>
+              {!publicOnly && (
+                <Link to="/sell">
+                  Sell a channel <ArrowUpRight size={15} />
+                </Link>
+              )}
             </div>
           </div>
           <div className="hero-visual" aria-hidden="true">
@@ -152,21 +155,33 @@ export function Home() {
             <BadgeCheck size={22} />
             <span>
               <strong>Ownership review</strong>
-              <small>Every listing is reviewed</small>
+              <small>
+                {publicOnly
+                  ? 'Example listings only'
+                  : 'Every listing is reviewed'}
+              </small>
             </span>
           </div>
           <div>
             <MessageCircle size={22} />
             <span>
               <strong>Direct seller chat</strong>
-              <small>Get answers before you buy</small>
+              <small>
+                {publicOnly
+                  ? 'Not enabled in this preview'
+                  : 'Get answers before you buy'}
+              </small>
             </span>
           </div>
           <div>
             <ShieldCheck size={22} />
             <span>
               <strong>Guided deal process</strong>
-              <small>Track transfer and payment steps</small>
+              <small>
+                {publicOnly
+                  ? 'Guides only; no transactions'
+                  : 'Track transfer and payment steps'}
+              </small>
             </span>
           </div>
         </div>
@@ -199,8 +214,16 @@ export function Home() {
       <section className="wrap stack section-gap">
         <div className="section-heading">
           <div>
-            <h2>Reviews and completed deals</h2>
-            <p>Feedback comes from buyers who completed an Accswap deal.</p>
+            <h2>
+              {publicOnly
+                ? 'Marketplace preview'
+                : 'Reviews and completed deals'}
+            </h2>
+            <p>
+              {publicOnly
+                ? 'These example listings are sample data, not offers for sale.'
+                : 'Feedback comes from buyers who completed an Accswap deal.'}
+            </p>
           </div>
           <ActionLink variant="outline" to="/top-sellers">
             Top sellers <ArrowUpRight size={16} />
@@ -212,7 +235,7 @@ export function Home() {
               <div className="stat-grid">
                 <div className="panel stat">
                   <strong>{data.available}</strong>
-                  <span>Active listings</span>
+                  <span>{publicOnly ? 'Example listings' : 'Active listings'}</span>
                 </div>
                 <div className="panel stat">
                   <strong>{data.sold}</strong>
@@ -244,10 +267,13 @@ export function Home() {
       <section className="wrap stack home-list">
         <div className="section-heading">
           <div>
-            <h2>Buy, sell, or plan your deal</h2>
+            <h2>
+              {publicOnly ? 'Explore Accswap' : 'Buy, sell, or plan your deal'}
+            </h2>
             <p>
-              Compare platform listings and learn how the handoff works before
-              you commit.
+              {publicOnly
+                ? 'Browse the example catalog and read the public marketplace guides.'
+                : 'Compare platform listings and learn how the handoff works before you commit.'}
             </p>
           </div>
         </div>
@@ -279,15 +305,17 @@ export function Home() {
           ))}
         </div>
       </section>
-      <section className="wrap home-cta">
-        <div>
-          <h2>Ready to list your channel?</h2>
-          <p>Add your channel details and submit it for ownership review.</p>
-        </div>
-        <ActionLink variant="mint" to="/sell">
-          Create a listing <ArrowRight size={17} />
-        </ActionLink>
-      </section>
+      {!publicOnly && (
+        <section className="wrap home-cta">
+          <div>
+            <h2>Ready to list your channel?</h2>
+            <p>Add your channel details and submit it for ownership review.</p>
+          </div>
+          <ActionLink variant="mint" to="/sell">
+            Create a listing <ArrowRight size={17} />
+          </ActionLink>
+        </section>
+      )}
       <section className="wrap faq home-faq">
         <h2>Common questions</h2>
         {site.faqs.map((item) => (
@@ -410,12 +438,16 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
           preset?.summary ||
           (sold
             ? 'Browse listings marked sold after completed deals.'
-            : 'Find your next channel by platform, audience, category or price.')
+            : publicOnly
+              ? 'Browse example listings by platform, audience, category or price.'
+              : 'Find your next channel by platform, audience, category or price.')
         }
         action={
-          <ActionLink to="/sell" variant="outline">
-            Create listing <ArrowUpRight size={16} />
-          </ActionLink>
+          !publicOnly && (
+            <ActionLink to="/sell" variant="outline">
+              Create listing <ArrowUpRight size={16} />
+            </ActionLink>
+          )
         }
       />
       {network === 'youtube' && (
@@ -674,6 +706,14 @@ export function Listing() {
       setStatus({ busy: false, error: error.message })
     }
   }
+  if (publicOnly && !data.loading && !data.data)
+    return (
+      <div className="wrap route-space">
+        <Back to="/marketplace">Back to marketplace</Back>
+        <PageHead title="Example listing not found" />
+        <ActionLink to="/marketplace">Browse examples</ActionLink>
+      </div>
+    )
   return (
     <div className="wrap route-space">
       <Back to="/marketplace">Back to marketplace</Back>
@@ -1013,6 +1053,14 @@ export function Seller() {
   const format = useMoney()
   const { id } = useParams()
   const state = useData('/seller/' + id)
+  if (publicOnly && !state.loading && !state.data)
+    return (
+      <div className="wrap route-space">
+        <Back to="/marketplace">Back to marketplace</Back>
+        <PageHead title="Example seller not found" />
+        <ActionLink to="/marketplace">Browse examples</ActionLink>
+      </div>
+    )
   return (
     <div className="wrap route-space">
       <Back to="/marketplace">Back to marketplace</Back>
@@ -1263,9 +1311,11 @@ export function SupportPublic({ title = 'How can we help?' }) {
         <h2>
           <Headphones size={21} /> Accswap support
         </h2>
-        <ActionLink to="/app/support">
-          Create a support ticket <ArrowRight size={16} />
-        </ActionLink>
+        {!publicOnly && (
+          <ActionLink to="/app/support">
+            Create a support ticket <ArrowRight size={16} />
+          </ActionLink>
+        )}
         {site.supportEmail && !site.supportEmail.endsWith('@example.com') && (
           <a className="text-link" href={'mailto:' + site.supportEmail}>
             Email support <ArrowUpRight size={16} />
@@ -1291,9 +1341,16 @@ export function SupportPublic({ title = 'How can we help?' }) {
             Telegram support <ArrowUpRight size={16} />
           </a>
         )}
-        <ActionLink to="/app/chat" variant="outline">
-          Open support chat <MessageCircle size={16} />
-        </ActionLink>
+        {!publicOnly && (
+          <ActionLink to="/app/chat" variant="outline">
+            Open support chat <MessageCircle size={16} />
+          </ActionLink>
+        )}
+        {publicOnly && (
+          <p className="muted">
+            Support forms are not available in this frontend preview.
+          </p>
+        )}
       </div>
       <section className="faq section-gap">
         {site.faqs.map((item) => (

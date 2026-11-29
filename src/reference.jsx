@@ -25,6 +25,7 @@ import {
   useData,
   useMoney,
 } from './ui.jsx'
+import { publicOnly } from './public-data.js'
 
 const articles = [
   {
@@ -164,17 +165,21 @@ export function About() {
         {[
           [
             'Buyer and seller tools',
-            'Browse by platform, category, audience size and budget, then compare listing details and talk with the seller.',
+            publicOnly
+              ? 'Browse example listings by platform, category, audience size and budget.'
+              : 'Browse by platform, category, audience size and budget, then compare listing details and talk with the seller.',
             '/marketplace',
           ],
           [
             'Ownership review',
             'Every new listing goes through a public ownership challenge and administrator review.',
-            '/sell',
+            publicOnly ? '/how-it-works' : '/sell',
           ],
           [
             'Deals and support',
-            'Review the purchase process, estimate fees, and reach the support team when a deal needs investigation.',
+            publicOnly
+              ? 'Explore the public guides while marketplace transactions are unavailable.'
+              : 'Review the purchase process, estimate fees, and reach the support team when a deal needs investigation.',
             '/how-it-works',
           ],
         ].map(([name, body, to]) => (
