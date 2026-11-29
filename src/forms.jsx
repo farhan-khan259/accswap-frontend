@@ -659,8 +659,12 @@ function Wizard({ row }) {
           <>
             <h2>Channel details</h2>
             <Field
-              label={labelPlatform(form.platform) + ' channel URL'}
-              hint="Use the public profile or channel link."
+              label={
+                form.platform === 'facebook'
+                  ? 'Facebook Page URL'
+                  : labelPlatform(form.platform) + ' channel URL'
+              }
+              hint="Use the public profile, channel, or Facebook Page link."
             >
               <div className="input-action">
                 <input
@@ -671,7 +675,9 @@ function Wizard({ row }) {
                   placeholder={
                     form.platform === 'youtube'
                       ? 'https://www.youtube.com/@yourchannel'
-                      : 'https://www.tiktok.com/@yourprofile'
+                      : form.platform === 'facebook'
+                        ? 'https://www.facebook.com/yourpage'
+                        : 'https://www.tiktok.com/@yourprofile'
                   }
                 />
                 {form.platform === 'youtube' && (
@@ -848,8 +854,8 @@ function Wizard({ row }) {
               <ShieldCheck size={22} /> Prove ownership
             </h2>
             <p>
-              Add this code to your public channel description or TikTok bio.
-              Keep it there until the review is complete.
+              Add this code to your public channel description, Facebook Page
+              intro, or TikTok bio. Keep it there until the review is complete.
             </p>
             <div className="copy-code">
               <code>{draft.proof}</code>

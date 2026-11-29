@@ -74,7 +74,7 @@ export function Home() {
         <div className="wrap hero-content">
           <div className="hero-copy">
             <div className="eyebrow hero-eyebrow">
-              <span /> THE CREATOR MARKETPLACE
+              THE CREATOR MARKETPLACE
             </div>
             <h1>{title}</h1>
             <p>{site.tagline}</p>
@@ -108,43 +108,6 @@ export function Home() {
                   Sell a channel <ArrowUpRight size={15} />
                 </Link>
               )}
-            </div>
-          </div>
-          <div className="hero-visual" aria-hidden="true">
-            <div className="orbit orbit-a" />
-            <div className="orbit orbit-b" />
-            <div className="visual-main">
-              <img
-                src={
-                  site.heroImage
-                    ? imagePath(site.heroImage)
-                    : '/images/sample-1.webp'
-                }
-                alt=""
-              />
-              <div className="visual-bottom">
-                <div>
-                  <span>OUTDOORS</span>
-                  <strong>Trailcraft Stories</strong>
-                </div>
-                <span className="visual-pop">
-                  <ArrowUpRight size={19} />
-                </span>
-              </div>
-            </div>
-            <div className="visual-metric">
-              <div className="visual-icon">
-                <TrendingUp size={20} />
-              </div>
-              <div>
-                <strong>84.2K</strong>
-                <span>Subscribers</span>
-              </div>
-            </div>
-            <div className="visual-platform">
-              <PlatformIcon platform="youtube" />
-              <strong>YouTube</strong>
-              <span>Example listing</span>
             </div>
           </div>
         </div>
@@ -414,7 +377,7 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
   )
   if (
     (collection && !preset) ||
-    (network && !['youtube', 'tiktok'].includes(network))
+    (network && !['youtube', 'facebook', 'tiktok'].includes(network))
   )
     return (
       <div className="wrap route-space">

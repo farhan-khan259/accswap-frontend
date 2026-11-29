@@ -81,18 +81,29 @@ const initialSite = {
   siteName: 'Accswap',
   headline: 'Find a channel worth building on.',
   tagline:
-    'Explore YouTube channels and TikTok creator listings. See the numbers, talk to the seller, and follow your deal in one place.',
-  enabledPlatforms: ['youtube', 'tiktok'],
+    'Explore YouTube, Facebook, and TikTok creator listings. See the numbers, talk to the seller, and follow your deal in one place.',
+  enabledPlatforms: ['youtube', 'facebook', 'tiktok'],
   categories: [],
   fees: { standard: 5, verified: 4, reseller: 3, minimum: 100 },
   holdDays: 7,
   faqs: [],
   methods: {},
 }
+const normalizeSitePlatforms = (site) => ({
+  ...site,
+  enabledPlatforms: [
+    ...new Set([
+      ...(site.enabledPlatforms || []).map((platform) =>
+        platform === 'telegram' ? 'tiktok' : platform,
+      ),
+      'facebook',
+    ]),
+  ],
+})
 function Provider({ children }) {
   const [site, setSite] = useState(publicOnly ? publicSite : initialSite)
   const [theme, updateTheme] = useState(() =>
-    readPreference('theme', themes, 'system'),
+    readPreference('theme', themes, 'light'),
   )
   const [currency, updateCurrency] = useState(() =>
     readPreference('currency', currencies, 'USD'),
@@ -125,7 +136,8 @@ function Provider({ children }) {
   const [toast, setToast] = useState('')
   const [startup, setStartup] = useState('')
   const [authError, setAuthError] = useState('')
-  const refreshSite = () => api('/site').then(setSite)
+  const refreshSite = () =>
+    api('/site').then((value) => setSite(normalizeSitePlatforms(value)))
   const refreshUser = () =>
     api('/auth/me').then((account) => {
       setAuthError('')
@@ -160,14 +172,6 @@ function Provider({ children }) {
     return () => clearTimeout(timer)
   }, [toast])
   useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--brand',
-      site.primaryColor || '#55345d',
-    )
-    document.documentElement.style.setProperty(
-      '--accent',
-      site.accentColor || '#c9efb3',
-    )
     document.title = site.siteName + ' | Creator marketplace'
   }, [site])
   async function toggleSave(id) {

@@ -10,12 +10,13 @@ import React, {
 import {
   ArrowLeft,
   ArrowRight,
-  AudioLines,
   Bookmark,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Facebook,
   Inbox,
+  Music2,
   Play,
   Repeat2,
   X,
@@ -48,8 +49,24 @@ export async function api(path, options = {}) {
   if (!type.includes('application/json'))
     throw new Error('Accswap’s server is unavailable. Please try again.')
   const data = await response.json()
-  if (!response.ok)
+  if (!response.ok) {
+    const requestUrl = new URL(path, window.location.origin)
+    const isGet = !rest.method || rest.method === 'GET'
+    const legacyFacebookFilter =
+      response.status === 400 &&
+      requestUrl.pathname === '/listings' &&
+      requestUrl.searchParams.get('platform') === 'facebook' &&
+      data.error?.includes('Invalid option')
+    const sampleRead =
+      response.status === 404 &&
+      (requestUrl.pathname.startsWith('/listings/') ||
+        requestUrl.pathname === '/seller/accswap_examples')
+    if (isGet && (legacyFacebookFilter || sampleRead)) {
+      const sample = getPublicData(path)
+      if (sample) return sample
+    }
     throw new Error(data.error || 'Unable to complete the request.')
+  }
   return data
 }
 export const post = (path, body = {}) => api(path, { method: 'POST', body })
@@ -124,7 +141,8 @@ export const params = (values) =>
   ).toString()
 export const isStaff = (user) => ['admin', 'moderator'].includes(user?.role)
 export const labelPlatform = (value) =>
-  value === 'youtube' ? 'YouTube' : 'TikTok'
+  ({ youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok' })[value] ??
+  value
 export const toAuth = (path) => '/auth?next=' + encodeURIComponent(path)
 export const hrefFor = (item) => '/listing/' + item._id
 
@@ -143,11 +161,9 @@ export function Logo({ name = 'Accswap', media }) {
   )
 }
 export function PlatformIcon({ platform, size = 15 }) {
-  return platform === 'youtube' ? (
-    <Play size={size} fill="currentColor" />
-  ) : (
-    <AudioLines size={size} />
-  )
+  if (platform === 'youtube') return <Play size={size} fill="currentColor" />
+  if (platform === 'facebook') return <Facebook size={size} />
+  return <Music2 size={size} />
 }
 export function Chip({ value }) {
   return <span className={'chip chip-' + value}>{friendly(value)}</span>

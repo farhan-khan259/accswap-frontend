@@ -327,7 +327,7 @@ export function parseCsv(source) {
     ([platform, url, title, category, price, ...extra], index) => {
       if (
         extra.length ||
-        !['youtube', 'tiktok'].includes(platform?.toLowerCase()) ||
+        !['youtube', 'facebook', 'tiktok'].includes(platform?.toLowerCase()) ||
         !url ||
         !title ||
         !category ||

@@ -44,6 +44,7 @@ import {
   formatMoney,
   imagePath,
   isStaff,
+  labelPlatform,
   post,
   put,
   time,
@@ -447,7 +448,7 @@ export function Wishlist() {
 }
 const preferencesBlank = {
   alerts: false,
-  platforms: ['youtube', 'tiktok'],
+  platforms: ['youtube', 'facebook', 'tiktok'],
   monetization: 'all',
   verifiedOnly: false,
   minAudience: '',
@@ -755,7 +756,7 @@ export function Notifications() {
           Enable in-app listing alerts
         </label>
         <div className="row-actions">
-          {['youtube', 'tiktok'].map((key) => (
+          {['youtube', 'facebook', 'tiktok'].map((key) => (
             <label className="check" key={key}>
               <input
                 type="checkbox"
@@ -769,7 +770,7 @@ export function Notifications() {
                   }))
                 }
               />
-              {key === 'youtube' ? 'YouTube' : 'TikTok'}
+              {labelPlatform(key)}
             </label>
           ))}
         </div>

@@ -33,6 +33,7 @@ import {
   friendly,
   formatMoney,
   imagePath,
+  labelPlatform,
   params,
   post,
   put,
@@ -876,14 +877,10 @@ function SiteSettings() {
                 />
               </Field>
             ))}
-            {[
-              ['primaryColor', 'Primary color'],
-              ['accentColor', 'Accent color'],
-            ].map(([key, label]) => (
-              <Field key={key} label={label}>
-                <input type="color" value={form[key]} onChange={change(key)} />
-              </Field>
-            ))}
+            <p className="wide muted">
+              The site palette is fixed to blue, black and white for a
+              consistent look across every page.
+            </p>
             {[
               ['logo', 'Brand logo'],
               ['heroImage', 'Homepage image'],
@@ -943,11 +940,15 @@ function SiteSettings() {
             />
           </Field>
           <div className="row-actions">
-            {['youtube', 'tiktok'].map((value) => (
+            {['youtube', 'facebook', 'tiktok'].map((value) => (
               <label key={value} className="check">
                 <input
                   type="checkbox"
-                  checked={form.enabledPlatforms.includes(value)}
+                  checked={
+                    value === 'facebook' ||
+                    form.enabledPlatforms.includes(value)
+                  }
+                  disabled={value === 'facebook'}
                   onChange={(e) =>
                     setForm((p) => ({
                       ...p,
@@ -957,7 +958,7 @@ function SiteSettings() {
                     }))
                   }
                 />
-                {value === 'youtube' ? 'YouTube' : 'TikTok'}
+                {labelPlatform(value)}
               </label>
             ))}
           </div>
