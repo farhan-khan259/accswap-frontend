@@ -1,0 +1,1222 @@
+import QRCode from 'qrcode'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  ArrowDownLeft,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CreditCard,
+  HandCoins,
+  ImagePlus,
+  LockKeyhole,
+  MessageSquare,
+  Search,
+  Send,
+  ShieldCheck,
+  Wallet,
+  X,
+} from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  ActionLink,
+  Back,
+  Button,
+  Chip,
+  Data,
+  Empty,
+  ErrorBox,
+  Field,
+  Loading,
+  Modal,
+  PageHead,
+  api,
+  centsInput,
+  field,
+  friendly,
+  useMoney,
+  imagePath,
+  post,
+  time,
+  uploadImage,
+  useApp,
+  useData,
+} from './ui.jsx'
+
+export function Chat() {
+  const { id } = useParams()
+  const { user, site, toast } = useApp()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [threads, setThreads] = useState({ loading: true, data: [], error: '' })
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      api('/chat')
+        .then((data) => {
+          if (active) setThreads({ loading: false, data, error: '' })
+        })
+        .catch((error) => {
+          if (active)
+            setThreads((p) => ({ ...p, loading: false, error: error.message }))
+        })
+    load()
+    const timer = setInterval(load, 8000)
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
+  }, [id])
+  const list = threads.data.filter((row) => {
+    const other = row.people.find((p) => p._id !== user._id)
+    const unread =
+      row.lastSender !== user._id &&
+      row.lastSender &&
+      (!row.seen?.[user._id] ||
+        new Date(row.seen[user._id]) < new Date(row.updatedAt))
+    return (
+      (filter === 'all' ||
+        (filter === 'unread' && unread) ||
+        filter === row.kind ||
+        filter === row.dealStage) &&
+      [row.title, other?.name, row._id, row.source].some((value) =>
+        value?.toLowerCase().includes(query.toLowerCase()),
+      )
+    )
+  })
+  return (
+    <>
+      <PageHead
+        title="Messages"
+        description="Talk with sellers and follow your deal conversations."
+      />
+      {site.announcement && (
+        <div className="notice section-gap">{site.announcement}</div>
+      )}
+      <div className="row-actions section-gap">
+        <ActionLink variant="outline" to="/marketplace">
+          Find a listing
+        </ActionLink>
+        <Button
+          variant="outline"
+          onClick={() =>
+            post('/chat/support')
+              .then((thread) => navigate('/app/chat/' + thread._id))
+              .catch((err) => toast(err.message))
+          }
+        >
+          Message support
+        </Button>
+      </div>
+      <div className={'panel chat-layout' + (id ? ' chat-selected' : '')}>
+        <aside className="chat-list">
+          <label className="searchbox">
+            <Search size={17} />
+            <input
+              aria-label="Search conversations"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search chats"
+            />
+          </label>
+          <select
+            aria-label="Filter conversations"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="all">All messages</option>
+            <option value="unread">Unread messages</option>
+            <option value="inquiry">Listing inquiries</option>
+            <option value="deal">Deal rooms</option>
+            <option value="funded">Funded deals</option>
+            <option value="transferring">Transfer review</option>
+            <option value="confirmed">Final approval</option>
+            <option value="complete">Completed deals</option>
+            <option value="disputed">Disputed deals</option>
+            <option value="support">Support conversations</option>
+          </select>
+          {threads.loading && <Loading />}
+          <ErrorBox text={threads.error} />
+          {!threads.loading && !list.length && (
+            <Empty title="No conversations" />
+          )}
+          {list.map((row) => {
+            const other = row.people.find((u) => u._id !== user._id)
+            return (
+              <Link
+                key={row._id}
+                to={'/app/chat/' + row._id}
+                className={row._id === id ? 'active' : ''}
+              >
+                <span className="avatar">{other?.name?.[0] || 'A'}</span>
+                <div>
+                  <strong>{row.title}</strong>
+                  <small>
+                    {row.dealStage && friendly(row.dealStage) + ' · '}
+                    {row.lastMessage || other?.name || 'New conversation'}
+                  </small>
+                </div>
+              </Link>
+            )
+          })}
+        </aside>
+        {id ? (
+          <Thread key={id} id={id} />
+        ) : (
+          <div className="chat-empty">
+            <Empty
+              title="Select a conversation"
+              detail="Start a chat from an active listing or your deal room."
+            />
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+function Thread({ id }) {
+  const { user } = useApp()
+  const thread = useData('/chat/' + id)
+  const [rows, setRows] = useState([])
+  const [older, setOlder] = useState([])
+  const [hasMore, setHasMore] = useState(true)
+  const [body, setBody] = useState(''),
+    [image, setImage] = useState(''),
+    [error, setError] = useState(''),
+    [sending, setSending] = useState(false)
+  const scroll = useRef(null)
+  const latest = useRef('')
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      api('/chat/' + id + '/messages')
+        .then((data) => {
+          if (active) setRows(data)
+        })
+        .catch((err) => {
+          if (active) setError(err.message)
+        })
+    load()
+    const stream = new EventSource('/api/chat/' + id + '/events')
+    stream.onmessage = load
+    const timer = setInterval(load, 10000)
+    return () => {
+      active = false
+      clearInterval(timer)
+      stream.close()
+    }
+  }, [id])
+  useEffect(() => {
+    const key = rows.at(-1)?._id
+    if (key && key !== latest.current && scroll.current) {
+      scroll.current.scrollTop = scroll.current.scrollHeight
+      latest.current = key
+    }
+  }, [rows])
+  async function loadOlder() {
+    try {
+      const next = await api(
+        '/chat/' + id + '/messages?before=' + (older[0] || rows[0])._id,
+      )
+      setOlder([...next, ...older])
+      setHasMore(next.length === 50)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+  async function send(e) {
+    e.preventDefault()
+    if (!body.trim() && !image) return
+    setSending(true)
+    setError('')
+    try {
+      const response = await post('/chat/' + id + '/messages', {
+        body,
+        image: image || undefined,
+      })
+      setRows((previous) =>
+        previous.some((x) => x._id === response._id)
+          ? previous
+          : [...previous, response],
+      )
+      setBody('')
+      setImage('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
+  }
+  const attach = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    setSending(true)
+    try {
+      setImage(await uploadImage(file))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
+  }
+  const displayed = [
+    ...new Map([...older, ...rows].map((row) => [row._id, row])).values(),
+  ]
+  return (
+    <Data state={thread}>
+      {(data) => (
+        <section className="thread">
+          <header>
+            <Link
+              to="/app/chat"
+              aria-label="Back to chats"
+              className="icon-button"
+            >
+              <ArrowLeft size={19} />
+            </Link>
+            <div>
+              <strong>{data.title}</strong>
+              <small>
+                {data.people
+                  .filter((row) => row._id !== user._id)
+                  .map((row) => row.name)
+                  .join(', ')}
+              </small>
+            </div>
+            {data.kind === 'deal' && (
+              <Link className="text-link" to={'/app/deals/' + data.source}>
+                Deal details
+              </Link>
+            )}
+          </header>
+          <div className="chat-rules">
+            <ShieldCheck size={15} /> Keep personal contact and payment details
+            out of chat.
+          </div>
+          <div className="message-scroll" ref={scroll}>
+            {rows.length >= 50 && hasMore && (
+              <Button variant="text" onClick={loadOlder}>
+                Load earlier messages
+              </Button>
+            )}
+            {!displayed.length && <Empty title="Start the conversation" />}
+            {displayed.map((row) => (
+              <article
+                key={row._id}
+                className={'bubble' + (row.sender === user._id ? ' mine' : '')}
+              >
+                <div>
+                  {row.staff && <small>Accswap team</small>}
+                  {row.image && (
+                    <a
+                      href={imagePath(row.image)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img src={imagePath(row.image)} alt="Chat attachment" />
+                    </a>
+                  )}
+                  {row.body && <p className="preserve">{row.body}</p>}
+                </div>
+                <small>{time(row.createdAt)}</small>
+              </article>
+            ))}
+          </div>
+          <ErrorBox text={error} />
+          {image && (
+            <div className="attachment">
+              <img src={imagePath(image)} alt="Attachment preview" />
+              <button
+                aria-label="Remove attachment"
+                onClick={() => setImage('')}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          )}
+          <form className="composer" onSubmit={send}>
+            <label className="icon-button file-button" title="Attach image">
+              <ImagePlus size={19} />
+              <input
+                className="sr-only"
+                aria-label="Attach image"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={sending}
+                onChange={attach}
+              />
+            </label>
+            <input
+              aria-label="Message"
+              value={body}
+              maxLength={1800}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder="Write a message"
+            />
+            <Button
+              aria-label="Send message"
+              type="submit"
+              disabled={sending || (!body.trim() && !image)}
+            >
+              <Send size={17} />
+            </Button>
+          </form>
+        </section>
+      )}
+    </Data>
+  )
+}
+export function Deals() {
+  const formatMoney = useMoney()
+  const rows = useData('/deals')
+  const { user } = useApp()
+  const [filter, setFilter] = useState('all')
+  return (
+    <>
+      <PageHead
+        title="My deals"
+        description="Follow transfers, disputes, and completed purchases."
+      />
+      <Data state={rows}>
+        {(data) => {
+          const closed = data.filter((row) => row.status === 'complete')
+          const items = data.filter(
+            (row) =>
+              filter === 'all' ||
+              (filter === 'purchased' && row.buyer === user._id) ||
+              (filter === 'sold' && row.seller === user._id) ||
+              filter === row.mode,
+          )
+          return (
+            <>
+              <div className="stat-grid">
+                {[
+                  [
+                    'Sales',
+                    closed.filter((row) => row.seller === user._id).length,
+                  ],
+                  [
+                    'Purchases',
+                    closed.filter((row) => row.buyer === user._id).length,
+                  ],
+                  [
+                    'Active',
+                    data.filter(
+                      (row) => !['complete', 'refunded'].includes(row.status),
+                    ).length,
+                  ],
+                ].map(([key, value]) => (
+                  <div className="panel stat" key={key}>
+                    <strong>{value}</strong>
+                    <span>{key}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="platform-pills section-gap">
+                {['all', 'purchased', 'sold', 'fastest', 'safest'].map(
+                  (key) => (
+                    <button
+                      key={key}
+                      className={filter === key ? 'selected' : ''}
+                      onClick={() => setFilter(key)}
+                    >
+                      {friendly(key)}
+                    </button>
+                  ),
+                )}
+              </div>
+              {items.length ? (
+                <div className="panel records">
+                  {items.map((row) => (
+                    <Link to={'/app/deals/' + row._id} key={row._id}>
+                      <div>
+                        <strong>{row.title}</strong>
+                        <small>
+                          {friendly(row.mode)} ·{' '}
+                          {row.buyer === user._id ? 'Buying' : 'Selling'} ·{' '}
+                          {time(row.createdAt)}
+                        </small>
+                      </div>
+                      <Chip value={row.status} />
+                      <strong>{formatMoney(row.price)}</strong>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <Empty
+                  title="No matching deals"
+                  action={
+                    <ActionLink to="/marketplace" variant="outline">
+                      Explore marketplace
+                    </ActionLink>
+                  }
+                />
+              )}
+            </>
+          )
+        }}
+      </Data>
+    </>
+  )
+}
+function DealReview({ deal }) {
+  const saved = useData('/deals/' + deal + '/review')
+  const [rating, setRating] = useState('5')
+  const [comment, setComment] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      saved.setData(
+        await post('/deals/' + deal + '/review', {
+          rating: Number(rating),
+          comment,
+        }),
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="panel spacing stack section-gap">
+      <h2>Review your completed deal</h2>
+      {saved.error ? (
+        <ErrorBox text={saved.error} />
+      ) : saved.loading ? (
+        <p>Loading review…</p>
+      ) : saved.data ? (
+        <div className="stack">
+          <strong>{saved.data.rating}/5</strong>
+          <p>{saved.data.comment}</p>
+          <small>Your review is visible on the seller’s profile.</small>
+        </div>
+      ) : (
+        <form className="stack" onSubmit={submit}>
+          <ErrorBox text={error} />
+          <Field label="Rating">
+            <select value={rating} onChange={(e) => setRating(e.target.value)}>
+              {[5, 4, 3, 2, 1].map((number) => (
+                <option key={number}>{number}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Review">
+            <textarea
+              minLength={3}
+              maxLength={650}
+              required
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+          </Field>
+          <Button disabled={busy} type="submit">
+            Publish review
+          </Button>
+        </form>
+      )}
+    </section>
+  )
+}
+export function Deal() {
+  const formatMoney = useMoney()
+  const { id } = useParams()
+  const { user, toast } = useApp()
+  const result = useData('/deals/' + id)
+  const navigate = useNavigate()
+  const [action, setAction] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const start = (key) => {
+    setError('')
+    setNote('')
+    setAction(key)
+  }
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      result.setData(await post('/deals/' + id + '/action', { action, note }))
+      setAction('')
+      toast('Deal updated.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <Back to="/app/deals">My deals</Back>
+      <Data state={result}>
+        {(row) => {
+          const buying = row.buyer === user._id
+          const holding = row.releaseAt && new Date(row.releaseAt) > new Date()
+          return (
+            <>
+              <PageHead
+                title={row.title}
+                description={friendly(row.mode) + ' deal · ' + id}
+                action={<Chip value={row.status} />}
+              />
+              <div className="two-col">
+                <section className="panel spacing">
+                  <h2>Payment summary</h2>
+                  <dl className="key-values">
+                    <div>
+                      <dt>Channel price</dt>
+                      <dd>{formatMoney(row.price)}</dd>
+                    </div>
+                    <div>
+                      <dt>Marketplace fee</dt>
+                      <dd>{formatMoney(row.fee)}</dd>
+                    </div>
+                    <div>
+                      <dt>Collected from wallet</dt>
+                      <dd>
+                        {formatMoney(row.funded.credits + row.funded.crypto)}
+                      </dd>
+                    </div>
+                    {row.releaseAt && (
+                      <div>
+                        <dt>Review period ends</dt>
+                        <dd>{time(row.releaseAt)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {row.mode === 'safest' && (
+                    <p className="muted">
+                      Only the platform fee is collected through the wallet.
+                      Support can help document separate seller payment.
+                    </p>
+                  )}
+                </section>
+                <section className="panel spacing stack">
+                  <h2>Deal actions</h2>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      post('/deals/' + id + '/thread')
+                        .then((thread) => navigate('/app/chat/' + thread._id))
+                        .catch((err) => toast(err.message))
+                    }
+                  >
+                    <MessageSquare size={16} /> Open deal conversation
+                  </Button>
+                  {!buying && row.status === 'funded' && (
+                    <Button onClick={() => start('sent')}>
+                      Mark transfer started
+                    </Button>
+                  )}
+                  {buying && row.status === 'transferring' && (
+                    <Button disabled={holding} onClick={() => start('confirm')}>
+                      {holding
+                        ? 'Transfer review window active'
+                        : 'Confirm successful transfer'}
+                    </Button>
+                  )}
+                  {['funded', 'transferring', 'confirmed'].includes(
+                    row.status,
+                  ) && (
+                    <Button variant="danger" onClick={() => start('dispute')}>
+                      Open dispute
+                    </Button>
+                  )}
+                  <Link className="text-link" to={'/listing/' + row.listing}>
+                    View listing <ArrowUpRight size={15} />
+                  </Link>
+                </section>
+              </div>
+              <section className="panel spacing section-gap">
+                <h2>Deal timeline</h2>
+                <div className="timeline">
+                  {row.timeline.map((entry, i) => (
+                    <div key={i}>
+                      <span />
+                      <div>
+                        <strong>{friendly(entry.status)}</strong>
+                        <small>{time(entry.at)}</small>
+                        {entry.note && <p className="preserve">{entry.note}</p>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              {buying && row.status === 'complete' && <DealReview deal={id} />}
+              {action && (
+                <Modal
+                  title={
+                    {
+                      sent: 'Confirm transfer started',
+                      confirm: 'Confirm successful transfer',
+                      dispute: 'Open a dispute',
+                    }[action]
+                  }
+                  onClose={() => setAction('')}
+                >
+                  <form className="stack" onSubmit={submit}>
+                    <ErrorBox text={error} />
+                    <Field
+                      label={
+                        action === 'dispute'
+                          ? 'Describe the issue'
+                          : 'Add a note (optional)'
+                      }
+                    >
+                      <textarea
+                        required={action === 'dispute'}
+                        minLength={action === 'dispute' ? 5 : 0}
+                        maxLength={900}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </Field>
+                    <Button type="submit" disabled={busy}>
+                      Confirm action
+                    </Button>
+                  </form>
+                </Modal>
+              )}
+            </>
+          )
+        }}
+      </Data>
+    </>
+  )
+}
+export function WalletPage({ initialAction = '' }) {
+  const formatMoney = useMoney()
+  const { site, user, toast, refreshUser } = useApp()
+  const result = useData('/wallet')
+  const navigate = useNavigate()
+  const [qs, setQs] = useSearchParams()
+  const [dialog, setDialog] = useState(initialAction),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false),
+    [tab, setTab] = useState('all')
+  const [form, setForm] = useState({
+    amount: '',
+    method: '',
+    destination: user.selling?.destination || '',
+    network: user.selling?.network || 'BEP20',
+  })
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (qs.get('payment'))
+      setNotice(
+        'Returned from checkout. Check the payment status to update your wallet.',
+      )
+  }, [qs])
+  async function check(id) {
+    setBusy(true)
+    try {
+      const row = await post('/wallet/topups/' + id + '/check')
+      toast(
+        row.status === 'paid'
+          ? 'Payment verified.'
+          : 'Payment is still pending.',
+      )
+      result.reload()
+      if (qs.has('payment')) setQs({})
+    } catch (err) {
+      toast(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      if (dialog === 'deposit') {
+        const row = await post('/wallet/topups', {
+          amount: centsInput(form.amount),
+          method:
+            form.method ||
+            Object.keys(result.data.methods).find(
+              (key) => result.data.methods[key],
+            ),
+        })
+        if (row.checkoutUrl) {
+          navigate('/app/wallet/payment/' + row._id)
+          return
+        }
+        await post('/wallet/topups/' + row._id + '/check')
+      } else if (dialog === 'withdraw') {
+        await post('/wallet/withdrawals', {
+          amount: centsInput(form.amount),
+          destination: form.destination,
+          network: form.network,
+        })
+      } else {
+        await post('/wallet/upgrade', { kind: 'reseller' })
+        await refreshUser()
+      }
+      toast(
+        dialog === 'withdraw'
+          ? 'Withdrawal recorded for review.'
+          : dialog === 'deposit'
+            ? 'Demo funds added.'
+            : 'Reseller status activated.',
+      )
+      setDialog('')
+      if (initialAction) navigate('/app/wallet', { replace: true })
+      else result.reload()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      {initialAction && <Back to="/app/wallet">Wallet</Back>}
+      <PageHead
+        title={
+          {
+            deposit: 'Add funds',
+            withdraw: 'Request withdrawal',
+            reseller: 'Reseller badge',
+          }[initialAction] || 'Wallet'
+        }
+        description={
+          initialAction
+            ? 'Review the amount and available payment options.'
+            : 'Manage balances, track deposits, and request seller payouts.'
+        }
+      />
+      <Data state={result}>
+        {(data) => {
+          const { balances, methods } = data
+          const configured = Object.values(methods).some(Boolean)
+          const history = data.history.filter(
+            (row) =>
+              tab === 'all' ||
+              (tab === 'deposits' && row.kind === 'deposit') ||
+              (tab === 'withdrawals' && row.kind.startsWith('withdrawal')) ||
+              (tab === 'spending' &&
+                !row.kind.startsWith('withdrawal') &&
+                row.kind !== 'deposit'),
+          )
+          return (
+            <>
+              {!initialAction && (
+                <>
+                  {notice && <div className="notice">{notice}</div>}
+                  <div className="stat-grid">
+                    {[
+                      [CreditCard, 'credits', 'Service credits'],
+                      [Wallet, 'crypto', 'Crypto deal balance'],
+                      [ArrowDownLeft, 'earnings', 'Withdrawable earnings'],
+                    ].map(([Icon, key, label]) => (
+                      <div className="panel stat" key={key}>
+                        <Icon size={20} />
+                        <strong>{formatMoney(balances[key])}</strong>
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="row-actions section-gap">
+                    <Button
+                      disabled={!configured}
+                      onClick={() => navigate('/app/wallet/add-funds')}
+                    >
+                      Add funds <ArrowDownLeft size={16} />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={!balances.earnings}
+                      onClick={() => navigate('/app/wallet/withdraw')}
+                    >
+                      Request withdrawal <ArrowUpRight size={16} />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => navigate('/app/wallet/reseller')}
+                    >
+                      Reseller badge
+                    </Button>
+                  </div>
+                  <div className="notice section-gap">
+                    {methods.demo
+                      ? 'Demo wallet. Balances and withdrawal requests carry no real value.'
+                      : 'Card credits cover marketplace fees and services. Crypto balance can fund deals. Completed sale earnings can be withdrawn after identity verification.'}
+                    {!configured &&
+                      ' Funding opens once a payment provider is configured.'}
+                  </div>
+                  <div className="stat-grid section-gap">
+                    <div className="panel stat">
+                      <strong>{formatMoney(data.totals.deposits)}</strong>
+                      <span>Total deposits</span>
+                    </div>
+                    <div className="panel stat">
+                      <strong>{formatMoney(data.totals.spending)}</strong>
+                      <span>Net spending</span>
+                    </div>
+                  </div>
+                  <section className="panel spacing section-gap">
+                    <div className="split">
+                      <h2>Transaction history</h2>
+                      <select
+                        aria-label="Filter wallet history"
+                        value={tab}
+                        onChange={(e) => setTab(e.target.value)}
+                      >
+                        <option value="all">All activity</option>
+                        <option value="deposits">Deposits</option>
+                        <option value="spending">Spending and earnings</option>
+                        <option value="withdrawals">Withdrawals</option>
+                      </select>
+                    </div>
+                    {history.length ? (
+                      <div className="records">
+                        {history.map((row) => (
+                          <div className="record-row" key={row._id}>
+                            <div>
+                              <strong>{friendly(row.kind)}</strong>
+                              <small>{time(row.createdAt)}</small>
+                            </div>
+                            <strong>
+                              {formatMoney(
+                                Object.values(row.changes).reduce(
+                                  (a, b) => a + b,
+                                  0,
+                                ),
+                              )}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <Empty title="No matching wallet activity" />
+                    )}
+                  </section>
+                  {data.topups.some((row) => row.status === 'pending') && (
+                    <section className="panel spacing section-gap">
+                      <h2>Pending deposits</h2>
+                      <div className="records">
+                        {data.topups
+                          .filter((row) => row.status === 'pending')
+                          .map((row) => (
+                            <div className="record-row" key={row._id}>
+                              <div>
+                                <strong>
+                                  {formatMoney(row.amount)} ·{' '}
+                                  {friendly(row.method)}
+                                </strong>
+                                <small>{time(row.createdAt)}</small>
+                              </div>
+                              {row.checkoutUrl && (
+                                <a
+                                  href={row.checkoutUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Open checkout
+                                </a>
+                              )}
+                              <Button
+                                variant="outline"
+                                disabled={busy}
+                                onClick={() => check(row._id)}
+                              >
+                                Check status
+                              </Button>
+                            </div>
+                          ))}
+                      </div>
+                    </section>
+                  )}
+                  {data.withdrawals.length > 0 && (
+                    <section className="panel spacing section-gap">
+                      <h2>Withdrawal requests</h2>
+                      <div className="records">
+                        {data.withdrawals.map((row) => (
+                          <div className="record-row" key={row._id}>
+                            <div>
+                              <strong>
+                                {formatMoney(row.amount)} · {row.network}
+                              </strong>
+                              <small>{time(row.createdAt)}</small>
+                            </div>
+                            <Chip value={row.status} />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </>
+              )}
+              {dialog && (
+                <section className="panel spacing stack">
+                  <form className="stack" onSubmit={submit}>
+                    <ErrorBox text={error} />
+                    {dialog === 'reseller' ? (
+                      <p>
+                        Activate or extend reseller pricing for 30 days for{' '}
+                        {formatMoney(site.resellerPrice)}.
+                      </p>
+                    ) : (
+                      <Field label="Amount in USD">
+                        <input
+                          type="number"
+                          required
+                          min={dialog === 'deposit' ? 2 : 1}
+                          max="1000000"
+                          step=".01"
+                          placeholder="0.00"
+                          value={form.amount}
+                          onChange={field(setForm, 'amount')}
+                        />
+                      </Field>
+                    )}
+                    {dialog === 'deposit' && (
+                      <>
+                        <div className="row-actions">
+                          {[5, 10, 50, 100].map((value) => (
+                            <Button
+                              key={value}
+                              type="button"
+                              variant="outline"
+                              onClick={() =>
+                                setForm((p) => ({ ...p, amount: value }))
+                              }
+                            >
+                              ${value}
+                            </Button>
+                          ))}
+                        </div>
+                        <Field label="Payment method">
+                          <select
+                            required
+                            value={
+                              form.method ||
+                              Object.keys(methods).find(
+                                (key) => methods[key],
+                              ) ||
+                              ''
+                            }
+                            onChange={field(setForm, 'method')}
+                          >
+                            {Object.keys(methods)
+                              .filter((key) => methods[key])
+                              .map((key) => (
+                                <option key={key} value={key}>
+                                  {
+                                    {
+                                      binance: 'Binance Pay · USDT',
+                                      card: 'Bank card',
+                                      demo: 'Demo funds',
+                                    }[key]
+                                  }
+                                </option>
+                              ))}
+                          </select>
+                        </Field>
+                      </>
+                    )}
+                    {dialog === 'withdraw' && (
+                      <>
+                        <Field label="USDT network">
+                          <select
+                            value={form.network}
+                            onChange={field(setForm, 'network')}
+                          >
+                            <option>BEP20</option>
+                            <option>TRC20</option>
+                          </select>
+                        </Field>
+                        <Field label="Destination wallet address">
+                          <input
+                            required
+                            value={form.destination}
+                            onChange={field(setForm, 'destination')}
+                          />
+                        </Field>
+                      </>
+                    )}
+                    {dialog === 'deposit' && !configured && (
+                      <div className="notice">
+                        No payment method is configured.
+                      </div>
+                    )}
+                    {dialog !== 'reseller' && form.amount && (
+                      <dl className="key-values">
+                        <div>
+                          <dt>
+                            {dialog === 'deposit'
+                              ? 'Total to pay'
+                              : 'Withdrawal amount'}
+                          </dt>
+                          <dd>{formatMoney(centsInput(form.amount))}</dd>
+                        </div>
+                        <div>
+                          <dt>Settlement</dt>
+                          <dd>
+                            {dialog === 'withdraw' ||
+                            form.method === 'binance' ||
+                            (!form.method && methods.binance)
+                              ? 'USDT'
+                              : 'USD'}
+                          </dd>
+                        </div>
+                      </dl>
+                    )}
+                    <Button
+                      type="submit"
+                      disabled={
+                        busy ||
+                        (dialog === 'deposit' && !configured) ||
+                        (dialog === 'withdraw' && !balances.earnings)
+                      }
+                    >
+                      {busy
+                        ? 'Working…'
+                        : dialog === 'deposit'
+                          ? 'Continue to checkout'
+                          : dialog === 'withdraw'
+                            ? 'Submit withdrawal'
+                            : 'Activate reseller'}
+                    </Button>
+                  </form>
+                </section>
+              )}
+            </>
+          )
+        }}
+      </Data>
+    </>
+  )
+}
+
+export function WalletPayment() {
+  const { id } = useParams()
+  const data = useData('/wallet/topups/' + id)
+  const format = useMoney()
+  const [qr, setQr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { toast } = useApp()
+  const content = data.data?.qrContent
+  useEffect(() => {
+    let active = true
+    if (content)
+      QRCode.toDataURL(content, { width: 256, margin: 2 })
+        .then((value) => {
+          if (active) setQr(value)
+        })
+        .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [content])
+  async function check() {
+    setBusy(true)
+    setError('')
+    try {
+      const response = await post('/wallet/topups/' + id + '/check')
+      data.reload()
+      toast(
+        response.status === 'paid'
+          ? 'Payment verified.'
+          : 'Payment is still pending.',
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <Back to="/app/wallet">Wallet</Back>
+      <PageHead
+        title="Complete your deposit"
+        description="Use the payment instructions for this Accswap order."
+      />
+      <Data state={data}>
+        {(row) => (
+          <section className="panel spacing stack">
+            <dl className="key-values">
+              <div>
+                <dt>Order ID</dt>
+                <dd>{row._id}</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>{format(row.amount)}</dd>
+              </div>
+              <div>
+                <dt>Payment method</dt>
+                <dd>
+                  {row.method === 'binance'
+                    ? 'Binance Pay · USDT'
+                    : row.method === 'card'
+                      ? 'Bank card · USD'
+                      : 'Demo wallet'}
+                </dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <Chip value={row.status} />
+                </dd>
+              </div>
+            </dl>
+            <ErrorBox text={error} />
+            {row.status === 'pending' && (
+              <>
+                <p className="notice">
+                  Accswap credits this payment after the provider confirms the
+                  matching order and amount.
+                </p>
+                {qr && (
+                  <div className="stack">
+                    <img
+                      className="payment-qr"
+                      src={qr}
+                      alt="Scan this order QR in Binance Pay"
+                    />
+                    <a
+                      className="text-link"
+                      href={qr}
+                      download={'accswap-payment-' + row._id + '.png'}
+                    >
+                      Download payment QR
+                    </a>
+                  </div>
+                )}
+                <div className="row-actions">
+                  {row.checkoutUrl && (
+                    <a
+                      className="btn btn-primary"
+                      href={row.checkoutUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open secure checkout <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                  <Button variant="outline" disabled={busy} onClick={check}>
+                    Check payment status
+                  </Button>
+                </div>
+              </>
+            )}
+            {row.status === 'paid' && (
+              <ActionLink to="/app/wallet">Return to wallet</ActionLink>
+            )}
+          </section>
+        )}
+      </Data>
+    </>
+  )
+}

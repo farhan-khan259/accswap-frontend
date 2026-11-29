@@ -1,0 +1,1311 @@
+import { collections } from './catalog.js'
+import React, { useEffect, useState } from 'react'
+import {
+  ArrowDownUp,
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  Check,
+  ChevronDown,
+  Flag,
+  Headphones,
+  LockKeyhole,
+  MessageCircle,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  TrendingUp,
+  UsersRound,
+  Wallet,
+} from 'lucide-react'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
+import {
+  ActionLink,
+  Back,
+  Button,
+  Cards,
+  Chip,
+  Data,
+  ErrorBox,
+  Field,
+  Modal,
+  PageHead,
+  Pagination,
+  PlatformIcon,
+  compact,
+  friendly,
+  useMoney,
+  imagePath,
+  labelPlatform,
+  params,
+  post,
+  toAuth,
+  useApp,
+  useData,
+  centsInput,
+} from './ui.jsx'
+
+export function Home() {
+  const { site } = useApp()
+  const results = useData('/listings')
+  const overview = useData('/market-overview')
+  const [search, setSearch] = useState('')
+  const navigate = useNavigate()
+  const title =
+    site.headline === 'Find a channel worth building on.' ? (
+      <>
+        Find a channel
+        <br />
+        worth <em>building on.</em>
+      </>
+    ) : (
+      site.headline
+    )
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap hero-content">
+          <div className="hero-copy">
+            <div className="eyebrow hero-eyebrow">
+              <span /> THE CREATOR MARKETPLACE
+            </div>
+            <h1>{title}</h1>
+            <p>{site.tagline}</p>
+            <form
+              className="hero-search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                navigate('/marketplace?' + params({ q: search.trim() }))
+              }}
+            >
+              <Search size={19} />
+              <input
+                aria-label="Search channels"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search channels by name"
+              />
+              <Button type="submit" variant="mint">
+                Explore <ArrowRight size={17} />
+              </Button>
+            </form>
+            <div className="hero-links">
+              {site.enabledPlatforms.map((network) => (
+                <Link key={network} to={'/marketplace/' + network}>
+                  <PlatformIcon platform={network} />
+                  {labelPlatform(network)}
+                </Link>
+              ))}
+              <Link to="/sell">
+                Sell a channel <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="orbit orbit-a" />
+            <div className="orbit orbit-b" />
+            <div className="visual-main">
+              <img
+                src={
+                  site.heroImage
+                    ? imagePath(site.heroImage)
+                    : '/images/sample-1.webp'
+                }
+                alt=""
+              />
+              <div className="visual-bottom">
+                <div>
+                  <span>OUTDOORS</span>
+                  <strong>Trailcraft Stories</strong>
+                </div>
+                <span className="visual-pop">
+                  <ArrowUpRight size={19} />
+                </span>
+              </div>
+            </div>
+            <div className="visual-metric">
+              <div className="visual-icon">
+                <TrendingUp size={20} />
+              </div>
+              <div>
+                <strong>84.2K</strong>
+                <span>Subscribers</span>
+              </div>
+            </div>
+            <div className="visual-platform">
+              <PlatformIcon platform="youtube" />
+              <strong>YouTube</strong>
+              <span>Example listing</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="market-strip">
+        <div className="wrap strip-grid">
+          <div>
+            <BadgeCheck size={22} />
+            <span>
+              <strong>Ownership review</strong>
+              <small>Every listing is reviewed</small>
+            </span>
+          </div>
+          <div>
+            <MessageCircle size={22} />
+            <span>
+              <strong>Direct seller chat</strong>
+              <small>Get answers before you buy</small>
+            </span>
+          </div>
+          <div>
+            <ShieldCheck size={22} />
+            <span>
+              <strong>Guided deal process</strong>
+              <small>Track transfer and payment steps</small>
+            </span>
+          </div>
+        </div>
+      </div>
+      <section className="wrap home-list">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">BROWSE CHANNELS</div>
+            <h2>Explore the marketplace</h2>
+          </div>
+          <ActionLink variant="outline" to="/marketplace">
+            View marketplace <ArrowUpRight size={16} />
+          </ActionLink>
+        </div>
+        <div className="platform-pills">
+          <Link className="selected" to="/marketplace">
+            All platforms
+          </Link>
+          {site.enabledPlatforms.map((value) => (
+            <Link key={value} to={'/marketplace/' + value}>
+              <PlatformIcon platform={value} />
+              {labelPlatform(value)}
+            </Link>
+          ))}
+        </div>
+        <Data state={results}>
+          {(data) => <Cards items={data.items.slice(0, 6)} />}
+        </Data>
+      </section>
+      <section className="wrap stack section-gap">
+        <div className="section-heading">
+          <div>
+            <h2>Reviews and completed deals</h2>
+            <p>Feedback comes from buyers who completed an Accswap deal.</p>
+          </div>
+          <ActionLink variant="outline" to="/top-sellers">
+            Top sellers <ArrowUpRight size={16} />
+          </ActionLink>
+        </div>
+        <Data state={overview}>
+          {(data) => (
+            <>
+              <div className="stat-grid">
+                <div className="panel stat">
+                  <strong>{data.available}</strong>
+                  <span>Active listings</span>
+                </div>
+                <div className="panel stat">
+                  <strong>{data.sold}</strong>
+                  <span>Completed deals</span>
+                </div>
+                <div className="panel stat">
+                  <strong>
+                    {data.reviewsCount ? data.rating.toFixed(1) + '/5' : '—'}
+                  </strong>
+                  <span>{data.reviewsCount} buyer reviews</span>
+                </div>
+              </div>
+              {data.reviews.length > 0 && (
+                <div className="reference-grid">
+                  {data.reviews.map((review) => (
+                    <article className="panel spacing stack" key={review._id}>
+                      <strong>
+                        {review.rating}/5 · {review.listing}
+                      </strong>
+                      <p>{review.comment}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </Data>
+      </section>
+      <section className="wrap stack home-list">
+        <div className="section-heading">
+          <div>
+            <h2>Buy, sell, or plan your deal</h2>
+            <p>
+              Compare platform listings and learn how the handoff works before
+              you commit.
+            </p>
+          </div>
+        </div>
+        <div className="reference-grid">
+          {[
+            [
+              'Find a channel',
+              'Compare channel size, age, monetization and price. Use the platform and collection filters to narrow your shortlist.',
+              '/youtube-channels',
+            ],
+            [
+              'Estimate your fee',
+              'See the standard, verified and reseller rates. Use the calculator to compare the listing price with the minimum fee.',
+              '/escrow-fee',
+            ],
+            [
+              'Learn how a deal closes',
+              'Check the Fastest and Safest paths, the review window, and when a dispute can be opened.',
+              '/how-it-works',
+            ],
+          ].map(([title, description, to]) => (
+            <article className="panel spacing stack" key={to}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <Link className="text-link" to={to}>
+                Open guide <ArrowRight size={15} />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="wrap home-cta">
+        <div>
+          <h2>Ready to list your channel?</h2>
+          <p>Add your channel details and submit it for ownership review.</p>
+        </div>
+        <ActionLink variant="mint" to="/sell">
+          Create a listing <ArrowRight size={17} />
+        </ActionLink>
+      </section>
+      <section className="wrap faq home-faq">
+        <h2>Common questions</h2>
+        {site.faqs.map((item) => (
+          <details key={item.question}>
+            <summary>
+              {item.question}
+              <ChevronDown size={18} />
+            </summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </section>
+    </>
+  )
+}
+const blankFilters = {
+  q: '',
+  category: '',
+  monetization: '',
+  min: '',
+  max: '',
+  minAudience: '',
+  maxAudience: '',
+  minRevenue: '',
+  maxRevenue: '',
+  language: '',
+  country: '',
+  verifiedOnly: '',
+}
+const cashFilters = new Set(['min', 'max', 'minRevenue', 'maxRevenue'])
+export function Marketplace({ platform: fixedPlatform, sold = false }) {
+  const { platform, collection } = useParams()
+  const network = fixedPlatform || platform
+  const preset = collection && collections[collection]
+  const [search, setSearch] = useSearchParams()
+  const [filters, setFilters] = useState(false)
+  const [draft, setDraft] = useState(() =>
+    Object.fromEntries(
+      Object.keys(blankFilters).map((key) => [key, search.get(key) || '']),
+    ),
+  )
+  const { site, currency, rate } = useApp()
+  const query = Object.fromEntries(search.entries())
+  for (const key of cashFilters)
+    if (query[key]) query[key] = centsInput(query[key])
+  const result = useData(
+    '/listings?' +
+      params({
+        ...query,
+        ...preset?.filters,
+        platform: network,
+        status: sold ? 'sold' : query.status,
+      }),
+  )
+  const view = search.get('view') === 'list' ? 'list' : 'grid'
+  const syncFilters = () =>
+    setDraft(
+      Object.fromEntries(
+        Object.keys(blankFilters).map((key) => {
+          const value = search.get(key) || ''
+          return [
+            key,
+            value && cashFilters.has(key)
+              ? String(Math.round(Number(value) * rate * 100) / 100)
+              : value,
+          ]
+        }),
+      ),
+    )
+  useEffect(syncFilters, [search, rate])
+  const update = (values, resetPage = true) =>
+    setSearch(
+      params({
+        ...Object.fromEntries(search),
+        ...values,
+        ...(resetPage ? { page: '' } : {}),
+      }),
+    )
+  const pair = (low, high, label) => (
+    <Field label={label}>
+      <div className="field-pair">
+        {[low, high].map((key, i) => (
+          <input
+            key={key}
+            aria-label={label + (i ? ' maximum' : ' minimum')}
+            type="number"
+            min="0"
+            step={cashFilters.has(key) ? '.01' : 1}
+            placeholder={i ? 'Max' : 'Min'}
+            value={draft[key]}
+            onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+          />
+        ))}
+      </div>
+    </Field>
+  )
+  if (
+    (collection && !preset) ||
+    (network && !['youtube', 'tiktok'].includes(network))
+  )
+    return (
+      <div className="wrap route-space">
+        <PageHead title="Marketplace collection not found" />
+        <ActionLink to="/marketplace">Browse marketplace</ActionLink>
+      </div>
+    )
+  return (
+    <div className="wrap route-space">
+      <PageHead
+        title={
+          sold
+            ? 'Sold channels'
+            : preset
+              ? preset.label + ' YouTube channels'
+              : network
+                ? labelPlatform(network) + ' marketplace'
+                : 'Explore the marketplace'
+        }
+        description={
+          preset?.summary ||
+          (sold
+            ? 'Browse listings marked sold after completed deals.'
+            : 'Find your next channel by platform, audience, category or price.')
+        }
+        action={
+          <ActionLink to="/sell" variant="outline">
+            Create listing <ArrowUpRight size={16} />
+          </ActionLink>
+        }
+      />
+      {network === 'youtube' && (
+        <nav className="platform-pills" aria-label="YouTube collections">
+          {Object.entries(collections).map(([slug, item]) => (
+            <Link
+              key={slug}
+              to={'/youtube-channels/' + slug}
+              className={collection === slug ? 'selected' : ''}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="market-tools">
+        <div className="platform-pills">
+          <Link
+            className={!network ? 'selected' : ''}
+            to={'/marketplace?' + search}
+          >
+            All platforms
+          </Link>
+          {site.enabledPlatforms.map((value) => (
+            <Link
+              key={value}
+              className={network === value ? 'selected' : ''}
+              to={'/marketplace/' + value + '?' + search}
+            >
+              <PlatformIcon platform={value} />
+              {labelPlatform(value)}
+            </Link>
+          ))}
+        </div>
+        <div className="market-sort">
+          <label className="sort">
+            <ArrowDownUp size={16} />
+            <select
+              aria-label="Sort listings"
+              value={search.get('sort') || 'latest'}
+              onChange={(e) => update({ sort: e.target.value })}
+            >
+              <option value="latest">Newest first</option>
+              <option value="price_asc">Lowest price</option>
+              <option value="price_desc">Highest price</option>
+              <option value="audience">Largest audience</option>
+            </select>
+          </label>
+          <select
+            aria-label="Listing view"
+            value={view}
+            onChange={(e) => update({ view: e.target.value }, false)}
+          >
+            <option value="grid">Grid</option>
+            <option value="list">List</option>
+          </select>
+          <Button
+            variant="outline"
+            className="filter-toggle"
+            onClick={() => setFilters(!filters)}
+            aria-expanded={filters}
+          >
+            <SlidersHorizontal size={17} /> Filters
+          </Button>
+        </div>
+      </div>
+      <div className="market-layout">
+        <form
+          className={'panel filters' + (filters ? ' filters-open' : '')}
+          onSubmit={(e) => {
+            e.preventDefault()
+            update(
+              Object.fromEntries(
+                Object.entries(draft).map(([key, value]) => [
+                  key,
+                  value && cashFilters.has(key)
+                    ? String(Math.round((Number(value) / rate) * 100) / 100)
+                    : value,
+                ]),
+              ),
+            )
+            setFilters(false)
+          }}
+        >
+          <h2>
+            <SlidersHorizontal size={18} /> Filters
+          </h2>
+          <Field label="Search">
+            <input
+              type="search"
+              value={draft.q}
+              onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+              placeholder="Channel name"
+            />
+          </Field>
+          <Field label="Category">
+            <select
+              value={draft.category}
+              onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+            >
+              <option value="">All categories</option>
+              {site.categories.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Monetization">
+            <select
+              value={draft.monetization}
+              onChange={(e) =>
+                setDraft({ ...draft, monetization: e.target.value })
+              }
+            >
+              <option value="">Any status</option>
+              {['monetized', 'eligible', 'not_monetized', 'rejected'].map(
+                (m) => (
+                  <option key={m} value={m}>
+                    {friendly(m)}
+                  </option>
+                ),
+              )}
+            </select>
+          </Field>
+          {pair('min', 'max', 'Price (' + currency + ')')}
+          {pair('minAudience', 'maxAudience', 'Subscribers / followers')}
+          {pair(
+            'minRevenue',
+            'maxRevenue',
+            'Monthly revenue (' + currency + ')',
+          )}
+          <Field label="Content language">
+            <input
+              maxLength={30}
+              value={draft.language}
+              onChange={(e) => setDraft({ ...draft, language: e.target.value })}
+              placeholder="Any language"
+            />
+          </Field>
+          <Field label="Audience country code">
+            <input
+              maxLength={2}
+              value={draft.country}
+              onChange={(e) =>
+                setDraft({ ...draft, country: e.target.value.toUpperCase() })
+              }
+              placeholder="Any country"
+            />
+          </Field>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={
+                draft.verifiedOnly === '1' ||
+                preset?.filters.verifiedOnly === '1'
+              }
+              disabled={preset?.filters.verifiedOnly === '1'}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  verifiedOnly: e.target.checked ? '1' : '',
+                })
+              }
+            />{' '}
+            Verified sellers
+          </label>
+          <Button type="submit">Apply filters</Button>
+          <Button
+            type="button"
+            variant="text"
+            onClick={() => {
+              setDraft(blankFilters)
+              update(blankFilters)
+            }}
+          >
+            Clear filters
+          </Button>
+        </form>
+        <div>
+          <Data state={result}>
+            {(data) => (
+              <>
+                <div className="result-count">
+                  <span>
+                    {data.total.toLocaleString()}{' '}
+                    {data.total === 1 ? 'listing' : 'listings'}
+                  </span>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={sold || search.get('status') === 'sold'}
+                      disabled={sold}
+                      onChange={(e) =>
+                        update({ status: e.target.checked ? 'sold' : '' })
+                      }
+                    />{' '}
+                    Sold listings
+                  </label>
+                </div>
+                <Cards items={data.items} view={view} />
+                <Pagination
+                  {...data}
+                  onChange={(page) => {
+                    update({ page }, false)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                />
+              </>
+            )}
+          </Data>
+        </div>
+      </div>
+    </div>
+  )
+}
+export function Listing() {
+  const formatMoney = useMoney()
+  const { id } = useParams()
+  const { user, site, favorites, toggleSave, toast } = useApp()
+  const data = useData('/listings/' + id)
+  const [modal, setModal] = useState('')
+  const [status, setStatus] = useState({ busy: false, error: '' })
+  const [reason, setReason] = useState('')
+  const [mode, setMode] = useState('fastest')
+  const [agreed, setAgreed] = useState(false)
+  const navigate = useNavigate(),
+    loc = useLocation()
+  const open = (key) => {
+    if (!user) return navigate(toAuth(loc.pathname))
+    setAgreed(false)
+    setReason('')
+    setStatus({ busy: false, error: '' })
+    setModal(key)
+  }
+  const submit = async (e, row) => {
+    e.preventDefault()
+    setStatus({ busy: true, error: '' })
+    try {
+      if (modal === 'contact') {
+        const thread = await post('/chat/inquiry/' + id, { agreed })
+        navigate('/app/chat/' + thread._id)
+      }
+      if (modal === 'purchase') {
+        const deal = await post('/deals', {
+          listing: id,
+          mode,
+          expectedPrice: row.price,
+        })
+        navigate('/app/deals/' + deal._id)
+      }
+      if (modal === 'report') {
+        await post('/listings/' + id + '/report', { reason })
+        toast('Report sent.')
+        setModal('')
+      }
+    } catch (error) {
+      setStatus({ busy: false, error: error.message })
+    }
+  }
+  return (
+    <div className="wrap route-space">
+      <Back to="/marketplace">Back to marketplace</Back>
+      <Data state={data}>
+        {(row) => {
+          const photo = row.cover ? imagePath(row.cover) : row.featureImage
+          const own = user?._id === row.owner
+          const tier =
+            user?.tier === 'reseller' &&
+            new Date(user.resellerUntil) > new Date()
+              ? 'reseller'
+              : user?.kyc === 'verified'
+                ? 'verified'
+                : 'standard'
+          const amount = Math.max(
+            site.fees.minimum,
+            Math.round((row.price * site.fees[tier]) / 100),
+          )
+          return (
+            <>
+              <div className="detail-layout">
+                <div>
+                  <section className="panel listing-detail">
+                    <div className="detail-hero">
+                      {photo ? (
+                        <img src={photo} alt="" />
+                      ) : (
+                        <div className="image-monogram">
+                          {row.title?.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
+                    <div className="detail-body">
+                      <div className="platform-pills">
+                        <span className="selected">
+                          <PlatformIcon platform={row.platform} />
+                          {labelPlatform(row.platform)}
+                        </span>
+                        <span>{row.category}</span>
+                        <Chip value={row.monetization} />
+                      </div>
+                      <h1>{row.title || 'Listing draft'}</h1>
+                      <p className="preserve">{row.description}</p>
+                      <dl className="key-values">
+                        <div>
+                          <dt>Listing ID</dt>
+                          <dd>{row._id}</dd>
+                        </div>
+                        <div>
+                          <dt>Content language</dt>
+                          <dd>{row.language || 'Unspecified'}</dd>
+                        </div>
+                        <div>
+                          <dt>Audience country</dt>
+                          <dd>{row.audienceCountry || 'Unspecified'}</dd>
+                        </div>
+                        <div>
+                          <dt>Channel age</dt>
+                          <dd>
+                            {row.channelAge === undefined
+                              ? 'Unspecified'
+                              : row.channelAge + ' months'}
+                          </dd>
+                        </div>
+                      </dl>
+                      {row.url && (
+                        <a
+                          className="text-link"
+                          href={row.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open channel <ArrowUpRight size={15} />
+                        </a>
+                      )}
+                    </div>
+                  </section>
+                  <div className="stat-grid detail-stats">
+                    {[
+                      [
+                        UsersRound,
+                        compact(row.audience),
+                        row.platform === 'youtube'
+                          ? 'Subscribers'
+                          : 'Followers',
+                      ],
+                      [TrendingUp, compact(row.views), 'Total views'],
+                      [PlatformIcon, compact(row.videos), 'Videos'],
+                      [Wallet, formatMoney(row.revenue), 'Monthly revenue'],
+                    ].map(([Icon, value, label]) => (
+                      <div className="panel stat" key={label}>
+                        <Icon platform={row.platform} size={20} />
+                        <strong>{value}</strong>
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {row.screenshots?.length > 0 && (
+                    <section className="panel spacing">
+                      <h2>Listing screenshots</h2>
+                      <div className="proof-grid">
+                        {row.screenshots.map((asset) => (
+                          <button
+                            key={asset}
+                            className="proof-preview"
+                            onClick={() => setModal('image:' + asset)}
+                          >
+                            <img
+                              src={imagePath(asset)}
+                              alt="View channel screenshot"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  <section className="panel spacing">
+                    <h2>Monetization and channel health</h2>
+                    <dl className="key-values">
+                      {[
+                        ['Monetization', friendly(row.monetization)],
+                        ['Platform warning', row.warning ? 'Yes' : 'No'],
+                        ['Copyright strike', row.copyright ? 'Yes' : 'No'],
+                        [
+                          'Community guidelines strike',
+                          row.strike ? 'Yes' : 'No',
+                        ],
+                        ['Listing views', row.listingViews],
+                      ].map(([key, value]) => (
+                        <div key={key}>
+                          <dt>{key}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                </div>
+                <aside>
+                  <div className="panel spacing detail-price">
+                    <span className="muted">
+                      {row.negotiable ? 'Asking price' : 'Fixed price'}
+                    </span>
+                    <strong className="price">{formatMoney(row.price)}</strong>
+                    <Link
+                      className="seller-link"
+                      to={'/seller/' + row.seller._id}
+                    >
+                      <span className="avatar">{row.seller.name[0]}</span>
+                      <span>
+                        <small>Listed by</small>
+                        <strong>
+                          {row.seller.name}{' '}
+                          {row.seller.kyc === 'verified' && (
+                            <BadgeCheck size={15} />
+                          )}
+                        </strong>
+                      </span>
+                      <ArrowUpRight size={17} />
+                    </Link>
+                    {row.demoOnly ? (
+                      <div className="notice">
+                        Example listing. Checkout and messaging are disabled for
+                        demo inventory.
+                      </div>
+                    ) : own ? (
+                      <ActionLink to="/app/listings" variant="outline">
+                        Manage my listing
+                      </ActionLink>
+                    ) : row.status === 'live' ? (
+                      <>
+                        <Button
+                          onClick={() => {
+                            setMode(row.dealModes?.[0] || 'fastest')
+                            open('purchase')
+                          }}
+                        >
+                          Start a deal <ArrowRight size={17} />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => open('contact')}
+                        >
+                          <MessageCircle size={17} /> Contact seller
+                        </Button>
+                        <Button
+                          variant="text"
+                          onClick={() =>
+                            user
+                              ? toggleSave(id)
+                              : navigate(toAuth(loc.pathname))
+                          }
+                        >
+                          {favorites.includes(id)
+                            ? 'Remove from wishlist'
+                            : 'Save listing'}
+                        </Button>
+                        <Button variant="text" onClick={() => open('report')}>
+                          <Flag size={15} /> Report listing
+                        </Button>
+                      </>
+                    ) : (
+                      <Chip value={row.status} />
+                    )}
+                    {row.verifiedAt && (
+                      <div className="verified-text">
+                        <ShieldCheck size={17} /> Ownership reviewed
+                      </div>
+                    )}
+                  </div>
+                </aside>
+              </div>
+              {modal.startsWith('image:') ? (
+                <Modal title="Channel screenshot" onClose={() => setModal('')}>
+                  <img
+                    className="enlarged"
+                    src={imagePath(modal.split(':')[1])}
+                    alt="Channel screenshot"
+                  />
+                </Modal>
+              ) : (
+                modal && (
+                  <Modal
+                    title={
+                      {
+                        purchase: 'Start a deal',
+                        contact: 'Marketplace chat rules',
+                        report: 'Report this listing',
+                      }[modal]
+                    }
+                    onClose={() => setModal('')}
+                  >
+                    <form className="stack" onSubmit={(e) => submit(e, row)}>
+                      <ErrorBox text={status.error} />
+                      {modal === 'purchase' && (
+                        <>
+                          <Field label="Deal type">
+                            <select
+                              value={mode}
+                              onChange={(e) => setMode(e.target.value)}
+                            >
+                              {(row.dealModes || ['fastest', 'safest']).map(
+                                (value) => (
+                                  <option key={value} value={value}>
+                                    {value === 'fastest'
+                                      ? 'Fastest · wallet funds price and fee'
+                                      : 'Safest · wallet funds marketplace fee'}
+                                  </option>
+                                ),
+                              )}
+                            </select>
+                          </Field>
+                          <dl className="key-values">
+                            <div>
+                              <dt>Channel price</dt>
+                              <dd>{formatMoney(row.price)}</dd>
+                            </div>
+                            <div>
+                              <dt>Accswap fee</dt>
+                              <dd>{formatMoney(amount)}</dd>
+                            </div>
+                            <div>
+                              <dt>Due from wallet</dt>
+                              <dd>
+                                {formatMoney(
+                                  amount + (mode === 'fastest' ? row.price : 0),
+                                )}
+                              </dd>
+                            </div>
+                          </dl>
+                          <Link to="/app/wallet" className="text-link">
+                            Open wallet <ArrowUpRight size={14} />
+                          </Link>
+                          {mode === 'safest' && (
+                            <p className="muted">
+                              The channel price is arranged separately after the
+                              handoff is confirmed. This mode tracks the
+                              transfer and collects the platform fee.
+                            </p>
+                          )}
+                        </>
+                      )}
+                      {modal === 'contact' && (
+                        <>
+                          <p>
+                            Keep passwords, recovery codes, personal contact
+                            details and payment instructions out of private
+                            messages. Use the deal room for transaction updates.
+                          </p>
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={agreed}
+                              onChange={(e) => setAgreed(e.target.checked)}
+                            />{' '}
+                            I agree to the marketplace rules.
+                          </label>
+                        </>
+                      )}
+                      {modal === 'report' && (
+                        <Field label="Tell us what’s wrong">
+                          <textarea
+                            required
+                            minLength={5}
+                            maxLength={600}
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                          />
+                        </Field>
+                      )}
+                      <Button
+                        type="submit"
+                        disabled={
+                          status.busy || (modal === 'contact' && !agreed)
+                        }
+                      >
+                        {status.busy
+                          ? 'Working…'
+                          : modal === 'purchase'
+                            ? 'Confirm deal'
+                            : modal === 'contact'
+                              ? 'Open chat'
+                              : 'Send report'}{' '}
+                        <ArrowRight size={16} />
+                      </Button>
+                    </form>
+                  </Modal>
+                )
+              )}
+            </>
+          )
+        }}
+      </Data>
+    </div>
+  )
+}
+export function Seller() {
+  const format = useMoney()
+  const { id } = useParams()
+  const state = useData('/seller/' + id)
+  return (
+    <div className="wrap route-space">
+      <Back to="/marketplace">Back to marketplace</Back>
+      <Data state={state}>
+        {(data) => (
+          <>
+            <div className="panel spacing seller-profile">
+              <span className="avatar large">
+                {data.seller.avatar ? (
+                  <img src={imagePath(data.seller.avatar)} alt="" />
+                ) : (
+                  data.seller.name[0]
+                )}
+              </span>
+              <PageHead
+                title={data.seller.name}
+                description={data.seller.bio || '@' + data.seller.username}
+              />
+            </div>
+            <div className="stat-grid section-gap">
+              <div className="panel stat">
+                <strong>{data.stats.completed}</strong>
+                <span>Completed deals</span>
+              </div>
+              <div className="panel stat">
+                <strong>{format(data.stats.volume)}</strong>
+                <span>Completed deal value</span>
+              </div>
+              <div className="panel stat">
+                <strong>
+                  {data.seller.kyc === 'verified' ? 'Verified' : 'Standard'}
+                </strong>
+                <span>Seller identity</span>
+              </div>
+            </div>
+            <h2 className="section-title">Seller listings</h2>
+            <Cards items={data.items} />
+            <section className="panel spacing stack section-gap">
+              <h2>Buyer reviews</h2>
+              {data.reviews.length ? (
+                <div className="records">
+                  {data.reviews.map((review) => (
+                    <div className="record-row" key={review._id}>
+                      <div>
+                        <strong>
+                          {review.rating}/5 · {review.listing}
+                        </strong>
+                        <p>{review.comment}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>No completed-deal reviews yet.</p>
+              )}
+            </section>
+          </>
+        )}
+      </Data>
+    </div>
+  )
+}
+export function Escrow({ kind = 'process' }) {
+  const formatMoney = useMoney()
+  const { site, currency, rate } = useApp()
+  const [price, setPrice] = useState(10000)
+  const [process, setProcess] = useState('fastest')
+  const [tier, setTier] = useState('standard')
+  const result = Math.max(
+    site.fees.minimum,
+    Math.round((price * site.fees[tier]) / 100),
+  )
+  return (
+    <div className="wrap route-space">
+      <div className="info-hero">
+        <ShieldCheck size={34} />
+        <h1>
+          {kind === 'fees'
+            ? 'Escrow fee and calculator'
+            : kind === 'services'
+              ? 'Accswap escrow services'
+              : 'How Accswap deals work'}
+        </h1>
+        <p>
+          Compare fees and see what happens between starting a deal and
+          completing a transfer.
+        </p>
+        <ActionLink to="/marketplace" variant="mint">
+          Browse marketplace <ArrowRight size={16} />
+        </ActionLink>
+      </div>
+      <div className="section-heading">
+        <div>
+          <div className="eyebrow">PRICING</div>
+          <h2>Marketplace fees</h2>
+        </div>
+      </div>
+      <div className="stat-grid">
+        {Object.entries(site.fees)
+          .filter(([k]) => k !== 'minimum')
+          .map(([key, rate]) => (
+            <button
+              className={'panel stat rate ' + (tier === key ? 'active' : '')}
+              key={key}
+              onClick={() => setTier(key)}
+            >
+              <strong>{rate}%</strong>
+              <span>{friendly(key)}</span>
+            </button>
+          ))}
+      </div>
+      <div className="two-col section-gap">
+        <section className="panel spacing stack">
+          <h2>Fee calculator</h2>
+          <Field label={'Channel price (' + currency + ')'}>
+            <input
+              type="number"
+              step=".01"
+              min="0"
+              value={price === null ? '' : Math.round(price * rate) / 100}
+              onChange={(e) =>
+                setPrice(
+                  e.target.value === ''
+                    ? null
+                    : Math.round((Number(e.target.value) / rate) * 100),
+                )
+              }
+            />
+          </Field>
+          <Field label="Account tier">
+            <select value={tier} onChange={(e) => setTier(e.target.value)}>
+              {['standard', 'verified', 'reseller'].map((k) => (
+                <option key={k} value={k}>
+                  {friendly(k)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <dl className="key-values">
+            <div>
+              <dt>Estimated fee</dt>
+              <dd>{formatMoney(result)}</dd>
+            </div>
+            <div>
+              <dt>Minimum fee</dt>
+              <dd>{formatMoney(site.fees.minimum)}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="panel spacing stack">
+          <h2>Deal types</h2>
+          <h3>Fastest deal</h3>
+          <p>
+            The buyer funds the channel price and fee from their wallet. After
+            confirmation and admin release, the channel price becomes seller
+            earnings.
+          </p>
+          <h3>Safest deal</h3>
+          <p>
+            The buyer funds the marketplace fee. The deal room records the
+            handoff and the parties coordinate the channel-price payment
+            separately.
+          </p>
+          <p className="notice">
+            YouTube deals have a {site.holdDays}-day transfer review window.
+          </p>
+        </section>
+      </div>
+      <section className="panel spacing stack section-gap">
+        <h2>Deal process</h2>
+        <div className="platform-pills">
+          {['fastest', 'safest'].map((value) => (
+            <button
+              key={value}
+              className={process === value ? 'selected' : ''}
+              onClick={() => setProcess(value)}
+              aria-pressed={process === value}
+            >
+              {friendly(value)} deal
+            </button>
+          ))}
+        </div>
+        <ol className="guide-steps">
+          <li>
+            <strong>Agree on the listing.</strong> Check the channel health,
+            seller identity, and price before starting.
+          </li>
+          <li>
+            <strong>Fund the deal.</strong>{' '}
+            {process === 'fastest'
+              ? 'Fund the listing price and fee through the wallet.'
+              : 'Fund the marketplace fee and wait for the review before arranging seller payment.'}
+          </li>
+          <li>
+            <strong>Complete the transfer review.</strong> Follow the steps and
+            timing shown in the deal room.
+          </li>
+          <li>
+            <strong>Confirm the outcome.</strong> Confirm a completed handoff or
+            open a dispute from the deal room.
+          </li>
+        </ol>
+        <div className="row-actions">
+          <ActionLink to="/escrow-fee" variant="outline">
+            Fee calculator
+          </ActionLink>
+          <ActionLink to="/sold-out-channels" variant="outline">
+            Completed listings
+          </ActionLink>
+        </div>
+      </section>
+      <section className="panel spacing stack section-gap">
+        <h2>Disputes and refunds</h2>
+        <p className="preserve">{site.refundPolicy}</p>
+        <Link className="text-link" to="/refund">
+          Read the refund policy
+        </Link>
+      </section>
+    </div>
+  )
+}
+export function Policy({ kind }) {
+  const { site } = useApp()
+  return (
+    <div className="wrap route-space narrow">
+      <PageHead
+        title={
+          {
+            terms: 'Marketplace terms',
+            privacy: 'Privacy policy',
+            refundPolicy: 'Refund policy',
+          }[kind]
+        }
+      />
+      <section className="panel spacing preserve">{site[kind]}</section>
+    </div>
+  )
+}
+export function SupportPublic({ title = 'How can we help?' }) {
+  const { site } = useApp()
+  return (
+    <div className="wrap route-space narrow">
+      <PageHead
+        title={title}
+        description="Get help with listings, deals, or your account."
+      />
+      <div className="panel spacing stack">
+        <h2>
+          <Headphones size={21} /> Accswap support
+        </h2>
+        <ActionLink to="/app/support">
+          Create a support ticket <ArrowRight size={16} />
+        </ActionLink>
+        {site.supportEmail && !site.supportEmail.endsWith('@example.com') && (
+          <a className="text-link" href={'mailto:' + site.supportEmail}>
+            Email support <ArrowUpRight size={16} />
+          </a>
+        )}
+        {site.supportWhatsapp && (
+          <a
+            className="text-link"
+            href={'https://wa.me/' + site.supportWhatsapp.replace(/\D/g, '')}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp support <ArrowUpRight size={16} />
+          </a>
+        )}
+        {site.supportTelegram && (
+          <a
+            className="text-link"
+            href={'https://t.me/' + site.supportTelegram}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Telegram support <ArrowUpRight size={16} />
+          </a>
+        )}
+        <ActionLink to="/app/chat" variant="outline">
+          Open support chat <MessageCircle size={16} />
+        </ActionLink>
+      </div>
+      <section className="faq section-gap">
+        {site.faqs.map((item) => (
+          <details key={item.question}>
+            <summary>
+              {item.question}
+              <ChevronDown size={18} />
+            </summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </section>
+    </div>
+  )
+}
