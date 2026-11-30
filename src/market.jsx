@@ -56,60 +56,180 @@ export function Home() {
   const { site } = useApp()
   const results = useData('/listings')
   const overview = useData('/market-overview')
-  const [search, setSearch] = useState('')
+  const [advancedSearch, setAdvancedSearch] = useState({
+    q: '',
+    category: '',
+    monetization: '',
+    verifiedOnly: '',
+    minAudience: '',
+    maxAudience: '',
+    min: '',
+    max: '',
+    minRevenue: '',
+    maxRevenue: '',
+  })
+  const [searchMode, setSearchMode] = useState('monetization')
   const navigate = useNavigate()
-  const title =
-    site.headline === 'Find a channel worth building on.' ? (
-      <>
-        Find a channel
-        <br />
-        worth <em>building on.</em>
-      </>
-    ) : (
-      site.headline
+  const updateAdvancedSearch = (key, value) =>
+    setAdvancedSearch((previous) => ({ ...previous, [key]: value }))
+  const submitAdvancedSearch = (event) => {
+    event.preventDefault()
+    navigate(
+      '/marketplace/youtube?' +
+        params({
+          q: advancedSearch.q.trim(),
+          category: advancedSearch.category,
+          monetization: advancedSearch.monetization,
+          verifiedOnly: advancedSearch.verifiedOnly,
+          minAudience: advancedSearch.minAudience,
+          maxAudience: advancedSearch.maxAudience,
+          min: advancedSearch.min,
+          max: advancedSearch.max,
+          minRevenue: advancedSearch.minRevenue,
+          maxRevenue: advancedSearch.maxRevenue,
+        }),
     )
+  }
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero-content">
-          <div className="hero-copy">
-            <div className="eyebrow hero-eyebrow">
-              THE CREATOR MARKETPLACE
+      <section className="hero advanced-hero">
+        <div className="wrap advanced-hero-content">
+          <form className="advanced-search-card" onSubmit={submitAdvancedSearch}>
+            <div className="advanced-search-brand">
+              <span className="advanced-brand-mark">
+                <PlatformIcon platform="youtube" />
+              </span>
+              <strong>{site.siteName}</strong>
             </div>
-            <h1>{title}</h1>
-            <p>{site.tagline}</p>
-            <form
-              className="hero-search"
-              onSubmit={(event) => {
-                event.preventDefault()
-                navigate('/marketplace?' + params({ q: search.trim() }))
-              }}
-            >
-              <Search size={19} />
+            <p className="advanced-search-tagline">
+              Quick &amp; secure YouTube channels marketplace
+            </p>
+
+            <label className="advanced-channel-search">
+              <PlatformIcon platform="youtube" />
               <input
-                aria-label="Search channels"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search channels by name"
+                aria-label="Search YouTube channels"
+                value={advancedSearch.q}
+                onChange={(event) =>
+                  updateAdvancedSearch('q', event.target.value)
+                }
+                placeholder="Search YouTube channels"
               />
-              <Button type="submit" variant="mint">
-                Explore <ArrowRight size={17} />
-              </Button>
-            </form>
-            <div className="hero-links">
-              {site.enabledPlatforms.map((network) => (
-                <Link key={network} to={'/marketplace/' + network}>
-                  <PlatformIcon platform={network} />
-                  {labelPlatform(network)}
-                </Link>
-              ))}
-              {!publicOnly && (
-                <Link to="/sell">
-                  Sell a channel <ArrowUpRight size={15} />
-                </Link>
-              )}
+            </label>
+
+            <label className="advanced-topic">
+              <select
+                aria-label="Channel topic"
+                value={advancedSearch.category}
+                onChange={(event) =>
+                  updateAdvancedSearch('category', event.target.value)
+                }
+              >
+                <option value="">Select a topic</option>
+                {site.categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={18} />
+            </label>
+
+            <div className="advanced-search-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={searchMode === 'monetization'}
+                className={searchMode === 'monetization' ? 'active' : ''}
+                onClick={() => setSearchMode('monetization')}
+              >
+                Monetization
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={searchMode === 'verified'}
+                className={searchMode === 'verified' ? 'active' : ''}
+                onClick={() => setSearchMode('verified')}
+              >
+                Seller&apos;s identity verified
+              </button>
             </div>
-          </div>
+
+            {searchMode === 'monetization' ? (
+              <label className="advanced-monetization">
+                <span>Monetization</span>
+                <select
+                  aria-label="Monetization status"
+                  value={advancedSearch.monetization}
+                  onChange={(event) =>
+                    updateAdvancedSearch('monetization', event.target.value)
+                  }
+                >
+                  <option value="">Any status</option>
+                  {['monetized', 'eligible', 'not_monetized', 'rejected'].map(
+                    (status) => (
+                      <option key={status} value={status}>
+                        {friendly(status)}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+            ) : (
+              <label className="advanced-verified">
+                <span>Seller&apos;s identity verified</span>
+                <select
+                  aria-label="Verified seller"
+                  value={advancedSearch.verifiedOnly}
+                  onChange={(event) =>
+                    updateAdvancedSearch('verifiedOnly', event.target.value)
+                  }
+                >
+                  <option value="">Any seller</option>
+                  <option value="1">Verified only</option>
+                </select>
+              </label>
+            )}
+
+            <div className="advanced-range-grid">
+              {[
+                ['Number of subscribers', 'minAudience', 'maxAudience'],
+                ['Price', 'min', 'max'],
+                ['Income', 'minRevenue', 'maxRevenue'],
+              ].map(([label, lowKey, highKey]) => (
+                <div className="advanced-range-row" key={label}>
+                  <span>{label}:</span>
+                  <div>
+                    <input
+                      type="number"
+                      min="0"
+                      aria-label={`${label} minimum`}
+                      placeholder="from"
+                      value={advancedSearch[lowKey]}
+                      onChange={(event) =>
+                        updateAdvancedSearch(lowKey, event.target.value)
+                      }
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      aria-label={`${label} maximum`}
+                      placeholder="to"
+                      value={advancedSearch[highKey]}
+                      onChange={(event) =>
+                        updateAdvancedSearch(highKey, event.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <Button type="submit" className="advanced-search-submit">
+              Search
+            </Button>
+          </form>
         </div>
       </section>
       <div className="market-strip">
