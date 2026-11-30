@@ -777,8 +777,6 @@ function SiteSettings() {
     logo: site.logo || null,
     heroImage: site.heroImage || null,
     categoriesText: site.categories.join(', '),
-    pkrRate: site.displayRates?.PKR || 280,
-    inrRate: site.displayRates?.INR || 95,
     minimum: site.fees.minimum / 100,
     pin: site.pinPrice / 100,
     reseller: site.resellerPrice / 100,
@@ -802,7 +800,6 @@ function SiteSettings() {
           ),
         ],
         fees: { ...form.fees, minimum: centsInput(form.minimum) },
-        displayRates: { PKR: Number(form.pkrRate), INR: Number(form.inrRate) },
         pinPrice: centsInput(form.pin),
         resellerPrice: centsInput(form.reseller),
         holdDays: Number(form.holdDays),
@@ -824,37 +821,6 @@ function SiteSettings() {
       />
       <form className="stack" onSubmit={save}>
         <ErrorBox text={error} />
-        <section className="panel spacing stack">
-          <h2>Display currency estimates</h2>
-          <p>
-            Enter rates per USD. Listing, wallet, and invoice settlement remains
-            USD or USDT.
-          </p>
-          <div className="form-grid">
-            <Field label="PKR per USD">
-              <input
-                required
-                type="number"
-                min="0.01"
-                max="10000"
-                step="0.01"
-                value={form.pkrRate}
-                onChange={change('pkrRate')}
-              />
-            </Field>
-            <Field label="INR per USD">
-              <input
-                required
-                type="number"
-                min="0.01"
-                max="10000"
-                step="0.01"
-                value={form.inrRate}
-                onChange={change('inrRate')}
-              />
-            </Field>
-          </div>
-        </section>
 
         <section className="panel spacing stack">
           <h2>Brand and homepage</h2>

@@ -39,7 +39,6 @@ export const publicSite = {
     },
   ],
   methods: {},
-  displayRates: { PKR: 280, INR: 95 },
   primaryColor: '#2563eb',
   accentColor: '#dbeafe',
   logo: null,

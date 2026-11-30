@@ -69,8 +69,6 @@ import { About, Blog, ImportListings, TopSellers } from './reference.jsx'
 import { Admin } from './admin.jsx'
 import './style.css'
 import {
-  currencies,
-  defaultRates,
   readPreference,
   savePreference,
   themes,
@@ -105,21 +103,12 @@ function Provider({ children }) {
   const [theme, updateTheme] = useState(() =>
     readPreference('theme', themes, 'light'),
   )
-  const [currency, updateCurrency] = useState(() =>
-    readPreference('currency', currencies, 'USD'),
-  )
+  const [currency] = useState('USD')
   const setTheme = (value) => {
     updateTheme(value)
     savePreference('theme', value)
   }
-  const setCurrency = (value) => {
-    updateCurrency(value)
-    savePreference('currency', value)
-  }
-  const rate =
-    currency === 'USD'
-      ? 1
-      : (site.displayRates?.[currency] ?? defaultRates[currency])
+  const rate = 1
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     function apply() {
@@ -208,7 +197,6 @@ function Provider({ children }) {
         theme,
         setTheme,
         currency,
-        setCurrency,
         rate,
       }}
     >
@@ -239,9 +227,6 @@ function Header() {
     toast,
     theme,
     setTheme,
-    currency,
-    setCurrency,
-    rate,
   } = useApp()
   const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState(false)
@@ -305,21 +290,6 @@ function Header() {
             <NavLink to="/support">Support</NavLink>
           </nav>
           <div className="head-actions">
-            <select
-              aria-label="Display currency"
-              className="header-select"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              title={
-                currency === 'USD'
-                  ? 'Display currency'
-                  : 'Estimated display rate: 1 USD = ' + rate + ' ' + currency
-              }
-            >
-              {currencies.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
             <label className="theme-control" title="Appearance">
               {theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
               <select
@@ -558,14 +528,6 @@ function Layout() {
         <NavLink to="/app/chat">
           <MessageSquare size={19} />
           Chat
-        </NavLink>
-        <NavLink to="/sell">
-          <Plus size={20} />
-          Sell
-        </NavLink>
-        <NavLink to="/support">
-          <Headphones size={19} />
-          Support
         </NavLink>
         <NavLink to={user ? '/app' : '/auth'}>
           {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}

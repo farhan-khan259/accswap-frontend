@@ -1,5 +1,5 @@
-export const defaultRates = Object.freeze({ PKR: 280, INR: 95 })
-export const currencies = ['USD', 'PKR', 'INR']
+export const defaultRates = Object.freeze({ USD: 1 })
+export const currencies = ['USD']
 export const themes = ['light', 'dark', 'system']
 
 export function readPreference(name, values, fallback) {
@@ -17,13 +17,11 @@ export function savePreference(name, value) {
   } catch {}
 }
 
-export function displayAmount(cents, currency = 'USD', rate = 1) {
-  const amount = Math.round(Number(cents) * rate) / 100
-  const locale =
-    currency === 'INR' ? 'en-IN' : currency === 'PKR' ? 'en-PK' : 'en-US'
-  return new Intl.NumberFormat(locale, {
+export function displayAmount(cents) {
+  const amount = Math.round(Number(cents)) / 100
+  return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: 'USD',
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount)
