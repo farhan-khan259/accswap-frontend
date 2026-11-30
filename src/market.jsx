@@ -232,43 +232,6 @@ export function Home() {
           </form>
         </div>
       </section>
-      <div className="market-strip">
-        <div className="wrap strip-grid">
-          <div>
-            <BadgeCheck size={22} />
-            <span>
-              <strong>Ownership review</strong>
-              <small>
-                {publicOnly
-                  ? 'Example listings only'
-                  : 'Every listing is reviewed'}
-              </small>
-            </span>
-          </div>
-          <div>
-            <MessageCircle size={22} />
-            <span>
-              <strong>Direct seller chat</strong>
-              <small>
-                {publicOnly
-                  ? 'Not enabled in this preview'
-                  : 'Get answers before you buy'}
-              </small>
-            </span>
-          </div>
-          <div>
-            <ShieldCheck size={22} />
-            <span>
-              <strong>Guided deal process</strong>
-              <small>
-                {publicOnly
-                  ? 'Guides only; no transactions'
-                  : 'Track transfer and payment steps'}
-              </small>
-            </span>
-          </div>
-        </div>
-      </div>
       <section className="wrap home-list">
         <div className="section-heading">
           <div>

@@ -895,6 +895,13 @@ svg {
   height: 176px;
   background: var(--soft);
 }
+.listing-media::after {
+  content: '';
+  position: absolute;
+  inset: 48% 0 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 82%));
+}
 .listing-media > a:first-child {
   display: grid;
   place-items: center;
@@ -955,6 +962,50 @@ svg {
   fill: var(--brand);
   color: var(--brand);
 }
+.listing-image-title {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 38px;
+  color: #fff;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 55%);
+  font-family: var(--heading);
+  font-size: 18px;
+  line-height: 1.05;
+  pointer-events: none;
+}
+.listing-card-tags {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.listing-card-tags span {
+  min-height: 25px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 92%);
+  color: #3f3f46;
+  padding: 4px 7px;
+  font-size: 9px;
+  font-weight: 850;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+.listing-card-tags .listing-monetized {
+  background: #dff8ea;
+  color: #08783e;
+}
+.listing-card-tags .listing-featured {
+  background: #fff4ce;
+  color: #9a6700;
+}
 .listing-content {
   padding: 13px 14px 12px;
 }
@@ -1000,8 +1051,8 @@ svg {
   color: var(--muted);
 }
 .listing-bottom {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  padding-top: 0;
+  border-top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1018,6 +1069,43 @@ svg {
   font-size: 11px;
   font-weight: 850;
   color: var(--brand);
+}
+.listing-bottom .listing-buy-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  justify-content: center;
+  border-radius: 8px;
+  background: #ff7a1a;
+  color: #fff;
+  box-shadow: 0 5px 14px rgb(255 122 26 / 22%);
+  transition: background 160ms ease, transform 160ms ease;
+}
+.listing-bottom .listing-buy-button:hover {
+  background: #ea6508;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.listing-bottom .listing-favourite {
+  width: 42px;
+  min-width: 42px;
+  flex: 0 0 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe3ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #7d8799;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+}
+.listing-favourite:hover,
+.listing-favourite.saved {
+  border-color: #ffb47c;
+  color: #ff7a1a;
+}
+.listing-favourite.saved svg {
+  fill: currentColor;
 }
 .home-cta,
 .info-hero,
@@ -2464,7 +2552,7 @@ select {
   .listing-bottom a {
     font-size: 9px;
   }
-  .listing-bottom a svg {
+  .listing-bottom .listing-buy-button svg {
     display: none;
   }
   .platform-tag {

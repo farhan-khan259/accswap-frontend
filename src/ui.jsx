@@ -10,11 +10,11 @@ import React, {
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
   Facebook,
+  Heart,
   Inbox,
   Music2,
   Play,
@@ -366,52 +366,19 @@ export function ListingCard({ item }) {
             </span>
           )}
         </Link>
-        <span className="platform-tag">
-          <PlatformIcon platform={item.platform} />
-          {labelPlatform(item.platform)}
-        </span>
-        {item.status !== 'sold' &&
-          !publicOnly &&
-          (user ? (
-            <button
-              className={
-                'save-button' + (favorites.includes(item._id) ? ' saved' : '')
-              }
-              onClick={() => toggleSave(item._id)}
-              aria-label={
-                favorites.includes(item._id)
-                  ? 'Remove bookmark'
-                  : 'Save listing'
-              }
-            >
-              <Bookmark size={17} />
-            </button>
-          ) : (
-            <Link
-              to={toAuth(loc.pathname + loc.search)}
-              className="save-button"
-              aria-label="Sign in to save listing"
-            >
-              <Bookmark size={17} />
-            </Link>
-          ))}
+        <div className="listing-image-title">
+          <strong>{item.title}</strong>
+        </div>
+        <div className="listing-card-tags">
+          {item.category && <span>{item.category}</span>}
+          {item.monetization && (
+            <span className="listing-monetized">
+              {friendly(item.monetization)}
+            </span>
+          )}
+        </div>
       </div>
       <div className="listing-content">
-        <div className="listing-meta">
-          <span>{item.category}</span>
-          <span>
-            {item.demoOnly
-              ? 'Example'
-              : item.status === 'sold'
-                ? 'Sold'
-                : item.verifiedAt
-                  ? 'Ownership checked'
-                  : ''}
-          </span>
-        </div>
-        <Link className="listing-title" to={hrefFor(item)}>
-          {item.title}
-        </Link>
         <div className="listing-data">
           <div>
             <strong>{compact(item.audience)}</strong>
@@ -420,15 +387,48 @@ export function ListingCard({ item }) {
             </span>
           </div>
           <div>
-            <strong>{item.revenue ? formatMoney(item.revenue) : '—'}</strong>
-            <span>Monthly revenue</span>
+            <strong>{item.audienceCountry || item.language || 'English'}</strong>
+            <span>Language</span>
           </div>
         </div>
         <div className="listing-bottom">
-          <strong>{formatMoney(item.price)}</strong>
-          <Link to={hrefFor(item)}>
-            View listing <ArrowRight size={14} />
+          <Link className="listing-buy-button" to={hrefFor(item)}>
+            <span>Buy {formatMoney(item.price)}</span>
           </Link>
+          {item.status !== 'sold' &&
+            (user ? (
+              <button
+                className={
+                  'listing-favourite' +
+                  (favorites.includes(item._id) ? ' saved' : '')
+                }
+                onClick={() => toggleSave(item._id)}
+                aria-label={
+                  favorites.includes(item._id)
+                    ? 'Remove from wishlist'
+                    : 'Add to wishlist'
+                }
+              >
+                <Heart size={18} />
+              </button>
+            ) : publicOnly ? (
+              <button
+                type="button"
+                className="listing-favourite"
+                aria-label="Wishlist unavailable in preview"
+                disabled
+              >
+                <Heart size={18} />
+              </button>
+            ) : (
+              <Link
+                to={toAuth(loc.pathname + loc.search)}
+                className="listing-favourite"
+                aria-label="Sign in to save listing"
+              >
+                <Heart size={18} />
+              </Link>
+            ))}
         </div>
       </div>
     </article>
