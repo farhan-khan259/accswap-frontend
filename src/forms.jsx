@@ -195,14 +195,6 @@ export function Auth({ initialMode = 'login' }) {
   }
   return (
     <div className="wrap auth-layout route-space">
-      <aside className="auth-art">
-        <Logo name={site.siteName} media={site.logo} />
-        <div>
-          <span className="eyebrow">CREATOR MARKETPLACE</span>
-          <h2>Buy, sell and manage your channel deals.</h2>
-        </div>
-        <img src="/images/sample-2.webp" alt="" />
-      </aside>
       <section className="panel auth-panel">
         <h1>{titles[mode] || 'Sign in'}</h1>
         <p className="muted">
