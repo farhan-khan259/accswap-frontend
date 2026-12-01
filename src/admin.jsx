@@ -255,6 +255,13 @@ function Records({ section, title }) {
     [confirm, setConfirm] = useState(false),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
+  const identity = useData(
+    section === 'users' &&
+      user.role === 'admin' &&
+      row?.identityVerification?.status === 'pending'
+      ? '/admin/users/' + row._id + '/identity'
+      : null,
+  )
   const update = (values) =>
     setQs(params({ ...Object.fromEntries(qs), ...values }))
   const reset = (current) => {
@@ -283,7 +290,14 @@ function Records({ section, title }) {
       return [
         row.blocked ? 'unblock' : 'block',
         row.role === 'moderator' ? 'user' : 'moderator',
-        ...(site.demo && row.kyc !== 'verified' ? ['verify_demo'] : []),
+        ...(row.identityVerification?.status === 'pending'
+          ? ['approve_kyc', 'reject_kyc']
+          : []),
+        ...(site.demo &&
+        row.kyc !== 'verified' &&
+        row.identityVerification?.status !== 'pending'
+          ? ['verify_demo']
+          : []),
       ]
     if (section === 'deals' && user.role === 'admin')
       return (
@@ -354,6 +368,8 @@ function Records({ section, title }) {
     user: 'Remove moderator role',
     moderator: 'Make moderator',
     verify_demo: 'Approve demo KYC',
+    approve_kyc: 'Approve identity verification',
+    reject_kyc: 'Reject identity verification',
     release: 'Release deal',
     refund: 'Refund wallet',
     resume: 'Resume deal',
@@ -367,7 +383,7 @@ function Records({ section, title }) {
     section === 'payouts' ||
     section === 'tickets' ||
     section === 'deals' ||
-    ['reject', 'hide'].includes(action)
+    ['reject', 'hide', 'reject_kyc'].includes(action)
   return (
     <>
       <PageHead
@@ -447,7 +463,8 @@ function Records({ section, title }) {
                         (section === 'users'
                           ? current.blocked
                             ? 'blocked'
-                            : current.kyc
+                            : current.identityVerification?.status ||
+                              current.kyc
                           : 'logged')
                       return (
                         <tr key={current._id}>
@@ -543,6 +560,55 @@ function Records({ section, title }) {
                 Open reported listing
               </Link>
             )}
+            {section === 'users' &&
+              user.role === 'admin' &&
+              row.identityVerification?.status === 'pending' && (
+                <Data state={identity}>
+                  {(details) => (
+                    <section className="identity-review">
+                      <h3>Identity submission</h3>
+                      <dl className="key-values">
+                        <div>
+                          <dt>Document type</dt>
+                          <dd>{friendly(details.documentType)}</dd>
+                        </div>
+                        <div>
+                          <dt>Legal name</dt>
+                          <dd>{details.legalName}</dd>
+                        </div>
+                        <div>
+                          <dt>Document number</dt>
+                          <dd>{details.documentNumber}</dd>
+                        </div>
+                        <div>
+                          <dt>Address</dt>
+                          <dd>{details.address}</dd>
+                        </div>
+                        <div>
+                          <dt>Submitted</dt>
+                          <dd>{time(details.submittedAt)}</dd>
+                        </div>
+                      </dl>
+                      <div className="identity-document-grid">
+                        {[
+                          ['Front side', details.front],
+                          ['Back side', details.back],
+                        ].map(([label, image]) => (
+                          <a
+                            href={imagePath(image)}
+                            target="_blank"
+                            rel="noreferrer"
+                            key={label}
+                          >
+                            <img src={imagePath(image)} alt={label} />
+                            <span>{label}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </Data>
+              )}
             {section === 'deals' && (
               <>
                 <div className="timeline">

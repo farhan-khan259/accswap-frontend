@@ -50,9 +50,10 @@ export async function api(path, options = {}) {
 }
 export const post = (path, body = {}) => api(path, { method: 'POST', body })
 export const put = (path, body) => api(path, { method: 'PUT', body })
-export function uploadImage(file) {
+export function uploadImage(file, purpose = 'general') {
   const body = new FormData()
   body.append('file', file)
+  if (purpose !== 'general') body.append('purpose', purpose)
   return post('/media', body).then((row) => row._id)
 }
 export function useData(path) {

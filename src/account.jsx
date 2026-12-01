@@ -118,7 +118,7 @@ export function Profile() {
     ['Profile photo', user.avatar],
     ['Bio', user.bio],
     ['Mobile number', user.phone],
-    ['Email verified', user.verified],
+    ['Email verification', user.verified],
     ['Billing address', user.billing],
     ['Identity verification', user.kyc === 'verified'],
   ]
@@ -164,15 +164,22 @@ export function Profile() {
           {fields.map(([name, present]) => (
             <div className="record-row" key={name}>
               <strong>{name}</strong>
-              {present ? (
+              {name === 'Email verification' ? (
+                <span className="row-actions">
+                  <Chip value={present ? 'verified' : 'unverified'} />
+                  {!present && (
+                    <Link className="text-link" to="/auth?mode=resend">
+                      Verify email
+                    </Link>
+                  )}
+                </span>
+              ) : present ? (
                 <Chip value="complete" />
               ) : (
                 <Link
                   className="text-link"
                   to={
-                    name === 'Identity verification'
-                      ? '/app/kyc'
-                      : '/app/settings'
+                    name === 'Identity verification' ? '/app/kyc' : '/app/settings'
                   }
                 >
                   Complete
@@ -246,12 +253,26 @@ export function Dashboard() {
       <section className="panel spacing section-gap">
         <div className="split">
           <h2>Profile and verification</h2>
-          <Chip value={user.kyc} />
         </div>
         <p>
           Update your contact and billing information, or check the status of
           your verification.
         </p>
+        <div className="verification-summary">
+          <div>
+            <span>Email verification</span>
+            <Chip value={user.verified ? 'verified' : 'unverified'} />
+            {!user.verified && (
+              <Link className="text-link" to="/auth?mode=resend">
+                Verify email
+              </Link>
+            )}
+          </div>
+          <div>
+            <span>Identity verification</span>
+            <Chip value={user.kyc} />
+          </div>
+        </div>
         <div className="row-actions">
           <ActionLink to="/app/settings" variant="outline">
             Edit profile
@@ -1176,134 +1197,55 @@ export function Settings() {
     </>
   )
 }
-const verificationSteps = [
-  [
-    'country',
-    'Country',
-    'Select the two-letter country code for your residence.',
-  ],
-  [
-    'phone',
-    'Mobile number',
-    'Add your contact number in international format.',
-  ],
-  [
-    'documents',
-    'Government-issued document',
-    'Use the identity provider to capture an accepted identity document.',
-  ],
-  [
-    'face',
-    'Face verification',
-    'Complete the face check on the identity provider’s secure page.',
-  ],
-]
 export function Kyc() {
-  const { stage } = useParams()
-  const { site, user, setUser, toast } = useApp()
-  const active = verificationSteps.find(([key]) => stage === key)
-  const [country, setCountry] = useState(user.country || 'PK')
-  const [phone, setPhone] = useState(user.phone || '')
+  const { user, setUser, toast } = useApp()
+  const [form, setForm] = useState({
+    documentType: 'aadhaar',
+    legalName: '',
+    documentNumber: '',
+    address: '',
+  })
+  const [front, setFront] = useState(null)
+  const [back, setBack] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const navigate = useNavigate()
-  async function perform(action) {
+  async function submit(e) {
+    e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      if (action === 'country' || action === 'phone') {
-        setUser(
-          await put(
-            '/account/kyc/details',
-            action === 'country' ? { country } : { phone },
-          ),
-        )
-        navigate('/app/kyc')
-      } else {
-        const result = await post('/account/kyc/' + action)
-        if (action === 'start') window.location.assign(result.url)
-        else {
-          setUser(result)
-          toast('Verification status updated.')
-        }
-      }
+      const [frontId, backId] = await Promise.all([
+        uploadImage(front, 'identity'),
+        uploadImage(back, 'identity'),
+      ])
+      setUser(
+        await post('/account/kyc/documents', {
+          ...form,
+          front: frontId,
+          back: backId,
+        }),
+      )
+      setFront(null)
+      setBack(null)
+      setForm({
+        documentType: 'aadhaar',
+        legalName: '',
+        documentNumber: '',
+        address: '',
+      })
+      toast('Identity documents submitted for admin review.')
     } catch (error) {
       setError(error.message)
     } finally {
       setBusy(false)
     }
   }
-  const statuses = [
-    user.country,
-    user.phone,
-    user.kyc === 'verified',
-    user.kyc === 'verified',
-  ]
-  const providerText = site.kycReady
-    ? 'Accswap stores your review status. The verification provider handles documents and face checks.'
-    : 'The hosted document and face checks require a connected verification provider.'
-  if (active)
-    return (
-      <>
-        <Link className="back" to="/app/kyc">
-          ← Verification overview
-        </Link>
-        <PageHead title={active[1]} description={active[2]} />
-        <form
-          className="panel spacing stack"
-          onSubmit={(e) => {
-            e.preventDefault()
-            perform(stage === 'country' || stage === 'phone' ? stage : 'start')
-          }}
-        >
-          <ErrorBox text={error} />
-          {stage === 'country' ? (
-            <Field label="Country code" hint="Examples: PK, US, GB, IN">
-              <input
-                required
-                pattern="[A-Z]{2}"
-                maxLength={2}
-                value={country}
-                onChange={(e) => setCountry(e.target.value.toUpperCase())}
-              />
-            </Field>
-          ) : stage === 'phone' ? (
-            <Field
-              label="Mobile number"
-              hint="Include the country dial code, such as +92."
-            >
-              <input
-                required
-                type="tel"
-                autoComplete="tel"
-                pattern="[+][0-9]{8,15}"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </Field>
-          ) : (
-            <p className="notice">{providerText}</p>
-          )}
-          {['country', 'phone'].includes(stage) ? (
-            <Button type="submit" disabled={busy}>
-              Save and continue <ArrowRight size={16} />
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              disabled={busy || !site.kycReady || user.kyc === 'verified'}
-            >
-              Open secure verification <ArrowUpRight size={16} />
-            </Button>
-          )}
-        </form>
-      </>
-    )
+  const hasPendingReview = user.identityVerificationStatus === 'pending'
   return (
     <>
       <PageHead
         title="Identity verification"
-        description="Complete the required identity steps to receive live seller payouts and display a verified badge."
+        description="Submit a government-issued ID for private review by an Accswap admin."
       />
       <section className="panel spacing stack">
         <div className="split">
@@ -1312,46 +1254,100 @@ export function Kyc() {
           </h2>
           <Chip value={user.kyc} />
         </div>
-        <progress
-          className="profile-progress"
-          value={statuses.filter(Boolean).length}
-          max={4}
-          aria-label="Verification progress"
-        />
-        <small>{statuses.filter(Boolean).length} of 4 steps complete</small>
-        <div className="step-list">
-          {verificationSteps.map(([key, label], index) => (
-            <Link
-              className="panel spacing split"
-              key={key}
-              to={'/app/kyc/' + key}
-            >
-              <strong>
-                {index + 1}. {label}
-              </strong>
-              <Chip value={statuses[index] ? 'complete' : 'pending'} />
-            </Link>
-          ))}
-        </div>
-        <p className="notice">{providerText}</p>
-        <ErrorBox text={error} />
-        <div className="row-actions">
-          {user.kyc !== 'verified' && (
-            <Button
-              disabled={busy || !site.kycReady}
-              onClick={() => perform('start')}
-            >
-              Start identity check <ArrowUpRight size={16} />
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            disabled={busy || !site.kycReady}
-            onClick={() => perform('refresh')}
-          >
-            Refresh status
-          </Button>
-        </div>
+        {user.kyc === 'verified' ? (
+          <p className="notice">Your identity has been verified.</p>
+        ) : hasPendingReview ? (
+          <p className="notice">
+            Your documents are in the admin review queue. You can’t edit this
+            submission while it is being reviewed.
+          </p>
+        ) : (
+          <>
+            {user.identityReviewNote && (
+              <p className="notice">
+                Previous submission needs changes: {user.identityReviewNote}
+              </p>
+            )}
+            <p className="muted">
+              Accepted documents: Aadhaar Card, PAN Card, Passport, or Driving
+              License. Upload clear images of both sides. Uploaded images are
+              private and removed after the admin makes a decision.
+            </p>
+            <form className="stack" onSubmit={submit}>
+              <Field label="Document type">
+                <select
+                  required
+                  value={form.documentType}
+                  onChange={field(setForm, 'documentType')}
+                >
+                  <option value="aadhaar">Aadhaar Card</option>
+                  <option value="pan">PAN Card</option>
+                  <option value="passport">Passport</option>
+                  <option value="driving_license">Driving License</option>
+                </select>
+              </Field>
+              <Field label="Legal name">
+                <input
+                  required
+                  autoComplete="name"
+                  maxLength={100}
+                  placeholder="Name as shown on your document"
+                  value={form.legalName}
+                  onChange={field(setForm, 'legalName')}
+                />
+              </Field>
+              <Field label="Document number">
+                <input
+                  required
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="Enter the number shown on your document"
+                  value={form.documentNumber}
+                  onChange={field(setForm, 'documentNumber')}
+                />
+              </Field>
+              <Field label="Address">
+                <textarea
+                  required
+                  rows={3}
+                  maxLength={280}
+                  autoComplete="street-address"
+                  placeholder="Your current residential address"
+                  value={form.address}
+                  onChange={field(setForm, 'address')}
+                />
+              </Field>
+              <div className="identity-upload-grid">
+                <Field
+                  label="Front side image"
+                  hint="PNG, JPEG or WebP; up to 2 MB."
+                >
+                  <input
+                    required
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setFront(e.target.files?.[0] || null)}
+                  />
+                </Field>
+                <Field
+                  label="Back side image"
+                  hint="PNG, JPEG or WebP; up to 2 MB."
+                >
+                  <input
+                    required
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setBack(e.target.files?.[0] || null)}
+                  />
+                </Field>
+              </div>
+              <ErrorBox text={error} />
+              <Button type="submit" disabled={busy || !front || !back}>
+                {busy ? 'Submitting…' : 'Submit for admin review'}
+              </Button>
+            </form>
+          </>
+        )}
       </section>
     </>
   )
