@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1207,26 +1207,164 @@ export function Kyc() {
   })
   const [front, setFront] = useState(null)
   const [back, setBack] = useState(null)
+  const [videoBlob, setVideoBlob] = useState(null)
+  const [videoUrl, setVideoUrl] = useState('')
+  const [cameraStream, setCameraStream] = useState(null)
+  const [secondsLeft, setSecondsLeft] = useState(12)
+  const [recording, setRecording] = useState(false)
+  const [videoConsent, setVideoConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const cameraPreview = useRef(null)
+  const streamRef = useRef(null)
+  const recorderRef = useRef(null)
+  const chunksRef = useRef([])
+  const timerRef = useRef(null)
+  useEffect(() => {
+    if (cameraPreview.current && cameraStream)
+      cameraPreview.current.srcObject = cameraStream
+  }, [cameraStream])
+  useEffect(() => {
+    if (!videoBlob) {
+      setVideoUrl('')
+      return
+    }
+    const url = URL.createObjectURL(videoBlob)
+    setVideoUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [videoBlob])
+  useEffect(
+    () => () => {
+      window.clearInterval(timerRef.current)
+      if (recorderRef.current?.state === 'recording') {
+        recorderRef.current.onstop = null
+        recorderRef.current.stop()
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+    },
+    [],
+  )
+  const instructions = [
+    'Look straight into the camera',
+    'Slowly turn your head left, then face forward',
+    'Slowly turn your head right, then face forward',
+    'Gently shake your head left and right',
+  ]
+  const activeInstruction =
+    instructions[Math.min(3, Math.floor((12 - secondsLeft) / 3))]
+  async function recordVideo() {
+    setError('')
+    if (!videoConsent) {
+      setError('Please confirm that you consent to recording and admin review.')
+      return
+    }
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === 'undefined'
+    ) {
+      setError('Your browser does not support camera video recording.')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: 'user',
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          frameRate: { ideal: 24, max: 30 },
+        },
+      })
+      streamRef.current = stream
+      setCameraStream(stream)
+      const mimeType = [
+        'video/webm;codecs=vp8',
+        'video/webm',
+        'video/mp4',
+      ].find(
+        (type) =>
+          typeof MediaRecorder.isTypeSupported !== 'function' ||
+          MediaRecorder.isTypeSupported(type),
+      )
+      const recorder = new MediaRecorder(
+        stream,
+        mimeType
+          ? { mimeType, videoBitsPerSecond: 700_000 }
+          : { videoBitsPerSecond: 700_000 },
+      )
+      recorderRef.current = recorder
+      chunksRef.current = []
+      const startedAt = Date.now()
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunksRef.current.push(event.data)
+      }
+      recorder.onstop = () => {
+        if (Date.now() - startedAt >= 10000)
+          setVideoBlob(
+            new Blob(chunksRef.current, {
+              type: recorder.mimeType || 'video/webm',
+            }),
+          )
+        else setError('The recording ended too soon. Please record again.')
+        setRecording(false)
+        setSecondsLeft(12)
+        window.clearInterval(timerRef.current)
+        streamRef.current?.getTracks().forEach((track) => track.stop())
+        streamRef.current = null
+        setCameraStream(null)
+      }
+      recorder.start(250)
+      setRecording(true)
+      setSecondsLeft(12)
+      timerRef.current = window.setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000)
+        setSecondsLeft(Math.max(0, 12 - elapsed))
+        if (elapsed >= 12 && recorder.state === 'recording') recorder.stop()
+      }, 200)
+    } catch (cameraError) {
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+      setCameraStream(null)
+      setRecording(false)
+      setError(
+        cameraError.name === 'NotAllowedError'
+          ? 'Camera access was denied. Allow camera access in your browser and try again.'
+          : cameraError.name === 'NotFoundError'
+            ? 'No camera was found on this device.'
+            : 'Could not start camera recording. Check your camera and browser permissions.',
+      )
+    }
+  }
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      const [frontId, backId] = await Promise.all([
+      const videoBody = new FormData()
+      videoBody.append(
+        'file',
+        videoBlob,
+        videoBlob.type.includes('mp4')
+          ? 'identity-check.mp4'
+          : 'identity-check.webm',
+      )
+      const [frontId, backId, video] = await Promise.all([
         uploadImage(front, 'identity'),
         uploadImage(back, 'identity'),
+        post('/account/kyc/video', videoBody),
       ])
       setUser(
         await post('/account/kyc/documents', {
           ...form,
           front: frontId,
           back: backId,
+          video: video._id,
         }),
       )
       setFront(null)
       setBack(null)
+      setVideoBlob(null)
+      setVideoConsent(false)
       setForm({
         documentType: 'aadhaar',
         legalName: '',
@@ -1270,8 +1408,10 @@ export function Kyc() {
             )}
             <p className="muted">
               Accepted documents: Aadhaar Card, PAN Card, Passport, or Driving
-              License. Upload clear images of both sides. Uploaded images are
-              private and removed after the admin makes a decision.
+              License. Upload clear images of both sides and record the silent
+              camera video. Images and entered document details are deleted
+              after the admin decision; the video is kept as admin-only proof
+              until the account and its verification records are deleted.
             </p>
             <form className="stack" onSubmit={submit}>
               <Field label="Document type">
@@ -1341,8 +1481,82 @@ export function Kyc() {
                   />
                 </Field>
               </div>
+              <div className="stack identity-camera">
+                <h3>Face verification video</h3>
+                <p className="muted">
+                  Record a silent 12-second video in good lighting. No automated
+                  face recognition is used; an admin reviews the clip manually.
+                </p>
+                <ol className="identity-video-steps">
+                  <li>0–3 sec: look straight into the camera</li>
+                  <li>3–6 sec: slowly turn left, then face forward</li>
+                  <li>6–9 sec: slowly turn right, then face forward</li>
+                  <li>9–12 sec: gently shake your head left to right</li>
+                </ol>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={videoConsent}
+                    onChange={(e) => setVideoConsent(e.target.checked)}
+                  />
+                  I consent to recording this video for manual identity review.
+                  It will be visible only to admins and retained until the
+                  account and its verification records are deleted.
+                </label>
+                {cameraStream && (
+                  <div className="camera-preview">
+                    <video
+                      ref={cameraPreview}
+                      autoPlay
+                      muted
+                      playsInline
+                      aria-label="Live camera preview"
+                    />
+                    {recording && (
+                      <div className="camera-prompt" aria-live="polite">
+                        <strong>{activeInstruction}</strong>
+                        <span>{secondsLeft}s remaining</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {videoUrl && (
+                  <div className="camera-preview">
+                    <video
+                      src={videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label="Recorded identity video preview"
+                    />
+                  </div>
+                )}
+                {!recording && !videoBlob && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy || !videoConsent}
+                    onClick={recordVideo}
+                  >
+                    Open camera and record
+                  </Button>
+                )}
+                {videoBlob && !recording && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => setVideoBlob(null)}
+                  >
+                    Record video again
+                  </Button>
+                )}
+              </div>
               <ErrorBox text={error} />
-              <Button type="submit" disabled={busy || !front || !back}>
+              <Button
+                type="submit"
+                disabled={busy || !front || !back || !videoBlob}
+              >
                 {busy ? 'Submitting…' : 'Submit for admin review'}
               </Button>
             </form>

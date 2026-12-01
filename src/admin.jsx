@@ -60,6 +60,7 @@ function CreditIcon(props) {
 }
 const finance = ['payments', 'payouts', 'settings', 'audit']
 const statuses = {
+  users: ['pending', 'verified', 'rejected'],
   listings: [
     'draft',
     'pending',
@@ -148,6 +149,16 @@ function Overview() {
             <div className="stat-grid admin-stats">
               {[
                 [UsersRound, 'Registered users', row.users, 'users'],
+                ...(user.role === 'admin'
+                  ? [
+                      [
+                        ShieldCheck,
+                        'Identity checks awaiting review',
+                        row.pendingIdentity,
+                        'users?status=pending',
+                      ],
+                    ]
+                  : []),
                 [ClipboardList, 'Live listings', row.listings, 'listings'],
                 [
                   ClipboardList,
@@ -258,7 +269,7 @@ function Records({ section, title }) {
   const identity = useData(
     section === 'users' &&
       user.role === 'admin' &&
-      row?.identityVerification?.status === 'pending'
+      row?.identityVerification?.status
       ? '/admin/users/' + row._id + '/identity'
       : null,
   )
@@ -562,49 +573,95 @@ function Records({ section, title }) {
             )}
             {section === 'users' &&
               user.role === 'admin' &&
-              row.identityVerification?.status === 'pending' && (
+              row.identityVerification?.status && (
                 <Data state={identity}>
-                  {(details) => (
+                  {({ submission, history }) => (
                     <section className="identity-review">
-                      <h3>Identity submission</h3>
+                      <h3>Identity review and proof</h3>
                       <dl className="key-values">
                         <div>
                           <dt>Document type</dt>
-                          <dd>{friendly(details.documentType)}</dd>
+                          <dd>{friendly(submission.documentType)}</dd>
                         </div>
                         <div>
-                          <dt>Legal name</dt>
-                          <dd>{details.legalName}</dd>
-                        </div>
-                        <div>
-                          <dt>Document number</dt>
-                          <dd>{details.documentNumber}</dd>
-                        </div>
-                        <div>
-                          <dt>Address</dt>
-                          <dd>{details.address}</dd>
+                          <dt>Status</dt>
+                          <dd>{friendly(submission.status)}</dd>
                         </div>
                         <div>
                           <dt>Submitted</dt>
-                          <dd>{time(details.submittedAt)}</dd>
+                          <dd>{time(submission.submittedAt)}</dd>
                         </div>
+                        {submission.reviewedAt && (
+                          <div>
+                            <dt>Reviewed</dt>
+                            <dd>{time(submission.reviewedAt)}</dd>
+                          </div>
+                        )}
+                        {submission.reviewNote && (
+                          <div>
+                            <dt>Review note</dt>
+                            <dd>{submission.reviewNote}</dd>
+                          </div>
+                        )}
                       </dl>
-                      <div className="identity-document-grid">
-                        {[
-                          ['Front side', details.front],
-                          ['Back side', details.back],
-                        ].map(([label, image]) => (
-                          <a
-                            href={imagePath(image)}
-                            target="_blank"
-                            rel="noreferrer"
-                            key={label}
-                          >
-                            <img src={imagePath(image)} alt={label} />
-                            <span>{label}</span>
-                          </a>
-                        ))}
-                      </div>
+                      {submission.status === 'pending' && (
+                        <>
+                          <dl className="key-values">
+                            <div>
+                              <dt>Legal name</dt>
+                              <dd>{submission.legalName}</dd>
+                            </div>
+                            <div>
+                              <dt>Document number</dt>
+                              <dd>{submission.documentNumber}</dd>
+                            </div>
+                            <div>
+                              <dt>Address</dt>
+                              <dd>{submission.address}</dd>
+                            </div>
+                          </dl>
+                          <div className="identity-document-grid">
+                            {[
+                              ['Front side', submission.front],
+                              ['Back side', submission.back],
+                            ].map(([label, image]) => (
+                              <a
+                                href={imagePath(image)}
+                                target="_blank"
+                                rel="noreferrer"
+                                key={label}
+                              >
+                                <img src={imagePath(image)} alt={label} />
+                                <span>{label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                      {submission.video && (
+                        <div className="identity-video-proof">
+                          <h4>Current video proof</h4>
+                          <video
+                            src={imagePath(submission.video)}
+                            controls
+                            preload="metadata"
+                          />
+                        </div>
+                      )}
+                      {history.map((entry, index) => (
+                        <div className="identity-video-proof" key={index}>
+                          <h4>
+                            Previous {friendly(entry.status)} submission ·{' '}
+                            {time(entry.submittedAt)}
+                          </h4>
+                          {entry.reviewNote && <p>{entry.reviewNote}</p>}
+                          <video
+                            src={imagePath(entry.video)}
+                            controls
+                            preload="metadata"
+                          />
+                        </div>
+                      ))}
                     </section>
                   )}
                 </Data>

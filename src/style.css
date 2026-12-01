@@ -3202,6 +3202,61 @@ select {
 .identity-review h3 {
   margin: 0;
 }
+.identity-camera {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+.identity-video-steps {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.camera-preview {
+  position: relative;
+  width: min(100%, 640px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #101318;
+}
+.camera-preview video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.camera-prompt {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: rgb(10 15 24 / 82%);
+  color: #fff;
+  font-size: 13px;
+}
+.identity-video-proof {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.identity-video-proof h4,
+.identity-video-proof p {
+  margin: 0;
+}
+.identity-video-proof video {
+  width: min(100%, 560px);
+  max-height: 360px;
+  border-radius: 9px;
+  background: #101318;
+}
 .identity-document-grid a {
   display: grid;
   gap: 6px;
