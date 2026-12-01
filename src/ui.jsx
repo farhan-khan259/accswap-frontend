@@ -22,21 +22,18 @@ import {
   X,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { getPublicData, publicOnly } from './public-data.js'
+import { publicOnly } from './public-data.js'
 
 export const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
+export const apiBase =
+  (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api'
 export async function api(path, options = {}) {
-  if (publicOnly) {
-    if (options.method && options.method !== 'GET')
-      throw new Error('This feature is not available in the public preview.')
-    return getPublicData(path)
-  }
   const { body, headers, ...rest } = options
   const form = body instanceof FormData
-  const response = await fetch('/api' + path, {
+  const response = await fetch(apiBase + path, {
     ...rest,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       ...(body !== undefined && !form
         ? { 'Content-Type': 'application/json' }
@@ -50,21 +47,6 @@ export async function api(path, options = {}) {
     throw new Error('Accswap’s server is unavailable. Please try again.')
   const data = await response.json()
   if (!response.ok) {
-    const requestUrl = new URL(path, window.location.origin)
-    const isGet = !rest.method || rest.method === 'GET'
-    const legacyFacebookFilter =
-      response.status === 400 &&
-      requestUrl.pathname === '/listings' &&
-      requestUrl.searchParams.get('platform') === 'facebook' &&
-      data.error?.includes('Invalid option')
-    const sampleRead =
-      response.status === 404 &&
-      (requestUrl.pathname.startsWith('/listings/') ||
-        requestUrl.pathname === '/seller/accswap_examples')
-    if (isGet && (legacyFacebookFilter || sampleRead)) {
-      const sample = getPublicData(path)
-      if (sample) return sample
-    }
     throw new Error(data.error || 'Unable to complete the request.')
   }
   return data
@@ -121,7 +103,7 @@ export const time = (value) =>
         timeStyle: 'short',
       })
     : '—'
-export const imagePath = (id) => '/api/media/' + id
+export const imagePath = (id) => apiBase + '/media/' + id
 export const centsInput = (value) => Math.round(Number(value || 0) * 100)
 export const field = (setter, key) => (event) =>
   setter((current) => ({

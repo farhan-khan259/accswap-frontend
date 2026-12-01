@@ -40,6 +40,7 @@ import {
   uploadImage,
   useApp,
   useData,
+  apiBase,
 } from './ui.jsx'
 
 export function Chat() {
@@ -197,7 +198,9 @@ function Thread({ id }) {
           if (active) setError(err.message)
         })
     load()
-    const stream = new EventSource('/api/chat/' + id + '/events')
+    const stream = new EventSource(apiBase + '/chat/' + id + '/events', {
+      withCredentials: true,
+    })
     stream.onmessage = load
     const timer = setInterval(load, 10000)
     return () => {

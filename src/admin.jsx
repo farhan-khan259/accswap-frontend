@@ -736,7 +736,7 @@ function DealTranscript({ id }) {
                       <p className="preserve">{item.body}</p>
                       {item.image && (
                         <a
-                          href={'/api/media/' + item.image}
+                          href={(import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api/media/' + item.image}
                           target="_blank"
                           rel="noreferrer"
                         >
