@@ -20,7 +20,6 @@ import {
   ErrorBox,
   Field,
   FormActions,
-  Logo,
   PageHead,
   PlatformIcon,
   centsInput,

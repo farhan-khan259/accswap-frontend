@@ -1594,8 +1594,7 @@ select {
 .form-wrap {
   max-width: 830px;
 }
-.wizard-banner .eyebrow,
-.auth-art .eyebrow {
+.wizard-banner .eyebrow {
   color: var(--accent);
 }
 .wizard-banner h1 {
