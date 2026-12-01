@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
+  CalendarDays,
   Check,
   ChevronDown,
   Flag,
@@ -14,6 +15,7 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
+  Star,
   TrendingUp,
   UsersRound,
   Wallet,
@@ -45,6 +47,7 @@ import {
   labelPlatform,
   params,
   post,
+  time,
   toAuth,
   useApp,
   useData,
@@ -1096,9 +1099,13 @@ export function Listing() {
   )
 }
 export function Seller() {
-  const format = useMoney()
+  const { site } = useApp()
   const { id } = useParams()
-  const state = useData('/seller/' + id)
+  const [network, setNetwork] = useState('all')
+  const [page, setPage] = useState(1)
+  const query = new URLSearchParams({ page: String(page) })
+  if (network !== 'all') query.set('platform', network)
+  const state = useData('/seller/' + id + '?' + query.toString())
   if (publicOnly && !state.loading && !state.data)
     return (
       <div className="wrap route-space">
@@ -1113,56 +1120,177 @@ export function Seller() {
       <Data state={state}>
         {(data) => (
           <>
-            <div className="panel spacing seller-profile">
-              <span className="avatar large">
-                {data.seller.avatar ? (
-                  <img src={imagePath(data.seller.avatar)} alt="" />
-                ) : (
-                  data.seller.name[0]
-                )}
-              </span>
-              <PageHead
-                title={data.seller.name}
-                description={data.seller.bio || '@' + data.seller.username}
-              />
-            </div>
-            <div className="stat-grid section-gap">
-              <div className="panel stat">
-                <strong>{data.stats.completed}</strong>
-                <span>Completed deals</span>
-              </div>
-              <div className="panel stat">
-                <strong>{format(data.stats.volume)}</strong>
-                <span>Completed deal value</span>
-              </div>
-              <div className="panel stat">
-                <strong>
-                  {data.seller.kyc === 'verified' ? 'Verified' : 'Standard'}
-                </strong>
-                <span>Seller identity</span>
-              </div>
-            </div>
-            <h2 className="section-title">Seller listings</h2>
-            <Cards items={data.items} />
-            <section className="panel spacing stack section-gap">
-              <h2>Buyer reviews</h2>
-              {data.reviews.length ? (
-                <div className="records">
-                  {data.reviews.map((review) => (
-                    <div className="record-row" key={review._id}>
-                      <div>
-                        <strong>
-                          {review.rating}/5 · {review.listing}
-                        </strong>
-                        <p>{review.comment}</p>
-                      </div>
+            <div className="seller-public-layout">
+              <aside className="seller-sidebar">
+                <section className="panel seller-about">
+                  <span className="avatar large seller-public-avatar">
+                    {data.seller.avatar ? (
+                      <img src={imagePath(data.seller.avatar)} alt="" />
+                    ) : (
+                      data.seller.name[0]
+                    )}
+                  </span>
+                  <div className="seller-name">
+                    <h1>{data.seller.name}</h1>
+                    <span>@{data.seller.username}</span>
+                  </div>
+                  <div className="seller-public-rating">
+                    <Star size={17} fill="currentColor" />
+                    <strong>
+                      {data.reviewSummary.count
+                        ? data.reviewSummary.average.toFixed(1)
+                        : '—'}
+                    </strong>
+                    <span>
+                      {data.reviewSummary.count
+                        ? `${data.reviewSummary.count} ${
+                            data.reviewSummary.count === 1 ? 'review' : 'reviews'
+                          }`
+                        : 'No reviews yet'}
+                    </span>
+                  </div>
+                  <div className="seller-about-meta">
+                    <span>
+                      {data.seller.kyc === 'verified' ? (
+                        <BadgeCheck size={16} />
+                      ) : (
+                        <ShieldCheck size={16} />
+                      )}
+                      {data.seller.kyc === 'verified'
+                        ? 'Identity verified'
+                        : 'Identity not verified'}
+                    </span>
+                    <span>
+                      <CalendarDays size={16} />
+                      Member since{' '}
+                      {data.seller.joinedAt
+                        ? new Date(data.seller.joinedAt).toLocaleDateString(
+                            undefined,
+                            { month: 'short', year: 'numeric' },
+                          )
+                        : '—'}
+                    </span>
+                  </div>
+                  <p className="seller-bio">
+                    {data.seller.bio || 'This member has not added a bio yet.'}
+                  </p>
+                  <div className="seller-about-stats">
+                    <div>
+                      <strong>{data.stats.listings}</strong>
+                      <span>Live listings</span>
                     </div>
-                  ))}
+                    <div>
+                      <strong>{data.stats.completed}</strong>
+                      <span>Completed deals</span>
+                    </div>
+                  </div>
+                </section>
+              </aside>
+              <div className="seller-content">
+                <div className="seller-content-heading">
+                  <div>
+                    <h2>Listings</h2>
+                    <p>Browse this member’s active listings on Accswap.</p>
+                  </div>
                 </div>
-              ) : (
-                <p>No completed-deal reviews yet.</p>
-              )}
-            </section>
+                <div
+                  className="seller-tabs"
+                  aria-label="Filter listings by platform"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={network === 'all'}
+                    className={network === 'all' ? 'selected' : ''}
+                    onClick={() => {
+                      setNetwork('all')
+                      setPage(1)
+                    }}
+                  >
+                    All listings <span>{data.stats.listings}</span>
+                  </button>
+                  {(site.enabledPlatforms || [])
+                    .filter((platform) => data.platformCounts[platform])
+                    .map((platform) => (
+                      <button
+                        type="button"
+                        aria-pressed={network === platform}
+                        className={network === platform ? 'selected' : ''}
+                        key={platform}
+                        onClick={() => {
+                          setNetwork(platform)
+                          setPage(1)
+                        }}
+                      >
+                        <PlatformIcon platform={platform} />
+                        {labelPlatform(platform)}
+                        <span>{data.platformCounts[platform]}</span>
+                      </button>
+                    ))}
+                </div>
+                {data.items.length ? (
+                  <Cards items={data.items} />
+                ) : (
+                  <div className="panel seller-no-listings">
+                    {data.stats.listings
+                      ? 'No active listings on this platform.'
+                      : 'This member has no active listings yet.'}
+                  </div>
+                )}
+                <Pagination
+                  page={data.page}
+                  pageSize={data.pageSize}
+                  total={data.total}
+                  onChange={setPage}
+                />
+                <section className="seller-reviews-section">
+                  <div className="seller-reviews-heading">
+                    <div>
+                      <h2>Buyer reviews</h2>
+                      <p>Reviews from completed Accswap deals.</p>
+                    </div>
+                    <div className="seller-review-total">
+                      <Star size={17} fill="currentColor" />
+                      <strong>
+                        {data.reviewSummary.count
+                          ? data.reviewSummary.average.toFixed(1)
+                          : '—'}
+                      </strong>
+                      <span>{data.reviewSummary.count} reviews</span>
+                    </div>
+                  </div>
+                  {data.reviews.length ? (
+                    <div className="seller-reviews">
+                      {data.reviews.map((review) => (
+                        <article className="panel seller-review" key={review._id}>
+                          <div className="seller-review-meta">
+                            <span
+                              className="seller-review-stars"
+                              aria-label={`${review.rating} out of 5 stars`}
+                            >
+                              {Array.from({ length: 5 }, (_, index) => (
+                                <Star
+                                  key={index}
+                                  size={15}
+                                  fill={index < review.rating ? 'currentColor' : 'none'}
+                                />
+                              ))}
+                            </span>
+                            <time>{time(review.createdAt)}</time>
+                          </div>
+                          <strong>{review.listing || 'Completed deal'}</strong>
+                          {review.comment && <p>{review.comment}</p>}
+                          <small>Verified transaction review</small>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="panel seller-no-reviews">
+                      No completed-deal reviews yet.
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
           </>
         )}
       </Data>
