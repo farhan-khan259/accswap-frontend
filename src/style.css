@@ -1728,21 +1728,206 @@ select {
   color: var(--brand);
 }
 .auth-layout {
-  max-width: 480px;
+  max-width: 510px;
 }
 .auth-panel {
-  padding: 25px;
-  align-self: start;
+  padding: 8px 0;
 }
-.auth-panel h1 {
-  font-size: clamp(2rem, 3.5vw, 2.85rem);
+.auth-heading {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-bottom: 23px;
+  text-align: center;
 }
-.auth-panel > p {
+.auth-heading > p {
+  font-size: clamp(21px, 4vw, 27px);
+  font-weight: 850;
+  line-height: 1.2;
+}
+.auth-heading h1 {
+  color: var(--brand);
+  font-size: clamp(36px, 7vw, 48px);
+  letter-spacing: -0.055em;
+}
+.auth-heading-rule {
+  width: min(230px, 75%);
+  height: 14px;
+  margin-top: 9px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+.auth-heading-rule span {
+  width: 52px;
+  height: 3px;
+  border-radius: 9px;
+  background: var(--brand);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand), transparent 35%);
+}
+.auth-google {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.auth-recommended {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 850;
+}
+.auth-google-button {
+  width: 100%;
+  min-height: 54px;
+  border: 1px solid #a1a1aa;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 8px 16px #00000012;
+  font-size: 14px;
+}
+.auth-google-button:hover:not(:disabled) {
+  background: #fafafa;
+}
+.google-mark {
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  background: conic-gradient(
+    from -45deg,
+    #4285f4 0 25%,
+    #34a853 25% 48%,
+    #fbbc05 48% 70%,
+    #ea4335 70% 86%,
+    #4285f4 86%
+  );
+  color: transparent;
+  background-clip: text;
+}
+.auth-google > small {
+  text-align: center;
+  font-size: 11px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 17px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 19px;
+  border-radius: 12px;
+  background: #f4f4f5;
+}
+.auth-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
   font-size: 13px;
-  margin: 7px 0 17px;
+  font-weight: 800;
+}
+.auth-tabs button.active {
+  background: var(--white);
+  color: var(--brand);
+  box-shadow: 0 1px 5px #00000012;
+}
+.auth-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 850;
 }
 .auth-panel form > .btn {
+  width: 100%;
+  min-height: 52px;
   justify-self: stretch;
+}
+.auth-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 51px;
+  padding: 0 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  background: #fcfcfd;
+  color: #71717a;
+}
+.auth-input:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand), transparent 88%);
+}
+.auth-input input:not([type='checkbox'], [type='radio']) {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.auth-options {
+  justify-content: center;
+}
+.auth-footer {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--muted);
+  text-align: center;
+}
+.auth-footer > span,
+.auth-footer > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.auth-footer svg {
+  color: var(--brand);
+}
+.auth-footer small {
+  max-width: 360px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.auth-footer small a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .auth-options {
   display: flex;
@@ -2734,11 +2919,6 @@ select {
 }
 .notice:not(.error) {
   display: block;
-}
-.google-signin {
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
 }
 .brand-mark img {
   width: 100%;

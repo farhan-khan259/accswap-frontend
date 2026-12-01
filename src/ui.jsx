@@ -376,6 +376,33 @@ export function Pagination({ page, pageSize, total, onChange }) {
     </div>
   )
 }
+function languageCode(value) {
+  const name = String(value || 'English').trim()
+  const codes = {
+    arabic: 'AR',
+    bengali: 'BN',
+    chinese: 'ZH',
+    english: 'EN',
+    french: 'FR',
+    german: 'DE',
+    hindi: 'HI',
+    indonesian: 'ID',
+    italian: 'IT',
+    japanese: 'JA',
+    korean: 'KO',
+    persian: 'FA',
+    portuguese: 'PT',
+    punjabi: 'PA',
+    russian: 'RU',
+    spanish: 'ES',
+    turkish: 'TR',
+    urdu: 'UR',
+  }
+  return (
+    codes[name.toLowerCase()] ||
+    (/^[a-z]{2}$/i.test(name) ? name.toUpperCase() : name.slice(0, 2).toUpperCase())
+  )
+}
 export function ListingCard({ item }) {
   const formatMoney = useMoney()
   const { user, favorites, toggleSave } = useApp()
@@ -414,7 +441,7 @@ export function ListingCard({ item }) {
             </span>
           </div>
           <div>
-            <strong>{item.audienceCountry || item.language || 'English'}</strong>
+            <strong>{languageCode(item.language)}</strong>
             <span>Language</span>
           </div>
         </div>

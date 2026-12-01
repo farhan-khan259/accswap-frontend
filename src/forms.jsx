@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -7,8 +8,10 @@ import {
   ImagePlus,
   LockKeyhole,
   Mail,
+  MessageCircle,
   ShieldCheck,
   Upload,
+  UserRound,
   X,
 } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -40,6 +43,14 @@ export function DetailNotFound() {
       <PageHead title="Page not found" />
       <ActionLink to="/marketplace">Explore marketplace</ActionLink>
     </div>
+  )
+}
+function AuthInput({ icon: Icon, ...props }) {
+  return (
+    <span className="auth-input">
+      <Icon size={17} aria-hidden="true" />
+      <input {...props} />
+    </span>
   )
 }
 export function Auth({ initialMode = 'login' }) {
@@ -166,7 +177,7 @@ export function Auth({ initialMode = 'login' }) {
     setState({ busy: true, error: '', notice: '' })
     try {
       const result = await post('/auth/google', {
-        agreed: form.agreed,
+        agreed: true,
         next: destination,
         referral: query.get('ref') || undefined,
       })
@@ -184,23 +195,16 @@ export function Auth({ initialMode = 'login' }) {
         </ActionLink>
       </div>
     )
-  const titles = {
-    login: 'Welcome back',
-    register: 'Create an account',
-    forgot: 'Reset your password',
-    resend: 'Resend verification email',
-    verify: 'Verify your email',
-    reset: 'Choose a new password',
-  }
   return (
     <div className="wrap auth-layout route-space">
-      <section className="panel auth-panel">
-        <h1>{titles[mode] || 'Sign in'}</h1>
-        <p className="muted">
-          {mode === 'register'
-            ? 'One account for buying, selling and messaging.'
-            : 'Access your listings, messages and deals.'}
-        </p>
+      <section className="auth-panel">
+        <header className="auth-heading">
+          <p>Welcome to</p>
+          <h1>{site.siteName}</h1>
+          <div className="auth-heading-rule">
+            <span />
+          </div>
+        </header>
         {query.has('oauth') && (
           <ErrorBox
             text={
@@ -210,53 +214,85 @@ export function Auth({ initialMode = 'login' }) {
             }
           />
         )}
-        {!codeKind && ['login', 'register'].includes(mode) && (
-          <div className="stack google-signin">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={form.agreed}
-                onChange={field(setForm, 'agreed')}
-              />{' '}
-              <span>
-                I accept the{' '}
-                <Link to="/terms" target="_blank">
-                  terms
-                </Link>{' '}
-                and{' '}
-                <Link to="/privacy" target="_blank">
-                  privacy policy
-                </Link>{' '}
-                for Google sign-in.
-              </span>
-            </label>
+        {!codeKind && ['login', 'register', 'forgot'].includes(mode) && (
+          <div className="auth-google">
+            <span className="auth-recommended">
+              <ShieldCheck size={13} /> Recommended
+            </span>
             <Button
               variant="outline"
-              disabled={state.busy || !form.agreed || !site.googleReady}
+              className="auth-google-button"
+              disabled={state.busy || !site.googleReady}
               type="button"
               onClick={google}
             >
+              <span className="google-mark" aria-hidden="true">
+                G
+              </span>
               Continue with Google
             </Button>
             {!site.googleReady && (
-              <small>
-                Google sign-in opens when the OAuth integration is configured.
-              </small>
+              <small>Google sign-in will be available when configured.</small>
             )}
           </div>
+        )}
+        {!codeKind && ['login', 'register', 'forgot'].includes(mode) && (
+          <div className="auth-divider">
+            <span>or continue with email</span>
+          </div>
+        )}
+        {!codeKind && ['login', 'register'].includes(mode) && (
+          <div className="auth-tabs" role="tablist" aria-label="Account access">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              className={mode === 'login' ? 'active' : ''}
+              onClick={() => change('login')}
+            >
+              <LockKeyhole size={16} /> Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              className={mode === 'register' ? 'active' : ''}
+              onClick={() => change('register')}
+            >
+              <UserRound size={16} /> Sign up
+            </button>
+          </div>
+        )}
+        {!codeKind && ['forgot', 'resend'].includes(mode) && (
+          <button
+            type="button"
+            className="auth-back"
+            onClick={() => change('login')}
+          >
+            <ArrowLeft size={17} />
+            {mode === 'forgot' ? 'Forgot password?' : 'Resend verification'}
+          </button>
         )}
         {codeKind ? (
           <form className="stack" onSubmit={submit}>
             <ErrorBox text={state.error} />
             {state.notice && <div className="notice">{state.notice}</div>}
             <Field label="Email">
-              <input type="email" readOnly value={form.email} />
+              <AuthInput
+                icon={Mail}
+                type="email"
+                readOnly
+                placeholder="you@example.com"
+                value={form.email}
+              />
             </Field>
             <Field label="8-digit email code">
-              <input
+              <AuthInput
+                icon={ShieldCheck}
                 required
                 inputMode="numeric"
                 autoComplete="one-time-code"
+                placeholder="Enter your 8-digit code"
                 maxLength={8}
                 pattern="[0-9]{8}"
                 value={form.code}
@@ -266,20 +302,24 @@ export function Auth({ initialMode = 'login' }) {
             {codeKind === 'reset' && (
               <>
                 <Field label="New password">
-                  <input
+                  <AuthInput
+                    icon={LockKeyhole}
                     required
                     minLength={10}
                     type="password"
                     autoComplete="new-password"
+                    placeholder="Create a new password"
                     value={form.password}
                     onChange={field(setForm, 'password')}
                   />
                 </Field>
                 <Field label="Confirm password">
-                  <input
+                  <AuthInput
+                    icon={LockKeyhole}
                     required
                     type="password"
                     autoComplete="new-password"
+                    placeholder="Re-enter your new password"
                     value={form.confirm}
                     onChange={field(setForm, 'confirm')}
                   />
@@ -327,19 +367,23 @@ export function Auth({ initialMode = 'login' }) {
             {mode === 'register' && (
               <>
                 <Field label="Full name">
-                  <input
+                  <AuthInput
+                    icon={UserRound}
                     required
                     autoComplete="name"
+                    placeholder="Your full name"
                     value={form.name}
                     onChange={field(setForm, 'name')}
                   />
                 </Field>
                 <Field label="Username">
-                  <input
+                  <AuthInput
+                    icon={UserRound}
                     required
                     autoComplete="username"
                     pattern="[a-zA-Z0-9_]{3,25}"
                     title="3 to 25 letters, numbers or underscores"
+                    placeholder="Choose a username"
                     value={form.username}
                     onChange={field(setForm, 'username')}
                   />
@@ -348,10 +392,12 @@ export function Auth({ initialMode = 'login' }) {
             )}
             {!token && (
               <Field label="Email">
-                <input
+                <AuthInput
+                  icon={Mail}
                   required
                   type="email"
                   autoComplete={mode === 'login' ? 'username' : 'email'}
+                  placeholder="you@example.com"
                   value={form.email}
                   onChange={field(setForm, 'email')}
                 />
@@ -360,13 +406,21 @@ export function Auth({ initialMode = 'login' }) {
             {['login', 'register', 'reset'].includes(mode) && (
               <Field
                 label="Password"
-                hint={mode === 'login' ? '' : 'Use at least 10 characters.'}
+                hint={
+                  mode === 'login' ? undefined : 'Use at least 10 characters.'
+                }
               >
-                <input
+                <AuthInput
+                  icon={LockKeyhole}
                   required
                   type="password"
                   minLength={mode === 'login' ? 1 : 10}
                   maxLength={128}
+                  placeholder={
+                    mode === 'login'
+                      ? 'Enter your password'
+                      : 'Create a password'
+                  }
                   autoComplete={
                     mode === 'login' ? 'current-password' : 'new-password'
                   }
@@ -377,10 +431,12 @@ export function Auth({ initialMode = 'login' }) {
             )}
             {['register', 'reset'].includes(mode) && (
               <Field label="Confirm password">
-                <input
+                <AuthInput
+                  icon={LockKeyhole}
                   required
                   type="password"
                   autoComplete="new-password"
+                  placeholder="Re-enter your password"
                   value={form.confirm}
                   onChange={field(setForm, 'confirm')}
                 />
@@ -411,37 +467,56 @@ export function Auth({ initialMode = 'login' }) {
               {state.busy
                 ? 'Please wait…'
                 : {
-                    login: 'Sign in',
+                    login: 'Log in',
                     register: 'Create account',
+                    forgot: 'Send recovery code',
+                    resend: 'Send verification email',
                     verify: 'Verify email',
                     reset: 'Set password',
-                  }[mode] || 'Send email'}{' '}
-              <ArrowRight size={17} />
+                  }[mode] || 'Continue'}{' '}
+              {['forgot', 'resend'].includes(mode) ? (
+                <Mail size={17} />
+              ) : (
+                <ArrowRight size={17} />
+              )}
             </Button>
           </form>
         )}
         <div className="auth-options">
           {mode === 'login' ? (
             <>
-              <button onClick={() => change('register')}>
-                Create an account
+              <button type="button" onClick={() => change('forgot')}>
+                Forgot password?
               </button>
-              <button onClick={() => change('forgot')}>Forgot password?</button>
-              <button onClick={() => change('resend')}>
+              <button type="button" onClick={() => change('resend')}>
                 Resend verification
               </button>
             </>
           ) : (
             <>
-              <button onClick={() => change('login')}>Back to sign in</button>
+              <button type="button" onClick={() => change('login')}>
+                Back to log in
+              </button>
               {mode === 'register' && (
-                <button onClick={() => change('resend')}>
+                <button type="button" onClick={() => change('resend')}>
                   Resend verification
                 </button>
               )}
             </>
           )}
         </div>
+        <footer className="auth-footer">
+          <span>
+            <ShieldCheck size={17} /> Secure. Fast. Reliable.
+          </span>
+          <Link to="/support">
+            <MessageCircle size={17} /> Help &amp; Support
+          </Link>
+          <small>
+            By continuing, you agree to our <Link to="/terms">Terms</Link> and{' '}
+            <Link to="/privacy">Privacy Policy</Link>.
+          </small>
+        </footer>
       </section>
     </div>
   )
