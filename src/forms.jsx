@@ -750,7 +750,7 @@ function Wizard({ row }) {
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={busy || !form.url}
+                    disabled={busy || !form.url || !site.youtubeReady}
                     onClick={lookup}
                   >
                     Fetch details
@@ -758,6 +758,13 @@ function Wizard({ row }) {
                 )}
               </div>
             </Field>
+            {form.platform === 'youtube' && !site.youtubeReady && (
+              <div className="notice">
+                YouTube API key is not loaded by the backend. Restart the
+                backend after adding it; you can still submit this listing for
+                manual review.
+              </div>
+            )}
             <div className="form-grid">
               <Field label="Channel name">
                 <input
@@ -938,15 +945,22 @@ function Wizard({ row }) {
                 <Copy size={16} /> Copy code
               </Button>
             </div>
-            {form.platform === 'youtube' && (
+            {form.platform === 'youtube' && site.youtubeReady && (
               <label className="check">
                 <input
                   type="checkbox"
                   checked={form.verifyYouTube}
                   onChange={change('verifyYouTube')}
                 />{' '}
-                Check my code through the YouTube API at submission
+                Try to verify my code through YouTube; if lookup fails, send it
+                for manual review
               </label>
+            )}
+            {form.platform === 'youtube' && !site.youtubeReady && (
+              <div className="notice">
+                Automatic YouTube checks are unavailable. This listing will be
+                checked manually by an admin.
+              </div>
             )}
             <div className="notice">
               Keep your password and recovery codes private. Reviewers only need
