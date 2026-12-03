@@ -15,6 +15,7 @@ import {
   Bell,
   ChevronDown,
   Headphones,
+  House,
   LayoutDashboard,
   Menu,
   Moon,
@@ -522,6 +523,10 @@ function Layout() {
       </main>
       <Footer />
       <nav className="bottom-nav" aria-label="Mobile shortcuts">
+        <NavLink to="/" end>
+          <House size={19} />
+          Home
+        </NavLink>
         <NavLink to="/marketplace">
           <Search size={19} />
           Explore

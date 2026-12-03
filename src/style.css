@@ -3024,7 +3024,7 @@ select {
   .bottom-nav {
     position: fixed;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     z-index: 10;
     bottom: 0;
     left: 0;
