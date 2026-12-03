@@ -2725,7 +2725,7 @@ select {
 }
 .footer-main {
   display: grid;
-  grid-template-columns: minmax(210px, 1.65fr) repeat(4, minmax(110px, 1fr));
+  grid-template-columns: minmax(210px, 1.65fr) repeat(5, minmax(110px, 1fr));
   gap: 34px;
   padding-bottom: 38px;
 }
@@ -2771,6 +2771,41 @@ select {
   font-weight: 550;
 }
 .footer-column a:hover {
+  color: var(--accent);
+}
+.footer-contact {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 9px;
+  min-width: 0;
+  font-size: 12px;
+}
+.footer-contact h2 {
+  color: #fff;
+  font-family: var(--heading);
+  font-size: 13px;
+  letter-spacing: 0;
+  margin: 4px 0 7px;
+}
+.footer-contact strong {
+  color: #fff;
+}
+.footer-contact address,
+.footer-contact p {
+  color: #d4d4d8;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.55;
+}
+.footer-contact-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d4d4d8;
+  overflow-wrap: anywhere;
+}
+.footer-contact-email:hover {
   color: var(--accent);
 }
 .footer-bottom {
@@ -3375,6 +3410,9 @@ select {
   .footer-brand {
     grid-column: 1 / -1;
     grid-row: auto;
+  }
+  .footer-contact {
+    grid-column: 1 / -1;
   }
   .footer-bottom {
     align-items: flex-start;

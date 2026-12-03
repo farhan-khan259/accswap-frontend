@@ -17,6 +17,7 @@ import {
   Headphones,
   House,
   LayoutDashboard,
+  Mail,
   Menu,
   Moon,
   Sun,
@@ -81,6 +82,7 @@ const initialSite = {
   headline: 'Find a creator account worth building on.',
   tagline:
     'Explore YouTube, Facebook, Instagram, and TikTok creator listings. See the numbers, talk to the seller, and follow your deal in one place.',
+  supportEmail: 'support@accswap.com',
   enabledPlatforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   categories: [],
   fees: { standard: 6, verified: 5, premium: 3, minimum: 100 },
@@ -447,16 +449,17 @@ function Header() {
 }
 function Footer() {
   const { site } = useApp()
+  const contactEmail =
+    site.supportEmail && !site.supportEmail.endsWith('@example.com')
+      ? site.supportEmail
+      : 'support@accswap.com'
   return (
     <footer className="footer">
       <div className="wrap">
         <div className="footer-main">
           <div className="footer-brand">
             <Logo name={site.siteName} media={site.logo} />
-            <p>
-              Discover creator accounts, compare listings, and learn about
-              safer marketplace transfers.
-            </p>
+            <p>AccSwap Digital Marketplace</p>
             <Link className="footer-cta" to="/marketplace">
               Explore marketplace
             </Link>
@@ -493,6 +496,25 @@ function Footer() {
               <Link to="/terms">Terms of use</Link>
               <Link to="/privacy">Privacy policy</Link>
             </nav>
+          </div>
+          <div className="footer-contact">
+            <h2>Contact Us</h2>
+           
+            <address>
+              1201 N Market Street, Suite 111
+              <br />
+              Wilmington, DE 19801
+              <br />
+              United States
+            </address>
+            <p>Reg. No: 7842910</p>
+            <a
+              className="footer-contact-email"
+              href={'mailto:' + contactEmail}
+            >
+              <Mail size={15} aria-hidden="true" />
+              {contactEmail}
+            </a>
           </div>
         </div>
         <div className="footer-bottom">
