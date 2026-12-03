@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Crown,
   Heart,
   Inbox,
   Repeat2,
@@ -241,7 +242,12 @@ export function PlatformIcon({ platform, size = 15 }) {
   )
 }
 export function Chip({ value }) {
-  return <span className={'chip chip-' + value}>{friendly(value)}</span>
+  return (
+    <span className={'chip chip-' + value}>
+      {value === 'premium' && <Crown size={12} fill="currentColor" />}
+      {friendly(value)}
+    </span>
+  )
 }
 export function Button({
   children,

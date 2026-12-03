@@ -196,7 +196,7 @@ export function Profile() {
           ['Billing and payment details', '/app/settings/billing'],
           ['Saved listings', '/app/wishlist'],
           ['Wallet', '/app/wallet'],
-          ['Reseller badge', '/app/wallet/reseller'],
+          ['Premium badge', '/app/wallet/premium'],
           ['Notification settings', '/app/notifications/settings'],
           ['Referral program', '/app/referrals'],
         ].map(([name, to]) => (

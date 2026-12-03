@@ -1664,6 +1664,13 @@ button.stat:hover,
   min-height: 24px;
   white-space: nowrap;
 }
+.chip-premium {
+  gap: 4px;
+  color: #704b00;
+  background: #fff3c4;
+  border-color: #d7a928;
+  box-shadow: inset 0 0 0 1px rgb(215 169 40 / 12%);
+}
 .chip-live,
 .chip-paid,
 .chip-complete,
@@ -1679,6 +1686,43 @@ button.stat:hover,
   background: var(--soft);
   border-color: var(--line);
   color: var(--brand);
+}
+.premium-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.premium-plan {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.premium-plan[aria-pressed='true'] {
+  border-color: #d7a928;
+  background: #fff9e6;
+  color: #704b00;
+  box-shadow: 0 0 0 2px rgb(215 169 40 / 18%);
+}
+.premium-plan[aria-pressed='true'] span {
+  color: #80621c;
+}
+.premium-plan strong {
+  font-size: 15px;
+}
+.premium-plan span {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .premium-plan-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .info-hero {
   margin-bottom: 24px;

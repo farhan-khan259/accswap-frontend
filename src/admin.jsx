@@ -1095,7 +1095,10 @@ function SiteSettings() {
           </div>
           <div className="form-grid">
             {['standard', 'verified', 'reseller'].map((tier) => (
-              <Field key={tier} label={friendly(tier) + ' fee (%)'}>
+              <Field
+                key={tier}
+                label={(tier === 'reseller' ? 'Premium' : friendly(tier)) + ' fee (%)'}
+              >
                 <input
                   type="number"
                   required
@@ -1116,7 +1119,7 @@ function SiteSettings() {
               ['minimum', 'Minimum fee (USD)', 1],
               ['holdDays', 'YouTube review window (days)', 7],
               ['pin', 'Seven-day pin (USD)', 1],
-              ['reseller', '30-day reseller badge (USD)', 1],
+              ['reseller', 'Premium price per month (USD)', 1],
             ].map(([key, label, min]) => (
               <Field key={key} label={label}>
                 <input

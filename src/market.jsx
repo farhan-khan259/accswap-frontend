@@ -377,7 +377,7 @@ export function Home() {
             ],
             [
               'Estimate your fee',
-              'See the standard, verified and reseller rates. Use the calculator to compare the listing price with the minimum fee.',
+              'See the standard, verified and Premium rates. Use the calculator to compare the listing price with the minimum fee.',
               '/escrow-fee',
             ],
             [
@@ -842,8 +842,7 @@ export function Listing() {
           const photo = row.cover ? imagePath(row.cover) : row.featureImage
           const own = user?._id === row.owner
           const tier =
-            user?.tier === 'reseller' &&
-            new Date(user.resellerUntil) > new Date()
+            user?.tier === 'premium'
               ? 'reseller'
               : user?.kyc === 'verified'
                 ? 'verified'
@@ -998,6 +997,9 @@ export function Listing() {
                             <BadgeCheck size={15} />
                           )}
                         </strong>
+                        {row.seller.tier === 'premium' && (
+                          <Chip value="premium" />
+                        )}
                       </span>
                       <ArrowUpRight size={17} />
                     </Link>
@@ -1360,6 +1362,9 @@ export function Seller() {
                   <div className="seller-name">
                     <h1>{data.seller.name}</h1>
                     <span>@{data.seller.username}</span>
+                    {data.seller.tier === 'premium' && (
+                      <Chip value="premium" />
+                    )}
                   </div>
                   <div className="seller-public-rating">
                     <Star size={17} fill="currentColor" />
@@ -1569,7 +1574,7 @@ export function Escrow({ kind = 'process' }) {
               onClick={() => setTier(key)}
             >
               <strong>{rate}%</strong>
-              <span>{friendly(key)}</span>
+              <span>{friendly(key === 'reseller' ? 'premium' : key)}</span>
             </button>
           ))}
       </div>
@@ -1595,7 +1600,7 @@ export function Escrow({ kind = 'process' }) {
             <select value={tier} onChange={(e) => setTier(e.target.value)}>
               {['standard', 'verified', 'reseller'].map((k) => (
                 <option key={k} value={k}>
-                  {friendly(k)}
+                  {friendly(k === 'reseller' ? 'premium' : k)}
                 </option>
               ))}
             </select>

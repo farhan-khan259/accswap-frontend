@@ -83,6 +83,7 @@ const initialSite = {
   enabledPlatforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   categories: [],
   fees: { standard: 5, verified: 4, reseller: 3, minimum: 100 },
+  resellerPrice: 600,
   holdDays: 7,
   faqs: [],
   methods: {},
@@ -683,9 +684,15 @@ function App() {
                   />
                   <Route path="wallet/payment/:id" element={<WalletPayment />} />
                   <Route
+                    path="wallet/premium"
+                    element={
+                      <WalletPage key="premium" initialAction="premium" />
+                    }
+                  />
+                  <Route
                     path="wallet/reseller"
                     element={
-                      <WalletPage key="reseller" initialAction="reseller" />
+                      <WalletPage key="legacy-premium" initialAction="premium" />
                     }
                   />
                   <Route path="deals" element={<Deals />} />

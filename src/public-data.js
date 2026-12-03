@@ -8,6 +8,7 @@ export const publicSite = {
   enabledPlatforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   categories: [],
   fees: { standard: 5, verified: 4, reseller: 3, minimum: 100 },
+  resellerPrice: 600,
   holdDays: 7,
   faqs: [],
   methods: {},

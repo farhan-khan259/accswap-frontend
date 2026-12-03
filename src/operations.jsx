@@ -720,6 +720,7 @@ export function WalletPage({ initialAction = '' }) {
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [tab, setTab] = useState('all')
+  const [premiumMonths, setPremiumMonths] = useState(2)
   const [form, setForm] = useState({
     amount: '',
     method: '',
@@ -808,11 +809,14 @@ export function WalletPage({ initialAction = '' }) {
           network: form.network,
         })
       } else {
-        await post('/wallet/upgrade', { kind: 'reseller' })
+        await post('/wallet/upgrade', {
+          kind: 'premium',
+          months: premiumMonths,
+        })
         await refreshUser()
       }
       if (dialog === 'withdraw') toast('Withdrawal recorded for review.')
-      if (dialog === 'reseller') toast('Reseller status activated.')
+      if (dialog === 'premium') toast('Premium badge activated or extended.')
       setDialog('')
       if (initialAction) navigate('/app/wallet', { replace: true })
       else result.reload()
@@ -830,11 +834,13 @@ export function WalletPage({ initialAction = '' }) {
           {
             deposit: 'Add funds',
             withdraw: 'Request withdrawal',
-            reseller: 'Reseller badge',
+            premium: 'Premium membership',
           }[initialAction] || 'Wallet'
         }
         description={
-          initialAction
+          initialAction === 'premium'
+            ? 'Choose a prepaid Premium term and review its total before purchase.'
+            : initialAction
             ? 'Review the amount and available payment options.'
             : 'Manage balances, track deposits, and request seller payouts.'
         }
@@ -843,6 +849,15 @@ export function WalletPage({ initialAction = '' }) {
         {(data) => {
           const { balances, methods } = data
           const configured = Object.values(methods).some(Boolean)
+          const premiumPackages = [
+            { months: 2, discount: 0 },
+            { months: 12, discount: 3 },
+            { months: 24, discount: 6 },
+          ]
+          const premiumTotal = (months, discount) =>
+            Math.round(
+              (site.resellerPrice * months * (100 - discount)) / 100,
+            )
           const depositMethod =
             form.method && methods[form.method]
               ? form.method
@@ -890,9 +905,9 @@ export function WalletPage({ initialAction = '' }) {
                     </Button>
                     <Button
                       variant="outline"
-                      onClick={() => navigate('/app/wallet/reseller')}
+                      onClick={() => navigate('/app/wallet/premium')}
                     >
-                      Reseller badge
+                      Premium badge
                     </Button>
                   </div>
                   <div className="notice section-gap">
@@ -931,7 +946,11 @@ export function WalletPage({ initialAction = '' }) {
                         {history.map((row) => (
                           <div className="record-row" key={row._id}>
                             <div>
-                              <strong>{friendly(row.kind)}</strong>
+                              <strong>
+                                {friendly(
+                                  row.kind === 'reseller' ? 'premium' : row.kind,
+                                )}
+                              </strong>
                               <small>{time(row.createdAt)}</small>
                             </div>
                             <strong>
@@ -1027,11 +1046,52 @@ export function WalletPage({ initialAction = '' }) {
                 <section className="panel spacing stack">
                   <form className="stack" onSubmit={submit}>
                     <ErrorBox text={error} />
-                    {dialog === 'reseller' ? (
-                      <p>
-                        Activate or extend reseller pricing for 30 days for{' '}
-                        {formatMoney(site.resellerPrice)}.
-                      </p>
+                    {dialog === 'premium' ? (
+                      <>
+                        <p>
+                          Get a gold Premium badge and the{' '}
+                          {site.fees.reseller}% marketplace fee rate. Plans are{' '}
+                          {formatMoney(site.resellerPrice)} per month with a
+                          two-month minimum. Membership is prepaid once for
+                          the selected term and does not auto-renew.
+                        </p>
+                        {user.tier === 'premium' && user.premiumUntil && (
+                          <div className="notice">
+                            Premium is active until {time(user.premiumUntil)}.
+                            Your new term will extend from that date.
+                          </div>
+                        )}
+                        <div
+                          className="premium-plan-grid"
+                          role="group"
+                          aria-label="Premium membership duration"
+                        >
+                          {premiumPackages.map(({ months, discount }) => (
+                            <button
+                              className="premium-plan"
+                              type="button"
+                              key={months}
+                              aria-pressed={premiumMonths === months}
+                              onClick={() => setPremiumMonths(months)}
+                            >
+                              <strong>{months} months</strong>
+                              <strong>
+                                {formatMoney(premiumTotal(months, discount))}
+                              </strong>
+                              <span>
+                                {discount
+                                  ? `Total · save ${discount}%`
+                                  : 'Total · minimum term'}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                        {!methods.demo && user.kyc !== 'verified' && (
+                          <div className="notice">
+                            Verify your identity before purchasing Premium.
+                          </div>
+                        )}
+                      </>
                     ) : (
                       <Field
                         label={
@@ -1165,7 +1225,8 @@ export function WalletPage({ initialAction = '' }) {
                         No payment method is configured.
                       </div>
                     )}
-                    {dialog !== 'reseller' && form.amount && (
+                    {(dialog === 'deposit' || dialog === 'withdraw') &&
+                      form.amount && (
                       <dl className="key-values">
                         <div>
                           <dt>
@@ -1185,13 +1246,16 @@ export function WalletPage({ initialAction = '' }) {
                           </dd>
                         </div>
                       </dl>
-                    )}
+                      )}
                     <Button
                       type="submit"
                       disabled={
                         busy ||
                         (dialog === 'deposit' && !configured) ||
-                        (dialog === 'withdraw' && !balances.earnings)
+                        (dialog === 'withdraw' && !balances.earnings) ||
+                        (dialog === 'premium' &&
+                          !methods.demo &&
+                          user.kyc !== 'verified')
                       }
                     >
                       {busy
@@ -1202,7 +1266,9 @@ export function WalletPage({ initialAction = '' }) {
                             : 'Continue to checkout'
                           : dialog === 'withdraw'
                             ? 'Submit withdrawal'
-                            : 'Activate reseller'}
+                            : user.tier === 'premium'
+                              ? 'Extend Premium'
+                              : 'Buy Premium'}
                     </Button>
                   </form>
                 </section>
