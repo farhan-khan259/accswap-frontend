@@ -77,10 +77,10 @@ import { publicOnly, publicSite } from './public-data.js'
 
 const initialSite = {
   siteName: 'Accswap',
-  headline: 'Find a channel worth building on.',
+  headline: 'Find a creator account worth building on.',
   tagline:
-    'Explore YouTube, Facebook, and TikTok creator listings. See the numbers, talk to the seller, and follow your deal in one place.',
-  enabledPlatforms: ['youtube', 'facebook', 'tiktok'],
+    'Explore YouTube, Facebook, Instagram, and TikTok creator listings. See the numbers, talk to the seller, and follow your deal in one place.',
+  enabledPlatforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   categories: [],
   fees: { standard: 5, verified: 4, reseller: 3, minimum: 100 },
   holdDays: 7,
@@ -350,7 +350,7 @@ function Header() {
             ) : null}
             {!publicOnly && (
               <Link className="btn btn-primary head-sell" to="/sell">
-                <Plus size={17} /> List a channel
+                <Plus size={17} /> List an account
               </Link>
             )}
             <button
@@ -400,7 +400,7 @@ function Header() {
                 <span className="mobile-nav-icon"><Search size={19} /></span>
                 <span className="mobile-nav-copy">
                   <strong>Marketplace</strong>
-                  <small>Browse creator channels</small>
+                  <small>Browse creator accounts</small>
                 </span>
               </NavLink>
               <NavLink to="/escrow-services" onClick={closeNavigation}>
@@ -431,11 +431,11 @@ function Header() {
                 to="/sell"
                 onClick={closeNavigation}
               >
-                <Plus size={17} /> List a channel
+                <Plus size={17} /> List an account
               </Link>
             )}
             <p className="mobile-nav-note">
-              Accswap · A marketplace for creator channels
+              Accswap · A marketplace for creator accounts
             </p>
           </aside>
         </div>
@@ -452,7 +452,7 @@ function Footer() {
           <div className="footer-brand">
             <Logo name={site.siteName} media={site.logo} />
             <p>
-              Discover creator channels, compare listings, and learn about
+              Discover creator accounts, compare listings, and learn about
               safer marketplace transfers.
             </p>
             <Link className="footer-cta" to="/marketplace">
@@ -497,7 +497,7 @@ function Footer() {
           <span>
             © {new Date().getFullYear()} {site.siteName}. All rights reserved.
           </span>
-          <span>Marketplace for creator channels.</span>
+          <span>Marketplace for creator accounts.</span>
         </div>
       </div>
     </footer>

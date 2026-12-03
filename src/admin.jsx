@@ -28,6 +28,7 @@ import {
   Modal,
   PageHead,
   Pagination,
+  PlatformIcon,
   centsInput,
   field,
   friendly,
@@ -236,9 +237,11 @@ function description(section, row) {
   if (section === 'listings')
     return [
       row.title || 'Untitled draft',
-      friendly(row.platform) +
-        ' · ' +
-        (row.price ? formatMoney(row.price) : 'No price'),
+      <span className="admin-platform-summary">
+        <PlatformIcon platform={row.platform} size={13} />
+        {labelPlatform(row.platform)} ·{' '}
+        {row.price ? formatMoney(row.price) : 'No price'}
+      </span>,
     ]
   if (section === 'users') return [row.name, row.email + ' · @' + row.username]
   if (section === 'deals')
@@ -570,7 +573,7 @@ function Records({ section, title }) {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Open channel <ArrowUpRight size={15} />
+                    Open profile <ArrowUpRight size={15} />
                   </a>
                   <Link className="text-link" to={'/listing/' + row._id}>
                     View full listing
@@ -1067,7 +1070,7 @@ function SiteSettings() {
             />
           </Field>
           <div className="row-actions">
-            {['youtube', 'facebook', 'tiktok'].map((value) => (
+            {['youtube', 'facebook', 'tiktok', 'instagram'].map((value) => (
               <label key={value} className="check">
                 <input
                   type="checkbox"
@@ -1085,6 +1088,7 @@ function SiteSettings() {
                     }))
                   }
                 />
+                <PlatformIcon platform={value} />
                 {labelPlatform(value)}
               </label>
             ))}

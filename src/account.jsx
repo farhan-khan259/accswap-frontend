@@ -38,6 +38,7 @@ import {
   Modal,
   PageHead,
   Pagination,
+  PlatformIcon,
   centsInput,
   field,
   useMoney,
@@ -221,7 +222,7 @@ export function Dashboard() {
         description="Manage your activity and follow your deals."
         action={
           <ActionLink to="/sell">
-            List a channel <ArrowRight size={16} />
+            List an account <ArrowRight size={16} />
           </ActionLink>
         }
       />
@@ -365,9 +366,13 @@ export function MyListings() {
                   <div className="record-row" key={row._id}>
                     <div>
                       <strong>
-                        {row.title || 'Untitled ' + row.platform + ' draft'}
+                        {row.title ||
+                          'Untitled ' + labelPlatform(row.platform) + ' draft'}
                       </strong>
-                      <small>{row.reviewNote || row.platform}</small>
+                      <small className="account-platform-summary">
+                        <PlatformIcon platform={row.platform} size={13} />
+                        {row.reviewNote || labelPlatform(row.platform)}
+                      </small>
                     </div>
                     <Chip value={row.status} />
                     <div className="row-actions">
@@ -407,7 +412,7 @@ export function MyListings() {
             </>
           ) : (
             <Empty
-              title="You haven’t listed a channel yet"
+              title="You haven’t listed a creator account yet"
               action={<ActionLink to="/sell">Create a listing</ActionLink>}
             />
           )
@@ -445,7 +450,7 @@ export function Wishlist() {
     <>
       <PageHead
         title="Saved listings"
-        description="Keep track of the channels you’re considering."
+        description="Keep track of the creator accounts you’re considering."
       />
       <Data state={rows}>
         {(data) => {
@@ -469,7 +474,7 @@ export function Wishlist() {
 }
 const preferencesBlank = {
   alerts: false,
-  platforms: ['youtube', 'facebook', 'tiktok'],
+  platforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   monetization: 'all',
   verifiedOnly: false,
   minAudience: '',
@@ -777,7 +782,7 @@ export function Notifications() {
           Enable in-app listing alerts
         </label>
         <div className="row-actions">
-          {['youtube', 'facebook', 'tiktok'].map((key) => (
+          {['youtube', 'facebook', 'tiktok', 'instagram'].map((key) => (
             <label className="check" key={key}>
               <input
                 type="checkbox"
@@ -791,6 +796,7 @@ export function Notifications() {
                   }))
                 }
               />
+              <PlatformIcon platform={key} />
               {labelPlatform(key)}
             </label>
           ))}

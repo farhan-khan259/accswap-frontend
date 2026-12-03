@@ -18,8 +18,10 @@ import {
   ErrorBox,
   Field,
   PageHead,
+  PlatformIcon,
   friendly,
   imagePath,
+  labelPlatform,
   post,
   useApp,
   useData,
@@ -327,7 +329,9 @@ export function parseCsv(source) {
     ([platform, url, title, category, price, ...extra], index) => {
       if (
         extra.length ||
-        !['youtube', 'facebook', 'tiktok'].includes(platform?.toLowerCase()) ||
+        !['youtube', 'facebook', 'tiktok', 'instagram'].includes(
+          platform?.toLowerCase(),
+        ) ||
         !url ||
         !title ||
         !category ||
@@ -404,8 +408,9 @@ export function ImportListings() {
             {rows.map((row, index) => (
               <div className="record-row" key={index}>
                 <strong>{row.title}</strong>
-                <small>
-                  {friendly(row.platform)} · {row.category}
+                <small className="import-platform-summary">
+                  <PlatformIcon platform={row.platform} size={13} />
+                  {labelPlatform(row.platform)} · {row.category}
                 </small>
               </div>
             ))}

@@ -121,8 +121,12 @@ export const params = (values) =>
   ).toString()
 export const isStaff = (user) => ['admin', 'moderator'].includes(user?.role)
 export const labelPlatform = (value) =>
-  ({ youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok' })[value] ??
-  value
+  ({
+    youtube: 'YouTube',
+    facebook: 'Facebook',
+    instagram: 'Instagram',
+    tiktok: 'TikTok',
+  })[value] ?? value
 export const toAuth = (path) => '/auth?next=' + encodeURIComponent(path)
 export const hrefFor = (item) => '/listing/' + item._id
 
@@ -141,6 +145,7 @@ export function Logo({ name = 'Accswap', media }) {
   )
 }
 export function PlatformIcon({ platform, size = 15 }) {
+  const instagramGradientId = useId().replaceAll(':', '')
   const icon = {
     youtube: (
       <>
@@ -157,6 +162,48 @@ export function PlatformIcon({ platform, size = 15 }) {
         <path
           fill="#fff"
           d="M16.667 16.073 17.2 12.6h-3.325v-2.25c0-.949.465-1.874 1.956-1.874h1.513V5.523s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.642H7.078v3.47h3.047v7.858a12.1 12.1 0 0 0 3.75 0v-7.854z"
+        />
+      </>
+    ),
+    instagram: (
+      <>
+        <defs>
+          <linearGradient
+            id={instagramGradientId}
+            x1="2"
+            y1="22"
+            x2="22"
+            y2="2"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#FEDA75" />
+            <stop offset=".35" stopColor="#FA7E1E" />
+            <stop offset=".62" stopColor="#D62976" />
+            <stop offset=".82" stopColor="#962FBF" />
+            <stop offset="1" stopColor="#4F5BD5" />
+          </linearGradient>
+        </defs>
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="5"
+          stroke={`url(#${instagramGradientId})`}
+          strokeWidth="2"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="4"
+          stroke={`url(#${instagramGradientId})`}
+          strokeWidth="2"
+        />
+        <circle
+          cx="17.5"
+          cy="6.5"
+          r="1.25"
+          fill={`url(#${instagramGradientId})`}
         />
       </>
     ),
@@ -421,6 +468,10 @@ export function ListingCard({ item }) {
             </span>
           )}
         </Link>
+        <span className="platform-tag">
+          <PlatformIcon platform={item.platform} />
+          {labelPlatform(item.platform)}
+        </span>
         <div className="listing-image-title">
           <strong>{item.title}</strong>
         </div>
@@ -437,9 +488,7 @@ export function ListingCard({ item }) {
         <div className="listing-data">
           <div>
             <strong>{compact(item.audience)}</strong>
-            <span>
-              {item.platform === 'youtube' ? 'Subscribers' : 'Followers'}
-            </span>
+            <span>{item.platform === 'youtube' ? 'Subscribers' : 'Followers'}</span>
           </div>
           <div>
             <strong>{languageCode(item.language)}</strong>

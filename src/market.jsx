@@ -72,13 +72,26 @@ export function Home() {
     maxRevenue: '',
   })
   const [searchMode, setSearchMode] = useState('monetization')
+  const [searchPlatform, setSearchPlatform] = useState('youtube')
   const navigate = useNavigate()
+  useEffect(() => {
+    if (!site.enabledPlatforms.includes(searchPlatform))
+      setSearchPlatform(site.enabledPlatforms[0] || 'youtube')
+  }, [searchPlatform, site.enabledPlatforms])
+  const searchTarget = {
+    youtube: 'YouTube channels',
+    facebook: 'Facebook Pages',
+    instagram: 'Instagram accounts',
+    tiktok: 'TikTok accounts',
+  }[searchPlatform]
   const updateAdvancedSearch = (key, value) =>
     setAdvancedSearch((previous) => ({ ...previous, [key]: value }))
   const submitAdvancedSearch = (event) => {
     event.preventDefault()
     navigate(
-      '/marketplace/youtube?' +
+      '/marketplace/' +
+        searchPlatform +
+        '?' +
         params({
           q: advancedSearch.q.trim(),
           category: advancedSearch.category,
@@ -100,29 +113,44 @@ export function Home() {
           <form className="advanced-search-card" onSubmit={submitAdvancedSearch}>
             <div className="advanced-search-brand">
               <span className="advanced-brand-mark">
-                <PlatformIcon platform="youtube" />
+                <PlatformIcon platform={searchPlatform} />
               </span>
               <strong>{site.siteName}</strong>
             </div>
             <p className="advanced-search-tagline">
-              Quick &amp; secure YouTube channels marketplace
+              Quick &amp; secure {searchTarget} marketplace
             </p>
 
+            <label className="advanced-topic">
+              <select
+                aria-label="Search platform"
+                value={searchPlatform}
+                onChange={(event) => setSearchPlatform(event.target.value)}
+              >
+                {site.enabledPlatforms.map((value) => (
+                  <option key={value} value={value}>
+                    {labelPlatform(value)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={18} />
+            </label>
+
             <label className="advanced-channel-search">
-              <PlatformIcon platform="youtube" />
+              <PlatformIcon platform={searchPlatform} />
               <input
-                aria-label="Search YouTube channels"
+                aria-label={`Search ${searchTarget}`}
                 value={advancedSearch.q}
                 onChange={(event) =>
                   updateAdvancedSearch('q', event.target.value)
                 }
-                placeholder="Search YouTube channels"
+                placeholder={`Search ${searchTarget}`}
               />
             </label>
 
             <label className="advanced-topic">
               <select
-                aria-label="Channel topic"
+                aria-label="Listing category"
                 value={advancedSearch.category}
                 onChange={(event) =>
                   updateAdvancedSearch('category', event.target.value)
@@ -197,7 +225,13 @@ export function Home() {
 
             <div className="advanced-range-grid">
               {[
-                ['Number of subscribers', 'minAudience', 'maxAudience'],
+                [
+                  searchPlatform === 'youtube'
+                    ? 'Number of subscribers'
+                    : 'Number of followers',
+                  'minAudience',
+                  'maxAudience',
+                ],
                 ['Price', 'min', 'max'],
                 ['Income', 'minRevenue', 'maxRevenue'],
               ].map(([label, lowKey, highKey]) => (
@@ -238,7 +272,7 @@ export function Home() {
       <section className="wrap home-list">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">BROWSE CHANNELS</div>
+            <div className="eyebrow">BROWSE CREATOR ACCOUNTS</div>
             <h2>Explore the marketplace</h2>
           </div>
           <ActionLink variant="outline" to="/marketplace">
@@ -329,9 +363,9 @@ export function Home() {
         <div className="reference-grid">
           {[
             [
-              'Find a channel',
-              'Compare channel size, age, monetization and price. Use the platform and collection filters to narrow your shortlist.',
-              '/youtube-channels',
+              'Find a creator account',
+              'Compare audience size, age, monetization and price. Use the platform filters to narrow your shortlist.',
+              '/marketplace',
             ],
             [
               'Estimate your fee',
@@ -357,8 +391,8 @@ export function Home() {
       {!publicOnly && (
         <section className="wrap home-cta">
           <div>
-            <h2>Ready to list your channel?</h2>
-            <p>Add your channel details and submit it for ownership review.</p>
+            <h2>Ready to list your creator account?</h2>
+            <p>Add your account details and submit them for ownership review.</p>
           </div>
           <ActionLink variant="mint" to="/sell">
             Create a listing <ArrowRight size={17} />
@@ -463,7 +497,8 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
   )
   if (
     (collection && !preset) ||
-    (network && !['youtube', 'facebook', 'tiktok'].includes(network))
+    (network &&
+      !['youtube', 'facebook', 'tiktok', 'instagram'].includes(network))
   )
     return (
       <div className="wrap route-space">
@@ -476,7 +511,7 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
       <PageHead
         title={
           sold
-            ? 'Sold channels'
+          ? 'Sold listings'
             : preset
               ? preset.label + ' YouTube channels'
               : network
@@ -489,7 +524,7 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
             ? 'Browse listings marked sold after completed deals.'
             : publicOnly
               ? 'Browse example listings by platform, audience, category or price.'
-              : 'Find your next channel by platform, audience, category or price.')
+              : 'Find your next creator account by platform, audience, category or price.')
         }
         action={
           !publicOnly && (
@@ -589,7 +624,7 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
               type="search"
               value={draft.q}
               onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-              placeholder="Channel name"
+              placeholder="Listing title"
             />
           </Field>
           <Field label="Category">
@@ -820,7 +855,11 @@ export function Listing() {
                           <dd>{row.audienceCountry || 'Unspecified'}</dd>
                         </div>
                         <div>
-                          <dt>Channel age</dt>
+                          <dt>
+                            {row.platform === 'youtube'
+                              ? 'Channel age'
+                              : 'Account age'}
+                          </dt>
                           <dd>
                             {row.channelAge === undefined
                               ? 'Unspecified'
@@ -835,7 +874,7 @@ export function Listing() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Open channel <ArrowUpRight size={15} />
+                          Open profile <ArrowUpRight size={15} />
                         </a>
                       )}
                     </div>
@@ -850,7 +889,11 @@ export function Listing() {
                           : 'Followers',
                       ],
                       [TrendingUp, compact(row.views), 'Total views'],
-                      [PlatformIcon, compact(row.videos), 'Videos'],
+                      [
+                        PlatformIcon,
+                        compact(row.videos),
+                        row.platform === 'instagram' ? 'Posts & Reels' : 'Videos',
+                      ],
                       [Wallet, formatMoney(row.revenue), 'Monthly revenue'],
                     ].map(([Icon, value, label]) => (
                       <div className="panel stat" key={label}>
@@ -872,7 +915,7 @@ export function Listing() {
                           >
                             <img
                               src={imagePath(asset)}
-                              alt="View channel screenshot"
+                              alt="View listing screenshot"
                             />
                           </button>
                         ))}
@@ -880,7 +923,7 @@ export function Listing() {
                     </section>
                   )}
                   <section className="panel spacing">
-                    <h2>Monetization and channel health</h2>
+                    <h2>Monetization and account health</h2>
                     <dl className="key-values">
                       {[
                         ['Monetization', friendly(row.monetization)],
@@ -975,7 +1018,7 @@ export function Listing() {
                 </aside>
               </div>
               {modal.startsWith('image:') ? (
-                <Modal title="Channel screenshot" onClose={() => setModal('')}>
+                <Modal title="Listing screenshot" onClose={() => setModal('')}>
                   <img
                     className="enlarged"
                     src={imagePath(modal.split(':')[1])}
@@ -1016,7 +1059,7 @@ export function Listing() {
                           </Field>
                           <dl className="key-values">
                             <div>
-                              <dt>Channel price</dt>
+                              <dt>Listing price</dt>
                               <dd>{formatMoney(row.price)}</dd>
                             </div>
                             <div>
@@ -1037,7 +1080,7 @@ export function Listing() {
                           </Link>
                           {mode === 'safest' && (
                             <p className="muted">
-                              The channel price is arranged separately after the
+                              The listing price is arranged separately after the
                               handoff is confirmed. This mode tracks the
                               transfer and collects the platform fee.
                             </p>
@@ -1349,7 +1392,7 @@ export function Escrow({ kind = 'process' }) {
       <div className="two-col section-gap">
         <section className="panel spacing stack">
           <h2>Fee calculator</h2>
-          <Field label={'Channel price (' + currency + ')'}>
+          <Field label={'Listing price (' + currency + ')'}>
             <input
               type="number"
               step=".01"
@@ -1388,14 +1431,14 @@ export function Escrow({ kind = 'process' }) {
           <h2>Deal types</h2>
           <h3>Fastest deal</h3>
           <p>
-            The buyer funds the channel price and fee from their wallet. After
-            confirmation and admin release, the channel price becomes seller
+            The buyer funds the listing price and fee from their wallet. After
+            confirmation and admin release, the listing price becomes seller
             earnings.
           </p>
           <h3>Safest deal</h3>
           <p>
             The buyer funds the marketplace fee. The deal room records the
-            handoff and the parties coordinate the channel-price payment
+            handoff and the parties coordinate the listing-price payment
             separately.
           </p>
           <p className="notice">
@@ -1419,7 +1462,7 @@ export function Escrow({ kind = 'process' }) {
         </div>
         <ol className="guide-steps">
           <li>
-            <strong>Agree on the listing.</strong> Check the channel health,
+            <strong>Agree on the listing.</strong> Check the account health,
             seller identity, and price before starting.
           </li>
           <li>

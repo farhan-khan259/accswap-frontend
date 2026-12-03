@@ -574,7 +574,7 @@ export function Deal() {
                   <h2>Payment summary</h2>
                   <dl className="key-values">
                     <div>
-                      <dt>Channel price</dt>
+                      <dt>Listing price</dt>
                       <dd>{formatMoney(row.price)}</dd>
                     </div>
                     <div>

@@ -917,6 +917,16 @@ svg {
 .media-tiktok {
   background: var(--soft);
 }
+.media-instagram {
+  background: linear-gradient(135deg, #fff1f4, #fce7f3);
+}
+.account-platform-summary,
+.admin-platform-summary,
+.import-platform-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .image-monogram {
   height: 100%;
   display: grid;

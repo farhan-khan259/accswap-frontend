@@ -547,7 +547,7 @@ const blank = {
 }
 const steps = [
   'Platform',
-  'Channel details',
+  'Profile details',
   'Pricing',
   'Ownership',
   'Screenshots',
@@ -586,6 +586,12 @@ function Wizard({ row }) {
   const [attest, setAttest] = useState(false)
   const [uploading, setUploading] = useState(false)
   const change = (key) => field(setForm, key)
+  const listingType = {
+    youtube: 'YouTube channel',
+    facebook: 'Facebook Page',
+    tiktok: 'TikTok account',
+    instagram: 'Instagram account',
+  }[form.platform] || 'creator account'
   const advance = async (e) => {
     e.preventDefault()
     setError('')
@@ -601,7 +607,7 @@ function Wizard({ row }) {
       if (step === steps.length - 1) {
         if (!attest)
           throw new Error(
-            'Confirm that you own the channel and can transfer it.',
+            `Confirm that you own this ${listingType} and can transfer it.`,
           )
         const payload = {
           ...form,
@@ -677,9 +683,9 @@ function Wizard({ row }) {
       <Back to="/app/listings">My listings</Back>
       <div className="wizard-banner">
         <span className="eyebrow">SELL ON {site.siteName.toUpperCase()}</span>
-        <h1>{row?.title ? 'Edit your listing' : 'List your channel'}</h1>
+        <h1>{row?.title ? 'Edit your listing' : 'List your creator account'}</h1>
         <p>
-          Share your channel details and prove ownership. An admin reviews the
+          Share your profile details and prove ownership. An admin reviews the
           listing before it goes live.
         </p>
       </div>
@@ -723,14 +729,16 @@ function Wizard({ row }) {
         )}
         {step === 1 && (
           <>
-            <h2>Channel details</h2>
+            <h2>Profile details</h2>
             <Field
               label={
                 form.platform === 'facebook'
                   ? 'Facebook Page URL'
-                  : labelPlatform(form.platform) + ' channel URL'
+                  : form.platform === 'youtube'
+                    ? 'YouTube channel URL'
+                    : labelPlatform(form.platform) + ' profile URL'
               }
-              hint="Use the public profile, channel, or Facebook Page link."
+              hint="Use the public profile or Page link."
             >
               <div className="input-action">
                 <input
@@ -743,7 +751,9 @@ function Wizard({ row }) {
                       ? 'https://www.youtube.com/@yourchannel'
                       : form.platform === 'facebook'
                         ? 'https://www.facebook.com/yourpage'
-                        : 'https://www.tiktok.com/@yourprofile'
+                        : form.platform === 'instagram'
+                          ? 'https://www.instagram.com/yourprofile'
+                          : 'https://www.tiktok.com/@yourprofile'
                   }
                 />
                 {form.platform === 'youtube' && (
@@ -766,7 +776,15 @@ function Wizard({ row }) {
               </div>
             )}
             <div className="form-grid">
-              <Field label="Channel name">
+              <Field
+                label={
+                  form.platform === 'youtube'
+                    ? 'Channel name'
+                    : form.platform === 'facebook'
+                      ? 'Page name'
+                      : 'Account name'
+                }
+              >
                 <input
                   required
                   minLength={3}
@@ -809,7 +827,13 @@ function Wizard({ row }) {
                   onChange={change('views')}
                 />
               </Field>
-              <Field label="Published videos">
+              <Field
+                label={
+                  form.platform === 'instagram'
+                    ? 'Posts and Reels'
+                    : 'Published videos'
+                }
+              >
                 <input
                   type="number"
                   min="0"
@@ -841,7 +865,7 @@ function Wizard({ row }) {
                   placeholder="PK"
                 />
               </Field>
-              <Field label="Channel age in months">
+              <Field label="Account age in months">
                 <input
                   type="number"
                   min="0"
@@ -906,9 +930,9 @@ function Wizard({ row }) {
             </div>
             {[
               ['negotiable', 'Open to offers'],
-              ['warning', 'Channel has a platform warning'],
-              ['copyright', 'Channel has a copyright strike'],
-              ['strike', 'Channel has a community guidelines strike'],
+              ['warning', 'Account has a platform warning'],
+              ['copyright', 'Account has a copyright strike'],
+              ['strike', 'Account has a community guidelines strike'],
             ].map(([key, label]) => (
               <label className="check" key={key}>
                 <input
@@ -927,8 +951,9 @@ function Wizard({ row }) {
               <ShieldCheck size={22} /> Prove ownership
             </h2>
             <p>
-              Add this code to your public channel description, Facebook Page
-              intro, or TikTok bio. Keep it there until the review is complete.
+              Add this code to your YouTube channel description, Facebook Page
+              intro, TikTok bio, or Instagram bio. Keep it there until the
+              review is complete.
             </p>
             <div className="copy-code">
               <code>{draft.proof}</code>
@@ -994,7 +1019,7 @@ function Wizard({ row }) {
               </div>
             )}
             <Field
-              label="Channel screenshots"
+              label="Listing screenshots"
               hint="Add up to 5 images showing stats or monetization."
             >
               <input
@@ -1008,7 +1033,7 @@ function Wizard({ row }) {
             <div className="proof-grid">
               {form.screenshots.map((value) => (
                 <div className="thumb" key={value}>
-                  <img src={imagePath(value)} alt="Channel proof" />
+                  <img src={imagePath(value)} alt="Listing proof" />
                   <button
                     type="button"
                     aria-label="Remove screenshot"
@@ -1060,7 +1085,7 @@ function Wizard({ row }) {
             <dl className="key-values">
               {[
                 ['Platform', labelPlatform(form.platform)],
-                ['Channel', form.title],
+                ['Account or channel', form.title],
                 ['Category', form.category],
                 ['Price', '$' + Number(form.price).toFixed(2)],
                 ['Screenshots', form.screenshots.length],
@@ -1078,8 +1103,8 @@ function Wizard({ row }) {
                 checked={attest}
                 onChange={(e) => setAttest(e.target.checked)}
               />{' '}
-              I control this channel and have permission to transfer it using an
-              authorized process.
+              I control this {listingType} and have permission to transfer it
+              using an authorized process.
             </label>
           </>
         )}
