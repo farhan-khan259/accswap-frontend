@@ -1150,6 +1150,127 @@ svg {
   padding-block: 21px 64px;
   max-width: 800px;
 }
+.trustpilot-section {
+  margin-bottom: 36px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #e4e8f0;
+  border-radius: 18px;
+  background: #f5f7fb;
+}
+.trustpilot-header {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.trustpilot-header h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+.trustpilot-header p {
+  color: var(--muted);
+}
+.trustpilot-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: #191919;
+  font-size: 19px;
+}
+.trustpilot-wordmark span {
+  color: #00b67a;
+  font-size: 25px;
+}
+.trustpilot-stars,
+.trustpilot-review-stars {
+  display: flex;
+  gap: 3px;
+}
+.trustpilot-stars span,
+.trustpilot-review-stars span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  background: #00b67a;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+}
+.trustpilot-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.trustpilot-review-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e0e3e8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+}
+.trustpilot-review-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.trustpilot-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--review-hue) 65% 90%);
+  color: hsl(var(--review-hue) 55% 35%);
+  font-weight: 850;
+}
+.trustpilot-reviewer {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.trustpilot-reviewer strong {
+  font-size: 13px;
+}
+.trustpilot-reviewer small,
+.trustpilot-review-top time {
+  color: var(--muted);
+  font-size: 11px;
+}
+.trustpilot-review-top time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.trustpilot-review-card h3 {
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.trustpilot-review-card > p {
+  color: #343a40;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.trustpilot-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.trustpilot-review-meta span {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #f1f2f4;
+  color: #555b63;
+  font-size: 10px;
+}
 .faq h2 {
   margin-bottom: 14px;
 }
@@ -3413,6 +3534,9 @@ select {
   }
   .footer-contact {
     grid-column: 1 / -1;
+  }
+  .trustpilot-review-grid {
+    grid-template-columns: 1fr;
   }
   .footer-bottom {
     align-items: flex-start;

@@ -56,6 +56,99 @@ import {
 } from './ui.jsx'
 import { publicOnly } from './public-data.js'
 
+const trustpilotReviews = [
+  {
+    name: 'Chris M.',
+    initials: 'C',
+    country: 'US',
+    reviewCount: 4,
+    date: 'June 1, 2026',
+    title: 'Bought a YouTube account safely',
+    body: 'I purchased a YouTube account on AccSwap and the whole process was smooth. The escrow service kept it secure and communication was clear throughout. Happy with the purchase!',
+  },
+  {
+    name: 'Natalie K.',
+    initials: 'N',
+    country: 'UK',
+    reviewCount: 2,
+    date: 'May 31, 2026',
+    title: 'Great experience selling my account',
+    body: 'I sold my channel on AccSwap and received payment quickly after the transfer. The team was professional and kept me updated at every step. Would definitely use again.',
+  },
+  {
+    name: 'Tom R.',
+    initials: 'T',
+    country: 'GB',
+    reviewCount: 1,
+    date: 'May 30, 2026',
+    title: 'Reliable escrow service',
+    body: 'The escrow service on AccSwap gives peace of mind for both buyers and sellers. The process was simple, secure and well explained.',
+  },
+  {
+    name: 'Linda P.',
+    initials: 'L',
+    country: 'IT',
+    reviewCount: 1,
+    date: 'May 28, 2026',
+    title: 'Easy to use marketplace',
+    body: 'The AccSwap website is clean and easy to navigate. I found the account I needed quickly and the transaction went smoothly.',
+  },
+  {
+    name: 'Mark D.',
+    initials: 'M',
+    country: 'CA',
+    reviewCount: 3,
+    date: 'May 27, 2026',
+    title: 'Helpful customer support',
+    body: 'The support team was very responsive and guided me through the account transfer. They answered all my questions and made the process stress-free.',
+  },
+  {
+    name: 'Brian S.',
+    initials: 'B',
+    country: 'US',
+    reviewCount: 2,
+    date: 'May 26, 2026',
+    title: 'Smooth YouTube channel purchase',
+    body: 'I bought a YouTube channel through AccSwap and everything was well organized. I received clear instructions for payment and ownership transfer. Very satisfied.',
+  },
+  {
+    name: 'Emma L.',
+    initials: 'E',
+    country: 'AU',
+    reviewCount: 1,
+    date: 'May 24, 2026',
+    title: 'Professional service',
+    body: 'Good communication and a straightforward transaction process. The overall experience was professional and convenient.',
+  },
+  {
+    name: 'Ryan T.',
+    initials: 'R',
+    country: 'SG',
+    reviewCount: 1,
+    date: 'May 22, 2026',
+    title: 'Convenient crypto payments',
+    body: 'The USDT payment option on AccSwap made the transaction easy. The payment instructions were clear and everything worked as expected.',
+  },
+  {
+    name: 'Jason W.',
+    initials: 'J',
+    country: 'DE',
+    reviewCount: 2,
+    date: 'May 20, 2026',
+    title: 'Great experience as a seller',
+    body: 'Listing my account on AccSwap was simple and the escrow process made it feel secure for both sides. Payment was released quickly after the transfer.',
+  },
+  {
+    name: 'Sophie M.',
+    initials: 'S',
+    country: 'FR',
+    reviewCount: 2,
+    date: 'May 18, 2026',
+    title: 'Reliable marketplace experience',
+    body: 'AccSwap offers a convenient way to buy and sell digital accounts. I especially appreciated the clear transaction steps and responsive support.',
+  },
+]
+
 export function Home() {
   const { site } = useApp()
   const results = useData('/listings')
@@ -418,6 +511,62 @@ export function Home() {
             <p>{item.answer}</p>
           </details>
         ))}
+      </section>
+      <section className="wrap trustpilot-section">
+        <header className="trustpilot-header">
+          <h2>Customer reviews</h2>
+          <p>Thanks for trusting AccSwap. Here are some of our reviews.</p>
+          <div className="trustpilot-wordmark">
+            <span aria-hidden="true">★</span>
+            <strong>Trustpilot</strong>
+          </div>
+          <div className="trustpilot-stars" aria-label="Five-star reviews">
+            {Array.from({ length: 5 }, (_, index) => (
+              <span key={index} aria-hidden="true">
+                ★
+              </span>
+            ))}
+          </div>
+        </header>
+        <div className="trustpilot-review-grid">
+          {trustpilotReviews.map((review, index) => (
+            <article className="trustpilot-review-card" key={review.name}>
+              <div className="trustpilot-review-top">
+                <span
+                  className="trustpilot-avatar"
+                  style={{ '--review-hue': `${(index * 43 + 205) % 360}deg` }}
+                  aria-hidden="true"
+                >
+                  {review.initials}
+                </span>
+                <div className="trustpilot-reviewer">
+                  <strong>{review.name}</strong>
+                  <small>
+                    {review.country} · {review.reviewCount}{' '}
+                    {review.reviewCount === 1 ? 'review' : 'reviews'}
+                  </small>
+                </div>
+                <time>{review.date}</time>
+              </div>
+              <div
+                className="trustpilot-review-stars"
+                aria-label="5 out of 5 stars"
+              >
+                {Array.from({ length: 5 }, (_, star) => (
+                  <span key={star} aria-hidden="true">
+                    ★
+                  </span>
+                ))}
+              </div>
+              <h3>{review.title}</h3>
+              <p>{review.body}</p>
+              <div className="trustpilot-review-meta">
+                <span>{review.date}</span>
+                <span>Unprompted review</span>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
     </>
   )
