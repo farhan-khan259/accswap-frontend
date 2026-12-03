@@ -1,0 +1,356 @@
+AccSwap Terms of Service
+Effective date / last updated: December 3, 2026
+Who we are and what this document covers
+AccSwap (accswap.com, AccSwap, we, our, or us) operates a digital marketplace for social media
+assets. You means the person using AccSwap.
+These Terms cover the website, your account, your balance, the deal chat, and the tools we provide
+for buying and selling YouTube channels, Facebook pages and groups, Instagram accounts,
+TikTok accounts, and related digital creator services (together, the Services). By using AccSwap
+you agree to these Terms. If you do not agree, do not use AccSwap.
+These Terms are between you and AccSwap. They cover only our service to you, not the sale
+itself. A sale on AccSwap is a contract between a Buyer and a Seller. They decide what is sold and
+for how much. AccSwap is not a party to that contract.
+All sales are final once a deal is Completed. Digital assets and services are sold as is. There are
+no refunds after Completion. See Sections 6, 7, 9 and our Refund Policy.
+Write to support@accswap.com with any question, complaint, dispute, or notice.
+1. Role of AccSwap
+1.1 Marketplace Platform. AccSwap operates an online marketplace where registered users
+(Buyers) can purchase verified YouTube channels, Facebook pages and groups, Instagram accounts,
+TikTok accounts (Digital Assets), and related creator services (Service Listings) offered by other
+users (Sellers). Each transaction is referred to as a Deal.
+1.2 No Inventory or Ownership. AccSwap does not own, create, sell, resell, control, or deliver any
+listed Digital Asset or service. Every listing is created and supplied solely by the Seller named on the
+listing.
+1.3 Independent Intermediary. AccSwap acts strictly as an intermediary providing listing tools,
+communication channels, and structured escrow coordination to support both sides during handover.
+AccSwap never acts in its own name as a buyer or seller.
+1.4 External Asset Transfers. Digital Assets are transferred directly between the Seller and the
+Buyer on the respective third-party platform (Google/YouTube, Meta/Facebook/Instagram, or
+ByteDance/TikTok), outside the technical infrastructure of AccSwap. A Deal reaches Completion
+when the Buyer confirms receipt or when the applicable inspection or delivery window in Sections 6
+and 7 expires.
+1.5 Individual Sellers. Unless explicitly approved by AccSwap, listings are offered by individual
+asset owners selling their own property.
+Page 1 of 11
+
+1.6 Third-Party Payment Processing. Payments, deposits, and cryptocurrency settlements are
+processed through integrated third-party payment providers and on-ramp partners (see Section 5).
+1.7 Trademark Disclaimer. YouTube and Google are trademarks of Google LLC; Facebook and
+Instagram are trademarks of Meta Platforms, Inc.; TikTok is a trademark of ByteDance Ltd. AccSwap
+is completely independent and is not affiliated with, endorsed by, or sponsored by Google, Meta, or
+ByteDance.
+1.8 YouTube API Services. Where AccSwap integrates YouTube API Services to display public
+channel metrics, your use of those features is also subject to the YouTube Terms of Service and
+Google Privacy Policy. Details on how we handle public API data appear in our Privacy Policy.
+2. Your Account
+2.1 Minimum Age. You must be at least 18 years old to use AccSwap. Minors are strictly prohibited
+from creating an account, even with parental consent.
+2.2 Accurate Information. You must provide truthful, complete details during registration and keep
+your account information up to date.
+2.3 Single Personal Account. Accounts are strictly personal. You may maintain only one account on
+AccSwap. Sharing credentials, allowing third-party access, or operating multiple accounts will result
+in immediate termination.
+2.4 Identity Verification (KYC). To prevent fraud and comply with anti-money laundering (AML)
+standards, AccSwap or our payment partners may require identity verification:
+Sellers may be required to verify ownership and identity before publishing listings or withdrawing
+funds.
+Buyers using third-party card-to-crypto payment partners are subject to partner verification
+checks.
+We reserve the right to request verification from any user at any time when flagged for risk,
+compliance, or dispute review.
+2.5 Account Security. You are fully responsible for all activity occurring under your account,
+including linked Google sign-ins. Keep your login details secure and notify support@accswap.com
+immediately if you suspect unauthorized access.
+3. Acceptable Use
+You must comply with applicable laws and the rules of each respective social media platform, list only
+assets you legally own, keep all negotiations inside AccSwap, and deal honestly.
+Page 2 of 11
+
+3.1 Legal & Platform Compliance. Use AccSwap strictly in accordance with these Terms, applicable
+laws, and relevant platform guidelines (including YouTube, AdSense, Meta, Instagram, and TikTok
+policies).
+3.2 Approved Listings Only. Do not list or promote anything outside YouTube channels, Facebook
+pages/groups, Instagram accounts, TikTok accounts, and approved creator services. Never imply that
+AccSwap endorses your listing.
+3.3 No Automated Scraping. You may not use bots, scrapers, or automated scripts to extract
+listings, analytics, or user data from AccSwap.
+3.4 Prohibited Conduct. The following actions strictly violate these Terms and trigger enforcement
+under Section 4:
+1. Breaking any local, national, or international law or third-party intellectual property right.
+2. Committing fraud or misrepresenting your identity, age, legal ownership of an asset, or listing
+metrics.
+3. Operating multiple accounts or using an account belonging to another person.
+4. Harvesting or misusing personal data belonging to other users.
+5. Harassing, threatening, defaming, or abusing users or AccSwap staff.
+6. Attempting to breach site security, probe vulnerabilities, or upload malware.
+7. Disrupting, overloading, or interfering with platform operations.
+8. Listing a YouTube, Facebook, Instagram, or TikTok account you do not own, hiding active strikes,
+restrictions, or shadowbans, falsifying analytics, or submitting misleading screenshots.
+9. Manipulating prices, fake-bidding, fabricating reviews, or using listings to launder or shift balances
+between accounts.
+10. Exchanging off-platform contact details (WhatsApp, Telegram, Discord, email, etc.) to take a deal
+outside AccSwap and bypass escrow fees.
+11. As a Seller: failing to invite the Escrow Agent or transfer access on time, modifying the asset
+during inspection, or attempting to recover or reclaim an asset after Completion.
+12. As a Buyer: refusing delivery without valid grounds under these Terms, or attempting to cancel
+after modifying the asset during inspection (Section 6.7).
+13. Filing a fraudulent chargeback or bank dispute on funds used for a Completed deal.
+14. Engaging in any conduct that violates the letter or spirit of these Terms.
+3.5 Restricted Jurisdictions. You may not use AccSwap if you are located in, reside in, or access
+the platform from any comprehensively sanctioned country or territory, or if you appear on any
+international sanctions list. We reserve the right to restrict access from high-risk jurisdictions.
+Page 3 of 11
+
+3.6 Reporting Violations. To report misconduct or illegal listings, email support@accswap.com with
+the listing URL, your name and email, details of the violation, and a good-faith confirmation of
+accuracy. Abusing the reporting system may lead to account penalties.
+4. Enforcement & Violations
+4.1 Platform Measures. If you breach these Terms, harm another user, break the law, or pose a
+security or fraud risk, AccSwap may remove or hide listings, temporarily suspend or restrict account
+features, permanently terminate your account, or freeze your wallet balance pending investigation
+into suspected fraud, chargebacks, or asset recovery attempts (Section 5.8).
+4.2 No Monetary Fines. AccSwap does not impose punitive fines; however, enforcement actions do
+not entitle you to compensation.
+4.3 Proportionality. Action severity depends on the seriousness of the breach, risk to users, and
+prior violation history. Repeated violations result in permanent bans.
+4.4 Reclaiming Sold Assets (Zero Tolerance). If a Seller attempts to regain access to a sold
+YouTube, Facebook, Instagram, or TikTok account after Completion—via original email recovery,
+support tickets, linked phone numbers, or backup codes—AccSwap will permanently ban the Seller,
+freeze any remaining balance to the fullest extent permitted by law, and cooperate with law
+enforcement by sharing available verification records upon valid request.
+4.5 Chargeback Fraud. Initiating an unauthorized chargeback or payment dispute on a Completed
+deal results in immediate permanent termination of the Buyer account and potential reporting to
+relevant authorities and payment partners.
+4.6 No Ban Evasion. If your account is suspended or terminated, creating a new account is strictly
+prohibited and will result in immediate closure.
+4.7 Appeals. If you believe an enforcement action was taken in error, email support@accswap.com
+to request a manual review.
+4.8 AML & Sanctions Breaches. Suspected money laundering, terrorist financing, or sanctions
+violations lead to immediate termination and mandatory reporting to authorities where required.
+5. Balance, Payments & Withdrawals
+5.1 Payment Methods & Partners. AccSwap supports cryptocurrency payments and third-party
+card-to-crypto payment partners. Where a Buyer uses a third-party card partner (Visa, Mastercard,
+Apple Pay, etc.) to fund a deal in cryptocurrency, that partner handles card authorization, currency
+conversion, and buyer verification under its own terms.
+Page 4 of 11
+
+5.2 Escrow Holding & Recordkeeping. Funds deposited for a deal remain held in escrow until the
+deal reaches Completion or is validly cancelled under these Terms. Unused site wallet balances
+remain available for future purchases or eligible withdrawals and earn no interest.
+5.3 Non-Refundable Partner Fees. Any third-party card processing fees, foreign exchange spreads,
+or blockchain network gas fees charged by external payment partners or networks are non-
+refundable. In the event of an approved refund, AccSwap refunds only the net amount received into
+escrow.
+5.4 Balance Usage. Wallet balances may be used to purchase listings and cover applicable escrow
+fees on AccSwap. Direct user-to-user balance transfers outside an active deal are not permitted.
+5.5 Refunds & Withdrawals. Eligible refunds for cancelled deals are credited to the AccSwap Wallet
+Balance of the Buyer (usable immediately for another purchase) or withdrawn to the verified
+cryptocurrency wallet address of the Buyer upon request, subject to standard blockchain network
+fees. Seller payouts are credited after deal Completion and the applicable security hold window
+(Section 6.8), and withdrawals are typically processed within 24–48 hours after any required
+verification. Applicable withdrawal minimums and fees are listed at accswap.com/fees.
+5.6 Failed Payments. AccSwap is not responsible for declined cards, incorrect wallet addresses or
+networks entered by users, expired payment invoices, or fees imposed by your bank or card issuer.
+5.7 Not a Bank. AccSwap is a digital marketplace, not a bank or licensed financial institution.
+Balances are not bank deposits and are not covered by deposit insurance schemes.
+5.8 Compliance Monitoring & Holds. Transactions may be screened for fraud and AML compliance.
+We may temporarily hold all or part of a balance while investigating suspected fraud, chargebacks,
+account recovery attempts, or legal violations.
+6. Buying & Selling Digital Assets (YouTube, Facebook, Instagram & TikTok)
+6.1 Scope of Transfer.
+YouTube Channels: Includes the channel via Brand Account transfer (videos, Shorts, playlists,
+handle, community posts, subscribers, and settings). Excludes the personal Google account,
+AdSense account, or outside sponsorships of the Seller unless explicitly stated in the listing.
+Facebook Pages & Groups: Includes Full Control / Admin ownership of the listed Page or Group,
+posts, and follower/member base. Excludes the personal Facebook profile and connected payout
+accounts of the Seller unless explicitly agreed in the deal chat.
+Instagram & TikTok Accounts: Includes full login credentials, associated original/transfer email
+access (where stated), handle, published content, and follower base. Excludes third-party agency
+contracts or personal payout accounts unless explicitly stated.
+Page 5 of 11
+
+6.2 Seller Warranties. By listing any Digital Asset, the Seller confirms that: (a) they are the lawful
+owner authorized to sell it; (b) the asset is transferable without violating undisclosed restrictions; (c)
+there are no hidden strikes, demonetization warnings, shadowbans, copyright claims, or disputes;
+and (d) all listed analytics, revenue figures, and descriptions are truthful and complete.
+6.3 Deal Formation. A Deal begins once the Buyer funds the listing amount (plus any applicable
+escrow fee) and payment is confirmed in escrow.
+6.4 Handover Initiation (24-Hour Rule). Within 24 hours of payment confirmation, the Seller must
+initiate handover through the assigned AccSwap Escrow Agent: inviting the Agent as Owner of the
+YouTube Brand Account, assigning Full Control/Admin access for Facebook Pages/Groups, or
+providing verified login details, recovery email access, and 2FA codes for Instagram/TikTok inside the
+secure deal room. If the Seller fails to act within 24 hours without an approved extension, the Buyer
+may cancel for a full escrow refund.
+6.5 Buyer Inspection Access. Once the Escrow Agent secures and verifies control of the asset, the
+Buyer is granted inspection access (such as Manager access on YouTube, Analyst/Editor/Moderator
+review access on Facebook, or verified inspection access for Instagram/TikTok) within the timeframe
+shown in the deal room.
+6.6 Inspection Period & Cancellation.
+YouTube Channels: Buyers receive a 7-calendar-day Inspection Period (aligning with the
+standard Brand Account Primary Owner transfer wait time on Google) to inspect analytics,
+monetization status, and channel health inside YouTube Studio.
+Facebook, Instagram & TikTok Assets: Buyers receive the inspection window specified on the
+deal page (typically 24 to 72 hours, or up to 7 days where Meta Business or security cooldowns
+apply) to verify insights, account health, and ownership security.
+During the Inspection Period, the Buyer may cancel the deal and receive a full escrow refund only
+if no unauthorized Asset Change has been made (Section 6.7). Upon cancellation, the Agent
+revokes Buyer access and returns full control to the Seller.
+6.7 Strict No Asset Change Rule. An Asset Change means any modification made during the
+Inspection Period—including uploading, editing, hiding, or deleting videos, posts, Reels, or Shorts;
+changing the name, handle, bio, logo, or banner; linking or unlinking AdSense or Meta/TikTok payout
+accounts; modifying monetization or comment settings; or adding/removing admins or managers. If
+the Buyer makes any Asset Change during inspection, the Buyer is deemed to have accepted the
+asset and loses all right to cancel or claim a refund. The Seller may not modify the asset during
+inspection unless explicitly agreed by both sides in the deal chat; doing so allows the Buyer to cancel
+immediately.
+Page 6 of 11
+
+6.8 Completion & Payout Release. Unless validly cancelled under Sections 6.4–6.7, the Deal
+reaches Completion at the end of the Inspection Period (or upon final Primary Owner / Admin / full
+credential transfer and removal of the Seller and Agent from the asset). Upon Completion, the
+AccSwap Escrow Fee is earned, and the net payout of the Seller is released to their balance
+following any stated post-transfer security hold period (up to 7 calendar days, where applicable, to
+guard against reclaim attempts).
+6.9 Revenue & Risk Allocation. Unless agreed otherwise in the deal chat: revenue generated prior
+to Completion belongs to the Seller, and revenue generated after Completion belongs to the Buyer.
+Risk of strikes, demonetization, restrictions, or suspension remains with the Seller until Completion
+(provided the Buyer made no Asset Change) and shifts solely to the Buyer upon Completion.
+6.10 Post-Completion Setup & Platform Risk. Immediately after Completion, the Buyer must link
+their own compliant AdSense / Meta / TikTok payout account, update passwords, recovery emails,
+and 2FA, and operate the asset within platform rules. All Digital Assets remain subject at all times to
+Google/YouTube, Meta, and ByteDance policies, including algorithm changes, demonetization, or
+termination—none of which AccSwap or the Seller controls after Completion.
+7. Buying & Selling Creator Services
+7.1 Deal Formation. A service deal begins when the Buyer funds the listing price and applicable
+service fee in escrow.
+7.2 Delivery Deadline. The Seller must deliver the exact deliverables described in the listing within
+the agreed deadline shown in the deal room.
+7.3 Completion. A service deal is Completed when the Buyer confirms satisfactory delivery, or
+automatically 3 calendar days after the Seller marks delivery complete if the Buyer neither confirms
+nor opens a dispute. Payout release follows Section 6.8.
+7.4 Pre-Completion Disputes. Before Completion, the Buyer may open a dispute if the service was
+undelivered, incomplete, or materially different from the listing. The Escrow Agent reviews evidence
+under Section 10 and may issue a full or partial refund. Where delivery involves sensitive credentials
+or hidden data, continuous screen-recording proof may be required.
+7.5 Finality. No refunds are issued after Completion.
+8. Escrow Fees & Taxes
+8.1 Service / Escrow Fees. Browsing AccSwap is free. When a deal completes, AccSwap charges a
+percentage-based Escrow Fee as displayed at checkout and at accswap.com/fees. Who pays the fee
+(Buyer, Seller, or Split) is clearly shown before deal confirmation. If a deal is validly cancelled before
+Completion, AccSwap does not keep the escrow fee (subject to non-refundable third-party card and
+network costs in Section 5.3).
+Page 7 of 11
+
+8.2 Deal Confirmations. AccSwap provides a digital transaction summary or receipt for its Escrow
+Fee upon request. Any invoice for the underlying Digital Asset price is strictly between the Buyer and
+the Seller.
+8.3 User Tax Responsibility. You are solely responsible for reporting and paying any taxes (income
+tax, sales tax, VAT/GST, etc.) arising from your sales or purchases on AccSwap under the laws of
+your country of residence.
+9. As-Is Sales & Finality
+9.1 Independent Due Diligence by Buyer. Every Digital Asset and service is sold strictly as-is and
+as-available. The Inspection Period is the sole opportunity for the Buyer to verify authenticity,
+audience quality, and monetization eligibility. Views, followers, engagement, and revenue naturally
+fluctuate after handover due to platform algorithms or Buyer management and are never grounds for
+a claim.
+9.2 All Sales Final Post-Completion. Once a deal is Completed, there are no cancellations,
+reversals, or refunds for any reason—including post-sale dissatisfaction, missed inspection
+findings, copyright or community guideline strikes, shadowbans, demonetization, invalid-traffic flags,
+AdSense/payout rejections, account suspension or termination, or changes to YouTube, Facebook,
+Instagram, or TikTok policies.
+9.3 Refund Policy. All cancellations and refunds are further governed by our Refund Policy at
+accswap.com/refund-policy, which forms part of these Terms.
+10. Disputes Between Users
+10.1 Opening a Dispute. If an issue arises during an active deal, notify the Escrow Agent directly
+inside the deal chat or email support@accswap.com. The Agent will review evidence from both
+parties and aim to resolve the matter within 7 calendar days.
+10.2 Agent Decision. If both sides cannot reach an agreement, the Escrow Agent decides—based
+strictly on deal chat records, platform evidence, and these Terms—whether to cancel the deal
+(refunding escrow funds to the Buyer) or complete it (releasing funds to the Seller). Seller payout
+release remains paused while a dispute is active.
+10.3 Scope of Resolution. The decision of the Agent governs only the disbursement of funds held in
+escrow and does not waive any independent legal rights a Buyer or Seller may have against each
+other.
+10.4 Non-Liability. AccSwap is not liable for losses or damages resulting from disputes between
+users, asset performance, intellectual property claims, or user actions on or off the platform.
+Page 8 of 11
+
+11. Immediate Digital Service Acknowledgment
+11.1 Mandatory Local Rights. Nothing in these Terms limits non-waivable statutory consumer rights
+under the mandatory laws of your country of residence.
+11.2 Immediate Performance. The escrow coordination and marketplace tools of AccSwap are
+digital services performed immediately upon deal initiation. By funding a deal and clicking Start Deal
+or Buy, you expressly request immediate execution of the escrow service and acknowledge that
+statutory cooling-off withdrawal rights do not apply once a deal is Completed.
+12. Privacy
+We collect and process personal data in accordance with our Privacy Policy at accswap.com/privacy-
+policy. We may contact you via email or platform notifications regarding your deals and account
+security. We may disclose account and verification data to law enforcement or regulators when
+required by valid legal process or when investigating fraud or account recovery attempts (Section
+4.4).
+13. User Content
+13.1 License to AccSwap. You retain ownership of listings, descriptions, screenshots, analytics,
+messages, and reviews (User Content) you post. By submitting User Content, you grant AccSwap a
+worldwide, non-exclusive, royalty-free license to host, display, adapt, and reproduce it solely to
+operate, verify, and promote the marketplace.
+13.2 Responsibility. You are solely responsible for the accuracy and legality of your User Content.
+We reserve the right to remove inaccurate, infringing, or violating listings without prior notice.
+13.3 No Endorsement. AccSwap does not guarantee the accuracy of User Content posted by
+Sellers or Buyers.
+14. License to Use AccSwap & Platform IP
+AccSwap grants you a limited, revocable, non-exclusive, non-transferable license to access and use
+the platform for personal use under these Terms. You may not copy, reverse-engineer, resell, frame,
+scrape, or use the interface, branding, code, or listing data of AccSwap to build a competing service.
+15. Indemnification
+You agree to defend, indemnify, and hold harmless AccSwap, its owners, operators, agents, and
+contractors from any claims, damages, losses, liabilities, or legal expenses arising from your use of
+the platform, your deals, your User Content, your breach of these Terms, unauthorized account
+access, or violation of third-party rights (including Google, Meta, ByteDance, or other users).
+Page 9 of 11
+
+16. Disclaimers
+To the fullest extent permitted by law, AccSwap is provided as-is and as-available without warranties
+of any kind, express or implied, including merchantability, fitness for a particular purpose, title, or non-
+infringement. We do not guarantee listing accuracy, uninterrupted site uptime, or that any YouTube,
+Facebook, Instagram, or TikTok account will remain monetized, strike-free, or active after purchase.
+17. Limitation of Liability
+To the fullest extent permitted by law, AccSwap is not liable for lost profits, lost revenue, account
+bans, or any indirect, incidental, special, consequential, or punitive damages. Our maximum total
+liability arising out of or relating to these Terms or any deal is strictly limited to the greater of (a) the
+total Escrow Fees you paid to AccSwap in the 12 months preceding the claim, or (b) USD $100.
+18. Termination
+You may stop using AccSwap at any time after closing active deals and withdrawing any eligible
+balance. We may suspend or terminate your access at any time for violations of these Terms or
+security concerns, subject to Section 5.8 regarding held balances. Sections relating to account
+recovery, chargebacks, fees, disclaimers, indemnification, limitation of liability, and governing law
+survive termination.
+19. Governing Law & Jurisdiction
+19.1 Applicable Law. These Terms and any disputes arising out of or relating to them or your use of
+AccSwap are governed by and construed in accordance with the laws of the State of Delaware,
+United States, without regard to its conflict-of-law principles.
+19.2 Courts & Venue. Any legal action or proceeding between you and AccSwap shall be brought
+exclusively in the competent state or federal courts located in the State of Delaware, United States,
+and you consent to the personal jurisdiction of those courts, subject to mandatory consumer
+protection laws in your jurisdiction where applicable.
+19.3 Severability. If any provision of these Terms is held invalid or unenforceable, the remaining
+provisions continue in full force. If a conflict arises with a specific policy (such as the Refund Policy or
+Fees Page), that specific policy controls for its subject matter.
+20. Content Moderation & Transparency
+20.1 Reporting Illegal Content. Users or authorities may report suspected illegal content, stolen
+accounts, or policy violations to support@accswap.com with supporting evidence. All reports are
+reviewed promptly by a human moderator.
+20.2 Listing Order. Marketplace listings are displayed based on listing date, price, user-selected
+filters, platform category (YouTube, Facebook, Instagram, TikTok), and public engagement metrics.
+Page 10 of 11
+
+21. Changes to These Terms
+We may update these Terms from time to time. Updated versions are posted on this page with a
+revised Effective Date and apply prospectively—active deals remain governed by the Terms in effect
+when the deal started. Continued use of AccSwap after updates constitutes acceptance.
+22. Contact Information
+AccSwap Marketplace
+Website: accswap.com
+Fees, Refund & Privacy Policies: accswap.com/fees  |  accswap.com/refund-policy  | 
+accswap.com/privacy-policy
+support@accswap.com for all questions, complaints, disputes, and notices.
+Page 11 of 11

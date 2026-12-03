@@ -1,0 +1,160 @@
+AccSwap Refund Policy
+Effective date / last updated: December 3, 2026
+This Refund Policy forms an integral part of the AccSwap Terms of Service (accswap.com/terms).
+Capitalized terms used here carry the same meaning defined in the Terms of Service. AccSwap
+(accswap.com) is an independent online marketplace for buying and selling YouTube channels,
+Facebook pages and groups, Instagram accounts, TikTok accounts, and creator services. Write to
+support@accswap.com with any question regarding this Policy.
+1. Summary
+Every Digital Asset and service listed on AccSwap is sold by its respective Seller strictly as-is.
+Before a Deal reaches Completion, the Buyer may cancel the transaction or open a dispute strictly
+under the rules set out below. Approved refunds return the net escrow funds received by AccSwap to
+the AccSwap Wallet Balance of the Buyer or to a verified cryptocurrency wallet address upon
+request.
+Once a Deal reaches Completion, all sales are final. AccSwap issues no refunds, credits, or
+reversals after Completion for any reason.
+AccSwap is not a party to the underlying sale between Buyer and Seller. A refund under this Policy
+means that the escrow funds held for the Deal are returned to the Buyer rather than released to the
+Seller.
+2. When a Deal Reaches Completion
+A Digital Asset transaction reaches Completion at the end of the applicable Inspection Period (7
+calendar days for YouTube channels; 24 to 72 hours, or up to 7 days where platform cooldowns
+apply, for Facebook, Instagram, and TikTok assets), once full Primary Owner, Admin, or login
+credentials are transferred to the Buyer and both the Seller and the Escrow Agent are removed from
+the asset.
+A Creator Service transaction reaches Completion when the Buyer confirms satisfactory delivery of
+the full service, or automatically 3 calendar days after the Seller marks delivery complete if the
+Buyer neither confirms nor opens a dispute.
+Upon Completion, the AccSwap Escrow Fee is earned, and the net payout of the Seller is released to
+their balance following the stated post-transfer security hold window (up to 7 calendar days).
+Page 1 of 5
+
+3. Digital Asset Transactions (YouTube, Facebook, Instagram & TikTok)
+3.1 The Rule That Decides Cancellation
+The Inspection Period begins once the Escrow Agent verifies asset handover and grants the Buyer
+inspection access (Manager access on YouTube, review access on Facebook, or verified inspection
+access on Instagram or TikTok). During this window, the Buyer may cancel the Deal and receive a
+refund of the net escrow funds, but only if the Digital Asset has remained completely unchanged
+since handover. If the Buyer makes any unauthorized Asset Change during the Deal, the Buyer
+loses the right to cancel and no refund is issued, regardless of the reason for the request.
+Inspect the asset inside YouTube Studio, Meta Business Suite, or native account analytics without
+modifying anything. Do not upload, delete, rename, rebrand, change passwords or recovery
+details, or link payout accounts until the Deal is Completed. Any unauthorized Asset Change
+counts as immediate acceptance of the asset and moves the Deal toward Completion.
+3.2 When the Buyer Can Cancel
+In both situations listed below, the Buyer receives back the net escrow amount and any applicable
+AccSwap Escrow Fee paid:
+Situation Outcome
+The Seller fails to invite the Escrow Agent or initiate asset
+handover within 24 hours of payment confirmation without an
+approved extension.
+The Buyer may cancel unilaterally for a full
+escrow refund.
+During the active Inspection Period, the Buyer decides not to
+proceed for valid reasons, and no Asset Change has been
+made.
+The Buyer clicks Cancel Deal inside the deal
+room and notifies the Escrow Agent.
+Upon valid cancellation, the Escrow Agent revokes Buyer access, verifies that the asset remains
+intact, returns full control to the Seller, and credits the refund to the Buyer.
+3.3 When the Buyer Cannot Cancel
+Cancellation and refunds are strictly unavailable in three situations:
+First, the Buyer has made an Asset Change. An Asset Change includes any modification after
+handover, including but not limited to:
+Page 2 of 5
+
+uploading, scheduling, publishing, or editing any video, Short, Reel, live stream, post, story, or
+playlist;
+deleting, hiding, archiving, or unlisting existing content, titles, captions, or descriptions;
+changing the channel or account name, handle, username, bio, profile picture, logo, banner, or
+external links;
+linking, unlinking, or modifying an AdSense account, Meta payout account, or TikTok creator
+monetization setup;
+adding, removing, or changing Brand Account owners, managers, page admins, or login
+credentials;
+modifying monetization, comment, privacy, or security settings.
+AccSwap records a baseline verification snapshot at the start of handover and checks for
+modifications throughout the Inspection Period. Any Asset Change made by the Buyer confirms
+acceptance of the Digital Asset as-is.
+Second, the Buyer revokes required verification access. If the Buyer revokes required platform
+verification or authentication during an active Deal without Agent approval, the transaction may be
+deemed Completed and funds released to the Seller.
+Third, the Inspection Period expires. Failure to submit a valid cancellation request before the
+Inspection Period ends constitutes full acceptance of the Digital Asset.
+3.4 After Completion
+No refund, cancellation, or credit is available after Completion for any reason, including:
+dissatisfaction with the asset, its content, reach, engagement, or audience demographics;
+any discrepancy with the listing that could have been discovered during the Inspection Period;
+community guideline strikes, copyright strikes, shadowbans, or third-party claims arising post-
+handover;
+demonetization, limited monetization, reused-content flags, invalid-traffic decisions, or payout
+rejections;
+suspension or termination of the channel, page, account, or any linked Google, Meta, TikTok, or
+AdSense profile at any time;
+algorithm updates or policy changes by YouTube, Google, Facebook, Instagram, or TikTok.
+All Digital Assets remain governed by Google/YouTube, Meta, and ByteDance policies at all times.
+Neither AccSwap nor the Seller controls platform enforcement decisions after Completion.
+Page 3 of 5
+
+4. Creator Service Transactions
+4.1 Before Completion
+The Buyer may open a dispute with the Escrow Agent inside the deal chat if the service was not
+delivered, was delivered only partially, or materially failed to match the listing description or written
+agreement in the deal chat.
+The Escrow Agent reviews submitted evidence from both parties within 7 calendar days and may
+issue a full refund, a partial refund proportional to completed work, or release of funds to the Seller.
+Where a service involves revealing sensitive data or credentials, the Buyer must provide an unedited,
+continuous screen recording of the reveal; without such recording, no refund is issued.
+4.2 After Completion
+No refund is issued after the Buyer confirms delivery or after automatic confirmation upon deadline
+expiry.
+5. How Refunds Are Processed
+1. The Buyer clicks Cancel Deal (Digital Assets) or opens a dispute (Creator Services) on the deal
+page and notifies the Escrow Agent inside the deal chat. Requests are accepted only while the
+Deal is active.
+2. Once a valid cancellation or dispute request is opened, payout release to the Seller is immediately
+paused.
+3. The Escrow Agent verifies asset status, may request supporting evidence, and issues a decision
+within 7 calendar days.
+4. Approved refunds are credited to the AccSwap Wallet Balance of the Buyer within 3 business
+days of the decision. Where a Deal is validly cancelled before Completion, the AccSwap Escrow
+Fee is refunded alongside the net escrow price.
+5. Third-Party Card & Network Fees Non-Refundable: Where a Buyer funded a Deal using a
+third-party card-to-crypto payment partner (such as Visa, Mastercard, or Apple Pay on-ramp
+providers), third-party card processing fees, foreign exchange spreads, and blockchain network
+gas fees charged by external providers are strictly non-refundable. AccSwap refunds only the net
+cryptocurrency amount received into escrow.
+6. Withdrawals: Refunded balances may be used immediately to purchase another listing on
+AccSwap or withdrawn to a verified cryptocurrency wallet address (such as USDT or USDC) upon
+request, subject to identity verification and standard blockchain network withdrawal fees. AccSwap
+does not issue direct bank or card reversals for cryptocurrency-settled escrow deals.
+Page 4 of 5
+
+6. Chargebacks & Payment Disputes
+Do not initiate a bank chargeback or payment dispute in place of following this Refund Policy. Filing
+an unauthorized chargeback on funds used for a Completed Deal violates the AccSwap Terms of
+Service and results in immediate permanent termination of the Buyer account, balance freeze,
+and potential reporting to payment partners and relevant authorities.
+7. When No Refund Is Issued
+A refund is NOT issued where:
+the Deal has already reached Completion;
+the Buyer made any unauthorized Asset Change before requesting cancellation;
+the Buyer revoked required verification access during the Deal;
+the Buyer failed to provide requested evidence or continuous screen-recording proof;
+the issue or platform penalty resulted from actions or omissions of the Buyer;
+the refund request was submitted after the active Inspection Period or delivery window expired.
+8. Liability
+The Seller is solely responsible for the accuracy of the listing and representations made to the Buyer.
+The Buyer is solely responsible for thoroughly inspecting the Digital Asset or service prior to
+Completion and operating it in compliance with YouTube, Facebook, Instagram, and TikTok rules and
+applicable law. AccSwap is not liable for the acts or omissions of Buyers or Sellers, platform
+enforcement decisions, or any loss arising from a Deal. The decision of the Escrow Agent determines
+only the disbursement of funds held in escrow and does not affect any independent legal claims
+between Buyer and Seller under applicable law.
+9. Changes & Governing Law
+We may update this Refund Policy at any time by publishing a revised version on this page with an
+updated Effective Date. Amendments apply prospectively to Deals initiated after publication. This
+Refund Policy is governed by the laws of the State of Delaware, United States, and is subject to the
+jurisdiction provisions of the AccSwap Terms of Service.
+Contact: support@accswap.com
+Page 5 of 5

@@ -1181,6 +1181,237 @@ svg {
 .spacing > h2:first-child {
   margin-bottom: 8px;
 }
+.policy-page {
+  min-height: 70vh;
+  padding-bottom: 76px;
+}
+.policy-hero {
+  padding: 58px 0 42px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 82% 0%, color-mix(in srgb, var(--brand), transparent 90%), transparent 48%),
+    var(--soft);
+}
+.policy-hero-inner {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.policy-kicker,
+.policy-meta,
+.policy-meta span {
+  display: flex;
+  align-items: center;
+}
+.policy-kicker {
+  gap: 8px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.policy-hero h1 {
+  max-width: 850px;
+  font-size: clamp(2.35rem, 5vw, 4rem);
+}
+.policy-hero-inner > p {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+.policy-meta {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+}
+.policy-meta span {
+  min-height: 34px;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--line), transparent 15%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--white), transparent 20%);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.policy-layout {
+  padding-top: 24px;
+}
+.policy-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 22px;
+  scrollbar-width: thin;
+}
+.policy-tabs a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.policy-tabs a:hover,
+.policy-tabs a.active {
+  border-color: color-mix(in srgb, var(--brand), transparent 45%);
+  background: var(--soft);
+  color: var(--brand);
+}
+.policy-tabs a.active svg {
+  display: none;
+}
+.policy-content-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 248px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.policy-toc {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 18px 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--white);
+}
+.policy-toc > p {
+  margin: 0 0 11px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.policy-toc nav,
+.policy-mobile-toc nav {
+  display: grid;
+  gap: 3px;
+}
+.policy-toc a,
+.policy-mobile-toc nav a {
+  padding: 8px 9px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.policy-toc a:hover,
+.policy-mobile-toc nav a:hover {
+  background: var(--soft);
+  color: var(--brand);
+}
+.policy-document {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(22px, 4.5vw, 52px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 12px 36px rgb(15 23 42 / 4%);
+  color: var(--ink);
+}
+.policy-document h2 {
+  scroll-margin-top: 24px;
+  margin: 42px 0 16px;
+  padding-top: 23px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  line-height: 1.25;
+}
+.policy-document h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.policy-document h3 {
+  margin: 26px 0 9px;
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  line-height: 1.4;
+}
+.policy-document p,
+.policy-document li {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.policy-document p {
+  margin: 0 0 16px;
+}
+.policy-document ol {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 19px;
+  padding-left: 25px;
+}
+.policy-document li {
+  padding-left: 5px;
+}
+.policy-state {
+  padding: 24px 0;
+}
+.policy-state-error {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.policy-state-error button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--brand);
+  font-weight: 800;
+}
+.policy-document-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 40px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--soft);
+}
+.policy-document-footer > div {
+  display: grid;
+  gap: 5px;
+}
+.policy-document-footer strong {
+  font-size: 13px;
+}
+.policy-document-footer span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.policy-document-footer > a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 900;
+}
+.policy-mobile-toc {
+  display: none;
+}
 .market-tools {
   display: flex;
   justify-content: space-between;
@@ -2549,6 +2780,91 @@ select {
   body {
     padding-bottom: 57px;
   }
+  .policy-page {
+    padding-bottom: 42px;
+  }
+  .policy-hero {
+    padding: 40px 0 30px;
+  }
+  .policy-meta {
+    align-items: flex-start;
+  }
+  .policy-meta span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    border-radius: 12px;
+  }
+  .policy-layout {
+    padding-top: 16px;
+  }
+  .policy-tabs {
+    gap: 7px;
+    margin-right: -6px;
+    padding-bottom: 14px;
+  }
+  .policy-tabs a {
+    min-height: 39px;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .policy-mobile-toc {
+    display: block;
+    margin-bottom: 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+  }
+  .policy-mobile-toc summary {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 900;
+    list-style: none;
+    cursor: pointer;
+  }
+  .policy-mobile-toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .policy-mobile-toc[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .policy-mobile-toc nav {
+    max-height: 42vh;
+    overflow: auto;
+    padding: 0 8px 10px;
+  }
+  .policy-content-layout {
+    display: block;
+  }
+  .policy-toc {
+    display: none;
+  }
+  .policy-document {
+    padding: 21px 17px;
+    border-radius: 14px;
+  }
+  .policy-document h2 {
+    margin-top: 30px;
+    padding-top: 20px;
+  }
+  .policy-document h3 {
+    margin-top: 22px;
+  }
+  .policy-document p,
+  .policy-document li {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  .policy-document-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 28px;
+    padding: 15px;
+  }
   .topbar-inner {
     gap: 8px;
   }
@@ -3284,6 +3600,38 @@ select {
   height: 210px;
   border-radius: 8px;
   border: 1px solid var(--line);
+}
+.manual-crypto-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.manual-crypto-payment h3,
+.manual-crypto-payment p {
+  margin: 0;
+}
+.manual-crypto-payment p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.manual-crypto-payment code {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.manual-crypto-payment .payment-qr {
+  align-self: center;
+  width: 180px;
+  height: 180px;
+  background: white;
+  padding: 7px;
 }
 .guide-steps {
   display: grid;

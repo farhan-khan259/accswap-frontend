@@ -700,6 +700,8 @@ export function WalletPage({ initialAction = '' }) {
   const result = useData('/wallet')
   const navigate = useNavigate()
   const [qs, setQs] = useSearchParams()
+  const [receipt, setReceipt] = useState(null)
+  const [qr, setQr] = useState('')
   const [dialog, setDialog] = useState(initialAction),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -711,6 +713,26 @@ export function WalletPage({ initialAction = '' }) {
     network: user.selling?.network || 'BEP20',
   })
   const [notice, setNotice] = useState('')
+  const depositAddress = result.data?.depositAddress
+  useEffect(() => {
+    let active = true
+    if (!depositAddress) {
+      setQr('')
+      return () => {
+        active = false
+      }
+    }
+    QRCode.toDataURL(depositAddress, { width: 256, margin: 2 })
+      .then((value) => {
+        if (active) setQr(value)
+      })
+      .catch(() => {
+        if (active) setError('Unable to generate the USDT payment QR code.')
+      })
+    return () => {
+      active = false
+    }
+  }, [depositAddress])
   useEffect(() => {
     if (qs.get('payment'))
       setNotice(
@@ -740,19 +762,31 @@ export function WalletPage({ initialAction = '' }) {
     setError('')
     try {
       if (dialog === 'deposit') {
-        const row = await post('/wallet/topups', {
-          amount: centsInput(form.amount),
-          method:
-            form.method ||
-            Object.keys(result.data.methods).find(
-              (key) => result.data.methods[key],
-            ),
-        })
-        if (row.checkoutUrl) {
-          navigate('/app/wallet/payment/' + row._id)
-          return
+        const methods = result.data.methods
+        const method =
+          form.method && methods[form.method]
+            ? form.method
+            : Object.keys(methods).find((key) => methods[key])
+        const amount = centsInput(form.amount)
+        if (method === 'usdt_trc20') {
+          if (!receipt) throw new Error('Upload your payment screenshot.')
+          const proof = await uploadImage(receipt, 'deposit')
+          await post('/wallet/topups', { method, amount, proof })
+          setReceipt(null)
+          toast('Payment screenshot submitted. Awaiting admin approval.')
+        } else {
+          const row = await post('/wallet/topups', { amount, method })
+          if (row.checkoutUrl) {
+            navigate('/app/wallet/payment/' + row._id)
+            return
+          }
+          await post('/wallet/topups/' + row._id + '/check')
+          toast(
+            method === 'demo'
+              ? 'Demo funds added.'
+              : 'Payment submitted successfully.',
+          )
         }
-        await post('/wallet/topups/' + row._id + '/check')
       } else if (dialog === 'withdraw') {
         await post('/wallet/withdrawals', {
           amount: centsInput(form.amount),
@@ -763,13 +797,8 @@ export function WalletPage({ initialAction = '' }) {
         await post('/wallet/upgrade', { kind: 'reseller' })
         await refreshUser()
       }
-      toast(
-        dialog === 'withdraw'
-          ? 'Withdrawal recorded for review.'
-          : dialog === 'deposit'
-            ? 'Demo funds added.'
-            : 'Reseller status activated.',
-      )
+      if (dialog === 'withdraw') toast('Withdrawal recorded for review.')
+      if (dialog === 'reseller') toast('Reseller status activated.')
       setDialog('')
       if (initialAction) navigate('/app/wallet', { replace: true })
       else result.reload()
@@ -800,6 +829,10 @@ export function WalletPage({ initialAction = '' }) {
         {(data) => {
           const { balances, methods } = data
           const configured = Object.values(methods).some(Boolean)
+          const depositMethod =
+            form.method && methods[form.method]
+              ? form.method
+              : Object.keys(methods).find((key) => methods[key]) || ''
           const history = data.history.filter(
             (row) =>
               tab === 'all' ||
@@ -853,7 +886,7 @@ export function WalletPage({ initialAction = '' }) {
                       ? 'Demo wallet. Balances and withdrawal requests carry no real value.'
                       : 'Card credits cover marketplace fees and services. Crypto balance can fund deals. Completed sale earnings can be withdrawn after identity verification.'}
                     {!configured &&
-                      ' Funding opens once a payment provider is configured.'}
+                      ' Funding opens once a payment method is configured.'}
                   </div>
                   <div className="stat-grid section-gap">
                     <div className="panel stat">
@@ -902,37 +935,55 @@ export function WalletPage({ initialAction = '' }) {
                       <Empty title="No matching wallet activity" />
                     )}
                   </section>
-                  {data.topups.some((row) => row.status === 'pending') && (
+                  {data.topups.length > 0 && (
                     <section className="panel spacing section-gap">
-                      <h2>Pending deposits</h2>
+                      <h2>Deposit requests</h2>
                       <div className="records">
-                        {data.topups
-                          .filter((row) => row.status === 'pending')
-                          .map((row) => (
+                        {data.topups.map((row) => (
                             <div className="record-row" key={row._id}>
                               <div>
                                 <strong>
-                                  {formatMoney(row.amount)} ·{' '}
-                                  {friendly(row.method)}
+                                  {row.method === 'usdt_trc20'
+                                    ? (row.amount / 100).toFixed(2) + ' USDT'
+                                    : formatMoney(row.amount)}{' '}
+                                  ·{' '}
+                                  {row.method === 'usdt_trc20'
+                                    ? 'TRC20'
+                                    : friendly(row.method)}
                                 </strong>
                                 <small>{time(row.createdAt)}</small>
+                                {row.reviewNote && (
+                                  <small>Admin note: {row.reviewNote}</small>
+                                )}
+                                {row.status === 'pending' &&
+                                  row.method === 'usdt_trc20' && (
+                                    <small>Waiting for admin approval.</small>
+                                  )}
                               </div>
-                              {row.checkoutUrl && (
-                                <a
-                                  href={row.checkoutUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Open checkout
-                                </a>
-                              )}
-                              <Button
-                                variant="outline"
-                                disabled={busy}
-                                onClick={() => check(row._id)}
-                              >
-                                Check status
-                              </Button>
+                              <div className="row-actions">
+                                <Chip value={row.status} />
+                                {row.status === 'pending' &&
+                                  row.method !== 'usdt_trc20' && (
+                                    <>
+                                      {row.checkoutUrl && (
+                                        <a
+                                          href={row.checkoutUrl}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                        >
+                                          Open checkout
+                                        </a>
+                                      )}
+                                      <Button
+                                        variant="outline"
+                                        disabled={busy}
+                                        onClick={() => check(row._id)}
+                                      >
+                                        Check status
+                                      </Button>
+                                    </>
+                                  )}
+                              </div>
                             </div>
                           ))}
                       </div>
@@ -968,7 +1019,13 @@ export function WalletPage({ initialAction = '' }) {
                         {formatMoney(site.resellerPrice)}.
                       </p>
                     ) : (
-                      <Field label="Amount in USD">
+                      <Field
+                        label={
+                          dialog === 'deposit' && depositMethod === 'usdt_trc20'
+                            ? 'Amount in USDT'
+                            : 'Amount in USD'
+                        }
+                      >
                         <input
                           type="number"
                           required
@@ -993,7 +1050,9 @@ export function WalletPage({ initialAction = '' }) {
                                 setForm((p) => ({ ...p, amount: value }))
                               }
                             >
-                              ${value}
+                              {depositMethod === 'usdt_trc20'
+                                ? `${value} USDT`
+                                : `$${value}`}
                             </Button>
                           ))}
                         </div>
@@ -1001,11 +1060,7 @@ export function WalletPage({ initialAction = '' }) {
                           <select
                             required
                             value={
-                              form.method ||
-                              Object.keys(methods).find(
-                                (key) => methods[key],
-                              ) ||
-                              ''
+                              depositMethod
                             }
                             onChange={field(setForm, 'method')}
                           >
@@ -1015,7 +1070,7 @@ export function WalletPage({ initialAction = '' }) {
                                 <option key={key} value={key}>
                                   {
                                     {
-                                      binance: 'Binance Pay · USDT',
+                                      usdt_trc20: 'USDT · TRC20 manual transfer',
                                       card: 'Bank card',
                                       demo: 'Demo funds',
                                     }[key]
@@ -1026,6 +1081,51 @@ export function WalletPage({ initialAction = '' }) {
                         </Field>
                       </>
                     )}
+                    {dialog === 'deposit' &&
+                      depositMethod === 'usdt_trc20' && (
+                        <>
+                          <section className="panel manual-crypto-payment">
+                            <h3>Pay with USDT on TRC20</h3>
+                            <p>
+                              Send only on the TRON (TRC20) network. Other
+                              networks may result in lost funds.
+                            </p>
+                            <strong>
+                              Transfer amount:{' '}
+                              {form.amount
+                                ? Number(form.amount).toFixed(2) + ' USDT'
+                                : 'enter an amount above'}
+                            </strong>
+                            <code>{data.depositAddress}</code>
+                            {qr && (
+                              <img
+                                className="payment-qr"
+                                src={qr}
+                                alt="QR code for the USDT TRC20 deposit address"
+                              />
+                            )}
+                          </section>
+                          <Field
+                            label="Payment screenshot"
+                            hint="Upload a clear image showing the amount, network and transaction status."
+                          >
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              required
+                              disabled={busy}
+                              onChange={(event) =>
+                                setReceipt(event.target.files?.[0] || null)
+                              }
+                            />
+                          </Field>
+                          {receipt && (
+                            <p className="muted">
+                              Selected receipt: {receipt.name}
+                            </p>
+                          )}
+                        </>
+                      )}
                     {dialog === 'withdraw' && (
                       <>
                         <Field label="USDT network">
@@ -1065,8 +1165,7 @@ export function WalletPage({ initialAction = '' }) {
                           <dt>Settlement</dt>
                           <dd>
                             {dialog === 'withdraw' ||
-                            form.method === 'binance' ||
-                            (!form.method && methods.binance)
+                            depositMethod === 'usdt_trc20'
                               ? 'USDT'
                               : 'USD'}
                           </dd>
@@ -1084,7 +1183,9 @@ export function WalletPage({ initialAction = '' }) {
                       {busy
                         ? 'Working…'
                         : dialog === 'deposit'
-                          ? 'Continue to checkout'
+                          ? depositMethod === 'usdt_trc20'
+                            ? 'Submit payment for review'
+                            : 'Continue to checkout'
                           : dialog === 'withdraw'
                             ? 'Submit withdrawal'
                             : 'Activate reseller'}

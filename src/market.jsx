@@ -1458,18 +1458,284 @@ export function Escrow({ kind = 'process' }) {
 }
 export function Policy({ kind }) {
   const { site } = useApp()
+  const [documentText, setDocumentText] = useState('')
+  const [policyError, setPolicyError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+  const policyFile =
+    kind === 'refundPolicy'
+      ? '/policies/refund-policy.txt'
+      : kind === 'terms'
+        ? '/policies/terms-of-service.txt'
+        : ''
+
+  useEffect(() => {
+    if (!policyFile) {
+      setDocumentText(site[kind] || '')
+      setPolicyError('')
+      return
+    }
+    let ignore = false
+    setDocumentText('')
+    setPolicyError('')
+    fetch(policyFile)
+      .then((response) => {
+        if (!response.ok) throw new Error('Policy unavailable')
+        return response.text()
+      })
+      .then((text) => {
+        if (!ignore) setDocumentText(text)
+      })
+      .catch((error) => {
+        if (!ignore) setPolicyError(error.message)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [kind, policyFile, reloadKey, site])
+
+  const page = {
+    terms: {
+      title: 'Terms of Use',
+      description:
+        'The terms that apply when you use AccSwap and take part in creator-asset deals.',
+      icon: ShieldCheck,
+    },
+    refundPolicy: {
+      title: 'Refund Policy',
+      description:
+        'Learn when a deal can be cancelled, how eligible refunds are handled, and what happens after completion.',
+      icon: Wallet,
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      description:
+        'Learn how AccSwap handles information when you browse, trade, and use your account.',
+      icon: LockKeyhole,
+    },
+  }[kind]
+  const PolicyIcon = page.icon
+  const sections = []
+  const entries = []
+  const bodyLines = []
+  let latestSectionNumber = 0
+  let introAdded = false
+  const flushBody = () => {
+    if (!bodyLines.length) return
+    entries.push({ type: 'body', lines: bodyLines.splice(0) })
+  }
+  const lines = documentText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !/^Page \d+ of \d+$/.test(line))
+  const effectiveDate = lines.find((line) => /^Effective date\s*\//i.test(line))
+
+  for (const [index, line] of lines.entries()) {
+    if (
+      /^(AccSwap Terms of Service|AccSwap Refund Policy)$/.test(line) ||
+      /^Effective date\s*\//i.test(line)
+    ) {
+      continue
+    }
+    const mainHeading = line.match(/^(\d{1,2})\.\s+(.+)$/)
+    if (
+      mainHeading &&
+      Number(mainHeading[1]) === latestSectionNumber + 1 &&
+      mainHeading[2].length < 100 &&
+      !mainHeading[2].includes(':') &&
+      !/[.!?;:]$/.test(mainHeading[2])
+    ) {
+      flushBody()
+      latestSectionNumber = Number(mainHeading[1])
+      const section = {
+        type: 'section',
+        title: line,
+        id: `policy-section-${latestSectionNumber}`,
+      }
+      sections.push(section)
+      entries.push(section)
+      continue
+    }
+    const subHeading = line.match(/^(\d{1,2}\.\d{1,2})\s+(.+)$/)
+    if (subHeading) {
+      flushBody()
+      const titleEnd = subHeading[2].search(/\.\s/)
+      const title =
+        titleEnd > 0 && titleEnd < 100
+          ? `${subHeading[1]} ${subHeading[2].slice(0, titleEnd)}`
+          : `${subHeading[1]} ${subHeading[2]}`
+      entries.push({ type: 'subheading', title })
+      if (titleEnd > 0 && titleEnd < 100) {
+        bodyLines.push(subHeading[2].slice(titleEnd + 2))
+      }
+      continue
+    }
+    if (
+      kind === 'terms' &&
+      !introAdded &&
+      !/[.!?:;]$/.test(line) &&
+      line.length < 100
+    ) {
+      flushBody()
+      entries.push({ type: 'section', title: line, id: 'policy-intro' })
+      sections.push(entries[entries.length - 1])
+      introAdded = true
+      continue
+    }
+    bodyLines.push(line)
+  }
+  flushBody()
+
+  const renderBody = (body) => {
+    const paragraphs = []
+    let paragraphLines = []
+    let listItems = []
+    const joinLines = (values) =>
+      values.reduce(
+        (text, line) =>
+          text ? text + (text.endsWith('-') ? '' : ' ') + line : line,
+        '',
+      )
+    const flushParagraph = () => {
+      if (!paragraphLines.length) return
+      paragraphs.push({
+        type: 'paragraph',
+        text: joinLines(paragraphLines.splice(0)),
+      })
+    }
+    const flushList = () => {
+      if (!listItems.length) return
+      paragraphs.push({ type: 'list', items: listItems.splice(0) })
+    }
+    for (const line of body) {
+      const listItem = line.match(/^\d{1,2}\.\s+(?!\d)(.+)$/)
+      if (listItem) {
+        flushParagraph()
+        listItems.push(listItem[1])
+      } else if (listItems.length) {
+        const lastIndex = listItems.length - 1
+        listItems[lastIndex] += `${listItems[lastIndex].endsWith('-') ? '' : ' '}${line}`
+      } else {
+        paragraphLines.push(line)
+      }
+    }
+    flushParagraph()
+    flushList()
+    return paragraphs
+  }
+  const tabs = [
+    { to: '/terms', label: 'Terms of Use', active: kind === 'terms' },
+    { to: '/refund', label: 'Refund Policy', active: kind === 'refundPolicy' },
+    { to: '/privacy', label: 'Privacy Policy', active: kind === 'privacy' },
+  ]
+  const loading = Boolean(policyFile) && !documentText && !policyError
   return (
-    <div className="wrap route-space narrow">
-      <PageHead
-        title={
-          {
-            terms: 'Marketplace terms',
-            privacy: 'Privacy policy',
-            refundPolicy: 'Refund policy',
-          }[kind]
-        }
-      />
-      <section className="panel spacing preserve">{site[kind]}</section>
+    <div className="policy-page">
+      <header className="policy-hero">
+        <div className="wrap policy-hero-inner">
+          <div className="policy-kicker">
+            <PolicyIcon size={16} aria-hidden="true" />
+            <span>AccSwap legal center</span>
+          </div>
+          <h1>{page.title}</h1>
+          <p>{page.description}</p>
+          <div className="policy-meta">
+            <span>
+              <CalendarDays size={15} aria-hidden="true" />
+              {effectiveDate || 'Current policy'}
+            </span>
+            <span>Clear, accessible policy information</span>
+          </div>
+        </div>
+      </header>
+      <div className="wrap policy-layout">
+        <nav className="policy-tabs" aria-label="Legal policies">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              className={tab.active ? 'active' : ''}
+              aria-current={tab.active ? 'page' : undefined}
+            >
+              {tab.label}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+        {!loading && !policyError && sections.length > 0 && (
+          <details className="policy-mobile-toc">
+            <summary>On this page <ChevronDown size={16} /></summary>
+            <nav aria-label="Contents">
+              {sections.map((section) => (
+                <a key={section.id} href={`#${section.id}`}>
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
+        <div className="policy-content-layout">
+          {!loading && !policyError && sections.length > 0 && (
+            <aside className="policy-toc">
+              <p>On this page</p>
+              <nav aria-label="Contents">
+                {sections.map((section) => (
+                  <a key={section.id} href={`#${section.id}`}>
+                    {section.title}
+                  </a>
+                ))}
+              </nav>
+            </aside>
+          )}
+          <article className="policy-document" aria-label={page.title}>
+            {loading ? (
+              <p className="policy-state" role="status">Loading policy…</p>
+            ) : policyError ? (
+              <div className="policy-state policy-state-error" role="alert">
+                <strong>We couldn’t load this policy.</strong>
+                <span>{policyError}</span>
+                <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+                  Try again
+                </button>
+              </div>
+            ) : entries.length ? (
+              entries.map((entry, index) => {
+                if (entry.type === 'section') {
+                  return (
+                    <h2 id={entry.id} key={`section-${index}`}>
+                      {entry.title}
+                    </h2>
+                  )
+                }
+                if (entry.type === 'subheading') {
+                  return <h3 key={`subheading-${index}`}>{entry.title}</h3>
+                }
+                return renderBody(entry.lines).map((part, partIndex) =>
+                  part.type === 'list' ? (
+                    <ol key={`${index}-${partIndex}`}>
+                      {part.items.map((item, itemIndex) => (
+                        <li key={itemIndex}>{item}</li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p key={`${index}-${partIndex}`}>{part.text}</p>
+                  ),
+                )
+              })
+            ) : (
+              <p className="policy-state">No policy content is available yet.</p>
+            )}
+            {!loading && !policyError && (
+              <footer className="policy-document-footer">
+                <div>
+                  <strong>Need help understanding this policy?</strong>
+                  <span>Our support team can help with questions about AccSwap.</span>
+                </div>
+                <Link to="/contact">Contact support <ArrowRight size={16} /></Link>
+              </footer>
+            )}
+          </article>
+        </div>
+      </div>
     </div>
   )
 }

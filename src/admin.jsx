@@ -78,7 +78,7 @@ const statuses = {
     'complete',
     'refunded',
   ],
-  payments: ['draft', 'pending', 'paid'],
+  payments: ['draft', 'pending', 'paid', 'rejected'],
   payouts: ['pending', 'paid', 'rejected'],
   tickets: ['open', 'resolved'],
   reports: ['open', 'resolved'],
@@ -245,8 +245,12 @@ function description(section, row) {
     return [row.title, friendly(row.mode) + ' · ' + formatMoney(row.price)]
   if (section === 'payments')
     return [
-      formatMoney(row.amount) + ' · ' + friendly(row.method),
-      'Reference ' + ref,
+      (row.method === 'usdt_trc20'
+        ? (row.amount / 100).toFixed(2) + ' USDT · TRC20'
+        : formatMoney(row.amount) + ' · ' + friendly(row.method)),
+      row.account
+        ? row.account.name + ' · ' + row.account.email
+        : 'Reference ' + ref,
     ]
   if (section === 'payouts')
     return [formatMoney(row.amount) + ' · ' + row.network, row.destination]
@@ -323,7 +327,9 @@ function Records({ section, title }) {
       return ['paid', 'rejected']
     if (section === 'tickets') return ['reply', 'resolve']
     if (section === 'reports' && row.status === 'open') return ['resolve']
-    if (section === 'payments' && row.status === 'pending') return ['reconcile']
+    if (section === 'payments' && row.status === 'pending')     return row.method === 'usdt_trc20'
+      ? ['approve', 'reject']
+      : ['reconcile']
     return []
   }
   const save = async (e) => {
@@ -339,6 +345,8 @@ function Records({ section, title }) {
                 status: action === 'resolve' ? 'resolved' : 'open',
                 response: message,
               }
+            : section === 'payments'
+              ? { action, note: message }
             : { action, confirmed: confirm, note: message }
       await post('/admin/' + section + '/' + row._id, payload)
       setRow(null)
@@ -389,12 +397,14 @@ function Records({ section, title }) {
     reply: 'Reply',
     resolve: 'Resolve',
     reconcile: 'Verify settlement',
+    approve: 'Approve deposit',
   }
   const needNote =
     section === 'payouts' ||
     section === 'tickets' ||
     section === 'deals' ||
-    ['reject', 'hide', 'reject_kyc'].includes(action)
+    ['reject', 'hide', 'reject_kyc'].includes(action) ||
+    (section === 'payments' && action === 'reject')
   return (
     <>
       <PageHead
@@ -530,6 +540,8 @@ function Records({ section, title }) {
                 'releaseAt',
                 'settlement',
                 'reviewNote',
+                'network',
+                'reviewedAt',
                 'response',
               ]
                 .filter((k) => row[k] !== undefined && row[k] !== '')
@@ -539,7 +551,7 @@ function Records({ section, title }) {
                     <dd>
                       {k === 'fee'
                         ? formatMoney(row[k])
-                        : k === 'releaseAt'
+                        : ['releaseAt', 'reviewedAt'].includes(k)
                           ? time(row[k])
                           : String(row[k])}
                     </dd>
@@ -570,6 +582,30 @@ function Records({ section, title }) {
               <Link className="text-link" to={'/listing/' + row.listing}>
                 Open reported listing
               </Link>
+            )}
+            {section === 'payments' && row.account && (
+              <dl className="key-values">
+                <div>
+                  <dt>Account</dt>
+                  <dd>
+                    {row.account.name} · @{row.account.username}
+                    <br />
+                    {row.account.email}
+                  </dd>
+                </div>
+              </dl>
+            )}
+            {section === 'payments' && row.proof && (
+              <div className="identity-document-grid">
+                <a
+                  href={imagePath(row.proof)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img src={imagePath(row.proof)} alt="Payment receipt" />
+                  <span>Payment screenshot</span>
+                </a>
+              </div>
             )}
             {section === 'users' &&
               user.role === 'admin' &&
@@ -761,7 +797,9 @@ function Records({ section, title }) {
                     choose(key)
                   }}
                 >
-                  {actionLabels[key]}
+                  {section === 'payments' && key === 'reject'
+                    ? 'Reject deposit'
+                    : actionLabels[key]}
                 </Button>
               ))}
             </div>
@@ -1093,8 +1131,8 @@ function SiteSettings() {
         <section className="panel spacing stack">
           <h2>Payments and support</h2>
           <div className="row-actions">
-            {[
-              ['enableBinance', 'Enable Binance Pay'],
+            {            [
+              ['enableBinance', 'Enable USDT TRC20 manual deposits'],
               ['enableCard', 'Enable card payments'],
             ].map(([key, label]) => (
               <label key={key} className="check">
@@ -1108,9 +1146,17 @@ function SiteSettings() {
             ))}
           </div>
           <p className="muted">
-            Checkout is available only when the matching server integration is
-            active.
+            Manual USDT deposits require a valid BINANCE_TRC20_ADDRESS in the
+            backend environment. Card checkout requires its configured server
+            integration.
           </p>
+          {form.enableBinance && !site.demo && !site.methods?.usdt_trc20 && (
+            <div className="notice">
+              USDT TRC20 deposits are not active. Set a valid
+              BINANCE_TRC20_ADDRESS in the backend environment, restart the
+              backend, then save these settings again.
+            </div>
+          )}
           <div className="form-grid">
             <Field label="Support email">
               <input
