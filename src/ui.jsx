@@ -336,7 +336,7 @@ export function Back({ to, children = 'Back' }) {
     </Link>
   )
 }
-export function Modal({ title, children, onClose }) {
+export function Modal({ title, children, onClose, className = '' }) {
   const close = useRef(onClose)
   close.current = onClose
   useEffect(() => {
@@ -382,7 +382,7 @@ export function Modal({ title, children, onClose }) {
     >
       <div
         id="modal-panel"
-        className="modal"
+        className={'modal' + (className ? ' ' + className : '')}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -390,7 +390,12 @@ export function Modal({ title, children, onClose }) {
       >
         <div className="modal-title">
           <h2>{title}</h2>
-          <button className="icon-button" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onClose}
+            aria-label="Close"
+          >
             <X size={20} />
           </button>
         </div>

@@ -577,6 +577,20 @@ export function Deal() {
                       <dt>Listing price</dt>
                       <dd>{formatMoney(row.price)}</dd>
                     </div>
+                    {row.accessEmail && (
+                      <div>
+                        <dt>
+                          {row.platform === 'youtube'
+                            ? 'Google access email'
+                            : 'Account access email'}
+                        </dt>
+                        <dd>
+                          <a href={'mailto:' + row.accessEmail}>
+                            {row.accessEmail}
+                          </a>
+                        </dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Marketplace fee</dt>
                       <dd>{formatMoney(row.fee)}</dd>

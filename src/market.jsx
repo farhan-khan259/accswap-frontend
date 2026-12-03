@@ -756,28 +756,56 @@ export function Listing() {
   const [reason, setReason] = useState('')
   const [mode, setMode] = useState('fastest')
   const [agreed, setAgreed] = useState(false)
+  const [accessEmail, setAccessEmail] = useState('')
+  const [termsAgreed, setTermsAgreed] = useState(false)
+  const [countdown, setCountdown] = useState(0)
   const navigate = useNavigate(),
     loc = useLocation()
+  useEffect(() => {
+    if (modal !== 'purchase-terms' || countdown <= 0) return
+    const timer = setInterval(
+      () => setCountdown((remaining) => Math.max(0, remaining - 1)),
+      1000,
+    )
+    return () => clearInterval(timer)
+  }, [modal, countdown])
   const open = (key) => {
     if (!user) return navigate(toAuth(loc.pathname))
     setAgreed(false)
+    setTermsAgreed(false)
+    setAccessEmail('')
+    setCountdown(0)
     setReason('')
     setStatus({ busy: false, error: '' })
     setModal(key)
   }
   const submit = async (e, row) => {
     e.preventDefault()
+    if (modal === 'purchase-details') {
+      setTermsAgreed(false)
+      setCountdown(7)
+      setStatus({ busy: false, error: '' })
+      setModal('purchase-terms')
+      return
+    }
+    if (modal === 'purchase-terms') {
+      setStatus({ busy: false, error: '' })
+      setModal('purchase-confirm')
+      return
+    }
     setStatus({ busy: true, error: '' })
     try {
       if (modal === 'contact') {
         const thread = await post('/chat/inquiry/' + id, { agreed })
         navigate('/app/chat/' + thread._id)
       }
-      if (modal === 'purchase') {
+      if (modal === 'purchase-confirm') {
         const deal = await post('/deals', {
           listing: id,
           mode,
           expectedPrice: row.price,
+          accessEmail,
+          termsAccepted: true,
         })
         navigate('/app/deals/' + deal._id)
       }
@@ -979,7 +1007,7 @@ export function Listing() {
                         <Button
                           onClick={() => {
                             setMode(row.dealModes?.[0] || 'fastest')
-                            open('purchase')
+                            open('purchase-details')
                           }}
                         >
                           Start a deal <ArrowRight size={17} />
@@ -1030,16 +1058,153 @@ export function Listing() {
                   <Modal
                     title={
                       {
-                        purchase: 'Start a deal',
+                        'purchase-details': 'Create a deal',
+                        'purchase-terms': 'Please read this carefully!',
+                        'purchase-confirm': 'Confirm deal',
                         contact: 'Marketplace chat rules',
                         report: 'Report this listing',
                       }[modal]
+                    }
+                    className={
+                      modal.startsWith('purchase-') ? 'deal-modal' : ''
                     }
                     onClose={() => setModal('')}
                   >
                     <form className="stack" onSubmit={(e) => submit(e, row)}>
                       <ErrorBox text={status.error} />
-                      {modal === 'purchase' && (
+                      {modal === 'purchase-details' && (
+                        <>
+                          <p className="deal-intro">
+                            Add the email address to use for this account
+                            handoff. We’ll show the payment details before you
+                            confirm anything.
+                          </p>
+                          <div className="deal-create-fields">
+                            <Field
+                              label={
+                                row.platform === 'youtube'
+                                  ? 'Gmail address for YouTube access'
+                                  : 'Email address for account access'
+                              }
+                              hint="This email will be visible to both parties in the private deal."
+                            >
+                              <input
+                                required
+                                type="email"
+                                autoComplete="email"
+                                maxLength={254}
+                                value={accessEmail}
+                                onChange={(event) =>
+                                  setAccessEmail(event.target.value)
+                                }
+                                placeholder={
+                                  row.platform === 'youtube'
+                                    ? 'you@gmail.com'
+                                    : 'you@example.com'
+                                }
+                              />
+                            </Field>
+                            <Button type="submit" disabled={status.busy}>
+                              Create <ArrowRight size={16} />
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                      {modal === 'purchase-terms' && (
+                        <>
+                          <ol className="deal-terms-list">
+                            {row.platform === 'youtube' ? (
+                              <>
+                                <li>
+                                  Review the channel and evidence in the
+                                  listing. The asset is sold as described and
+                                  as-is.
+                                </li>
+                                <li>
+                                  You have {row.holdDays || site.holdDays} days
+                                  to inspect the handoff. Raise any issue in the
+                                  deal room before the review period ends.
+                                </li>
+                                <li>
+                                  Do not upload, edit, delete, or change account
+                                  or payout settings during the review period.
+                                  Changes may affect refund eligibility.
+                                </li>
+                                <li>
+                                  Use the authorized Google/YouTube handoff.
+                                  Never share passwords or recovery codes, and
+                                  wait until the deal is complete before
+                                  changing monetization settings.
+                                </li>
+                              </>
+                            ) : (
+                              <>
+                                <li>
+                                  Check the listing details and evidence before
+                                  confirming the deal.
+                                </li>
+                                <li>
+                                  Use the platform-authorized handoff and keep
+                                  transfer updates in the deal room.
+                                </li>
+                                <li>
+                                  Avoid changing the account while any
+                                  applicable inspection period is active.
+                                  Changes may affect refund eligibility.
+                                </li>
+                                <li>
+                                  Completion and refunds follow the applicable
+                                  Terms and Refund Policy.
+                                </li>
+                              </>
+                            )}
+                          </ol>
+                          <Link
+                            className="text-link"
+                            to={
+                              row.platform === 'youtube'
+                                ? '/how-it-works'
+                                : '/escrow-services'
+                            }
+                          >
+                            {row.platform === 'youtube'
+                              ? 'How to safely start using your new YouTube channel'
+                              : 'Learn about safe account transfers'}
+                          </Link>
+                          <label className="check deal-consent">
+                            <input
+                              type="checkbox"
+                              checked={termsAgreed}
+                              onChange={(event) =>
+                                setTermsAgreed(event.target.checked)
+                              }
+                            />
+                            <span>
+                              I have read and agree to the{' '}
+                              <Link to="/terms">Terms and Conditions</Link> and
+                              the <Link to="/refund">Refund Policy</Link>.
+                            </span>
+                          </label>
+                          <Button
+                            type="submit"
+                            disabled={
+                              status.busy || !termsAgreed || countdown > 0
+                            }
+                          >
+                            Continue
+                            {countdown > 0 ? ` (${countdown})` : ''}
+                            <ArrowRight size={16} />
+                          </Button>
+                          <button
+                            type="button"
+                            className="deal-back"
+                            onClick={() => setModal('purchase-details')}
+                          >
+                            Go back
+                          </button>
+                        </>
+                      )}
+                      {modal === 'purchase-confirm' && (
                         <>
                           <Field label="Deal type">
                             <select
@@ -1085,6 +1250,17 @@ export function Listing() {
                               transfer and collects the platform fee.
                             </p>
                           )}
+                          <button
+                            type="button"
+                            className="deal-back"
+                            onClick={() => setModal('purchase-terms')}
+                          >
+                            Go back
+                          </button>
+                          <Button type="submit" disabled={status.busy}>
+                            {status.busy ? 'Working…' : 'Confirm deal'}{' '}
+                            <ArrowRight size={16} />
+                          </Button>
                         </>
                       )}
                       {modal === 'contact' && (
@@ -1115,21 +1291,21 @@ export function Listing() {
                           />
                         </Field>
                       )}
-                      <Button
-                        type="submit"
-                        disabled={
-                          status.busy || (modal === 'contact' && !agreed)
-                        }
-                      >
-                        {status.busy
-                          ? 'Working…'
-                          : modal === 'purchase'
-                            ? 'Confirm deal'
-                            : modal === 'contact'
-                              ? 'Open chat'
-                              : 'Send report'}{' '}
-                        <ArrowRight size={16} />
-                      </Button>
+                      {modal === 'contact' && (
+                        <Button
+                          type="submit"
+                          disabled={status.busy || !agreed}
+                        >
+                          {status.busy ? 'Working…' : 'Open chat'}{' '}
+                          <ArrowRight size={16} />
+                        </Button>
+                      )}
+                      {modal === 'report' && (
+                        <Button type="submit" disabled={status.busy}>
+                          {status.busy ? 'Working…' : 'Send report'}{' '}
+                          <ArrowRight size={16} />
+                        </Button>
+                      )}
                     </form>
                   </Modal>
                 )

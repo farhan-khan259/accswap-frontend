@@ -2588,6 +2588,69 @@ select {
   border-radius: 17px;
   box-shadow: 0 18px 80px rgb(0 0 0 / 24%);
 }
+.modal.deal-modal {
+  width: min(900px, 100%);
+  padding: clamp(20px, 4vw, 36px);
+  border-radius: 22px;
+}
+.deal-modal .modal-title {
+  margin-bottom: 20px;
+}
+.deal-modal .modal-title h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+.deal-intro {
+  max-width: 700px;
+  color: var(--muted);
+}
+.deal-create-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.45fr);
+  align-items: end;
+  gap: 14px;
+}
+.deal-create-fields .btn {
+  width: 100%;
+  min-height: 44px;
+}
+.deal-terms-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.5rem;
+  line-height: 1.65;
+}
+.deal-terms-list li {
+  padding-left: 4px;
+}
+.deal-consent {
+  align-items: flex-start;
+  line-height: 1.55;
+}
+.deal-consent input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+.deal-consent a {
+  color: var(--brand);
+  font-weight: 700;
+}
+.deal-consent + .btn {
+  width: 100%;
+  min-height: 46px;
+}
+.deal-back {
+  align-self: center;
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.deal-back:hover {
+  color: var(--brand);
+}
 .modal-title {
   display: flex;
   align-items: center;
@@ -2791,6 +2854,16 @@ select {
   }
 }
 @media (max-width: 600px) {
+  .modal.deal-modal {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .deal-create-fields {
+    grid-template-columns: 1fr;
+  }
+  .deal-terms-list {
+    gap: 11px;
+  }
   body {
     padding-bottom: 57px;
   }
