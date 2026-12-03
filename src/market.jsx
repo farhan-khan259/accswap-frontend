@@ -1673,7 +1673,9 @@ export function Policy({ kind }) {
             </nav>
           </details>
         )}
-        <div className="policy-content-layout">
+        <div
+          className={`policy-content-layout${sections.length ? '' : ' policy-content-layout-full'}`}
+        >
           {!loading && !policyError && sections.length > 0 && (
             <aside className="policy-toc">
               <p>On this page</p>

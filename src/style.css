@@ -1277,6 +1277,10 @@ svg {
   align-items: start;
   gap: 24px;
 }
+.policy-content-layout-full {
+  grid-template-columns: minmax(0, 920px);
+  justify-content: center;
+}
 .policy-toc {
   position: sticky;
   top: 20px;
