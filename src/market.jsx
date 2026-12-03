@@ -39,6 +39,7 @@ import {
   Modal,
   PageHead,
   Pagination,
+  Logo,
   PlatformIcon,
   compact,
   friendly,
@@ -72,25 +73,32 @@ export function Home() {
     maxRevenue: '',
   })
   const [searchMode, setSearchMode] = useState('monetization')
-  const [searchPlatform, setSearchPlatform] = useState('youtube')
+  const [searchPlatform, setSearchPlatform] = useState('all')
   const navigate = useNavigate()
   useEffect(() => {
-    if (!site.enabledPlatforms.includes(searchPlatform))
-      setSearchPlatform(site.enabledPlatforms[0] || 'youtube')
+    if (
+      searchPlatform !== 'all' &&
+      !site.enabledPlatforms.includes(searchPlatform)
+    )
+      setSearchPlatform('all')
   }, [searchPlatform, site.enabledPlatforms])
-  const searchTarget = {
-    youtube: 'YouTube channels',
-    facebook: 'Facebook Pages',
-    instagram: 'Instagram accounts',
-    tiktok: 'TikTok accounts',
-  }[searchPlatform]
+  const searchNetworkNames = ['youtube', 'instagram', 'facebook', 'tiktok']
+    .filter((value) => site.enabledPlatforms.includes(value))
+    .map(labelPlatform)
+  const allSearchTarget =
+    searchNetworkNames.length > 1
+      ? searchNetworkNames.slice(0, -1).join(', ') +
+        ' & ' +
+        searchNetworkNames.at(-1)
+      : searchNetworkNames[0] || 'creator'
   const updateAdvancedSearch = (key, value) =>
     setAdvancedSearch((previous) => ({ ...previous, [key]: value }))
   const submitAdvancedSearch = (event) => {
     event.preventDefault()
     navigate(
-      '/marketplace/' +
-        searchPlatform +
+      (searchPlatform === 'all'
+        ? '/marketplace'
+        : '/marketplace/' + searchPlatform) +
         '?' +
         params({
           q: advancedSearch.q.trim(),
@@ -112,14 +120,23 @@ export function Home() {
         <div className="wrap advanced-hero-content">
           <form className="advanced-search-card" onSubmit={submitAdvancedSearch}>
             <div className="advanced-search-brand">
-              <span className="advanced-brand-mark">
-                <PlatformIcon platform={searchPlatform} />
-              </span>
-              <strong>{site.siteName}</strong>
+              <Logo name={site.siteName} media={site.logo} />
             </div>
             <p className="advanced-search-tagline">
-              Quick &amp; secure {searchTarget} marketplace
+              Quick &amp; secure accounts marketplace
             </p>
+
+            <label className="advanced-channel-search">
+              <Search size={22} />
+              <input
+                aria-label="Search social media accounts"
+                value={advancedSearch.q}
+                onChange={(event) =>
+                  updateAdvancedSearch('q', event.target.value)
+                }
+                placeholder={`Search ${allSearchTarget} accounts...`}
+              />
+            </label>
 
             <label className="advanced-topic">
               <select
@@ -127,6 +144,7 @@ export function Home() {
                 value={searchPlatform}
                 onChange={(event) => setSearchPlatform(event.target.value)}
               >
+                <option value="all">All platforms</option>
                 {site.enabledPlatforms.map((value) => (
                   <option key={value} value={value}>
                     {labelPlatform(value)}
@@ -134,18 +152,6 @@ export function Home() {
                 ))}
               </select>
               <ChevronDown size={18} />
-            </label>
-
-            <label className="advanced-channel-search">
-              <PlatformIcon platform={searchPlatform} />
-              <input
-                aria-label={`Search ${searchTarget}`}
-                value={advancedSearch.q}
-                onChange={(event) =>
-                  updateAdvancedSearch('q', event.target.value)
-                }
-                placeholder={`Search ${searchTarget}`}
-              />
             </label>
 
             <label className="advanced-topic">
@@ -228,7 +234,9 @@ export function Home() {
                 [
                   searchPlatform === 'youtube'
                     ? 'Number of subscribers'
-                    : 'Number of followers',
+                    : searchPlatform === 'all'
+                      ? 'Number of subscribers / followers'
+                      : 'Number of followers',
                   'minAudience',
                   'maxAudience',
                 ],

@@ -531,7 +531,7 @@ svg {
   padding-block: 38px;
 }
 .advanced-search-card {
-  width: min(760px, 100%);
+  width: min(1050px, 100%);
   padding: 42px 28px 26px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
@@ -546,41 +546,48 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  font-family: var(--heading);
-  font-size: 25px;
-  letter-spacing: -0.04em;
 }
-.advanced-brand-mark {
-  width: 34px;
-  height: 34px;
+.advanced-search-brand .brand {
+  gap: 12px;
+  color: #f8fafc;
+  font-size: clamp(29px, 3.2vw, 40px);
+  letter-spacing: -0.05em;
+}
+.advanced-search-brand .brand-mark {
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #fff;
-  color: #ef4444;
+  color: var(--brand);
+  transform: none;
 }
-.advanced-brand-mark svg {
-  width: 19px;
-  height: 19px;
+.advanced-search-brand .brand-mark svg {
+  width: 26px;
+  height: 26px;
+}
+.advanced-search-brand .brand-mark img {
+  border-radius: 50%;
+  transform: none;
 }
 .advanced-search-tagline {
-  margin-top: 5px;
+  margin-top: 8px;
   color: #b9bfd1;
-  font-size: 12px;
+  font-size: clamp(15px, 1.7vw, 19px);
 }
 .advanced-channel-search,
 .advanced-topic {
   position: relative;
   width: 100%;
-  height: 52px;
+  height: 64px;
   display: flex;
   align-items: center;
   margin-top: 22px;
   border: 1px solid #e6e7ec;
   border-radius: 8px;
   background: #fff;
-  color: #ef4444;
+  color: #8b95a5;
 }
 .advanced-channel-search svg {
   margin-left: 15px;
@@ -593,6 +600,7 @@ svg {
   color: #171a25;
   padding: 0 14px 0 10px;
   box-shadow: none;
+  font-size: 17px;
 }
 .advanced-channel-search input::placeholder {
   color: #9ca3af;
@@ -3025,12 +3033,26 @@ select {
   .advanced-search-brand {
     font-size: 21px;
   }
+  .advanced-search-brand .brand {
+    font-size: 27px;
+  }
+  .advanced-search-brand .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+  .advanced-search-brand .brand-mark svg {
+    width: 21px;
+    height: 21px;
+  }
   .advanced-search-tagline {
-    font-size: 10px;
+    font-size: 13px;
   }
   .advanced-channel-search {
-    height: 48px;
+    height: 54px;
     margin-top: 16px;
+  }
+  .advanced-channel-search input {
+    font-size: 14px;
   }
   .advanced-topic {
     height: 44px;
