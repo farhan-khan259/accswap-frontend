@@ -1050,7 +1050,7 @@ export function WalletPage({ initialAction = '' }) {
                       <>
                         <p>
                           Get a gold Premium badge and the{' '}
-                          {site.fees.reseller}% marketplace fee rate. Plans are{' '}
+                          {site.fees.premium}% marketplace fee rate. Plans are{' '}
                           {formatMoney(site.resellerPrice)} per month with a
                           two-month minimum. Membership is prepaid once for
                           the selected term and does not auto-renew.

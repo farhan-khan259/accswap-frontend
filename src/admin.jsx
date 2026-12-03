@@ -1094,10 +1094,10 @@ function SiteSettings() {
             ))}
           </div>
           <div className="form-grid">
-            {['standard', 'verified', 'reseller'].map((tier) => (
+            {['standard', 'verified', 'premium'].map((tier) => (
               <Field
                 key={tier}
-                label={(tier === 'reseller' ? 'Premium' : friendly(tier)) + ' fee (%)'}
+                label={friendly(tier) + ' fee (%)'}
               >
                 <input
                   type="number"

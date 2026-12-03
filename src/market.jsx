@@ -843,7 +843,7 @@ export function Listing() {
           const own = user?._id === row.owner
           const tier =
             user?.tier === 'premium'
-              ? 'reseller'
+              ? 'premium'
               : user?.kyc === 'verified'
                 ? 'verified'
                 : 'standard'
@@ -1574,7 +1574,7 @@ export function Escrow({ kind = 'process' }) {
               onClick={() => setTier(key)}
             >
               <strong>{rate}%</strong>
-              <span>{friendly(key === 'reseller' ? 'premium' : key)}</span>
+              <span>{friendly(key)}</span>
             </button>
           ))}
       </div>
@@ -1598,9 +1598,9 @@ export function Escrow({ kind = 'process' }) {
           </Field>
           <Field label="Account tier">
             <select value={tier} onChange={(e) => setTier(e.target.value)}>
-              {['standard', 'verified', 'reseller'].map((k) => (
+              {['standard', 'verified', 'premium'].map((k) => (
                 <option key={k} value={k}>
-                  {friendly(k === 'reseller' ? 'premium' : k)}
+                  {friendly(k)}
                 </option>
               ))}
             </select>

@@ -7,7 +7,7 @@ export const publicSite = {
     'Explore YouTube, Facebook, Instagram, and TikTok creator listings in a real marketplace.',
   enabledPlatforms: ['youtube', 'facebook', 'tiktok', 'instagram'],
   categories: [],
-  fees: { standard: 5, verified: 4, reseller: 3, minimum: 100 },
+  fees: { standard: 6, verified: 5, premium: 3, minimum: 100 },
   resellerPrice: 600,
   holdDays: 7,
   faqs: [],

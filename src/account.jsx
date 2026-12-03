@@ -1206,7 +1206,7 @@ export function Settings() {
 export function Kyc() {
   const { user, setUser, toast } = useApp()
   const [form, setForm] = useState({
-    documentType: 'aadhaar',
+    documentType: 'identity_card',
     legalName: '',
     documentNumber: '',
     address: '',
@@ -1372,7 +1372,7 @@ export function Kyc() {
       setVideoBlob(null)
       setVideoConsent(false)
       setForm({
-        documentType: 'aadhaar',
+        documentType: 'identity_card',
         legalName: '',
         documentNumber: '',
         address: '',
@@ -1413,11 +1413,11 @@ export function Kyc() {
               </p>
             )}
             <p className="muted">
-              Accepted documents: Aadhaar Card, PAN Card, Passport, or Driving
-              License. Upload clear images of both sides and record the silent
-              camera video. Images and entered document details are deleted
-              after the admin decision; the video is kept as admin-only proof
-              until the account and its verification records are deleted.
+              Accepted documents: Identity Card, Passport, or Driving License.
+              Upload clear images of both sides and record the silent camera
+              video. Images and entered document details are deleted after the
+              admin decision; the video is kept as admin-only proof until the
+              account and its verification records are deleted.
             </p>
             <form className="stack" onSubmit={submit}>
               <Field label="Document type">
@@ -1426,8 +1426,7 @@ export function Kyc() {
                   value={form.documentType}
                   onChange={field(setForm, 'documentType')}
                 >
-                  <option value="aadhaar">Aadhaar Card</option>
-                  <option value="pan">PAN Card</option>
+                  <option value="identity_card">Identity Card</option>
                   <option value="passport">Passport</option>
                   <option value="driving_license">Driving License</option>
                 </select>
