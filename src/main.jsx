@@ -68,7 +68,7 @@ import {
 } from './account.jsx'
 import { Chat, Deals, Deal, WalletPage, WalletPayment } from './operations.jsx'
 import { About, Blog, ImportListings, TopSellers } from './reference.jsx'
-import { Admin } from './admin.jsx'
+import { Admin, AdminLogin } from './admin.jsx'
 import './style.css'
 import {
   readPreference,
@@ -219,7 +219,12 @@ function Provider({ children }) {
 function Scroll() {
   const { pathname } = useLocation()
   useEffect(() => {
+    document.body.classList.toggle(
+      'admin-route',
+      pathname === '/admin' || pathname.startsWith('/admin/'),
+    )
     window.scrollTo({ top: 0, behavior: 'instant' })
+    return () => document.body.classList.remove('admin-route')
   }, [pathname])
   return null
 }
@@ -565,7 +570,7 @@ function Layout() {
     </>
   )
 }
-function Guard({ admin = false }) {
+function Guard() {
   const { user, loading, authError, refreshUser, toast } = useApp()
   const loc = useLocation()
   if (loading) return <Loading />
@@ -582,12 +587,32 @@ function Guard({ admin = false }) {
       </div>
     )
   if (!user) return <Navigate replace to={toAuth(loc.pathname + loc.search)} />
-  if (admin && !isStaff(user))
+  return <Outlet />
+}
+function AdminGuard() {
+  const { user, loading } = useApp()
+  const location = useLocation()
+  if (loading)
     return (
-      <div className="wrap route-space">
-        <ErrorBox text="Admin access is required." />
-        <ActionLink to="/">Home</ActionLink>
-      </div>
+      <main className="admin-login-page">
+        <Loading />
+      </main>
+    )
+  if (!user)
+    return (
+      <Navigate
+        replace
+        to="/admin/login"
+        state={{ from: location.pathname }}
+      />
+    )
+  if (!isStaff(user))
+    return (
+      <Navigate
+        replace
+        to="/admin/login"
+        state={{ error: 'Admin or moderator access is required.' }}
+      />
     )
   return <Outlet />
 }
@@ -626,6 +651,16 @@ function App() {
         Skip to content
       </a>
       <Routes>
+        {!publicOnly && (
+          <React.Fragment>
+            <Route path="admin/login" element={<AdminLogin />} />
+            <Route element={<AdminGuard />}>
+              <Route path="admin" element={<Admin />} />
+              <Route path="admin/:section/:id" element={<Admin />} />
+              <Route path="admin/:section" element={<Admin />} />
+            </Route>
+          </React.Fragment>
+        )}
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="marketplace" element={<Marketplace />} />
@@ -727,9 +762,6 @@ function App() {
                   <Route path="chat" element={<Chat />} />
                   <Route path="chat/:id" element={<Chat />} />
                 </Route>
-              </Route>
-              <Route element={<Guard admin />}>
-                <Route path="admin/:section?" element={<Admin />} />
               </Route>
             </React.Fragment>
           )}

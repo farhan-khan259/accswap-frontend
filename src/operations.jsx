@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CreditCard,
+  Copy,
   HandCoins,
   ImagePlus,
   LockKeyhole,
@@ -42,6 +43,20 @@ import {
   useData,
   apiBase,
 } from './ui.jsx'
+
+const manualCryptoMethods = new Set([
+  'usdt_bep20',
+  'usdt_trc20',
+  'bitcoin_btc',
+])
+const isManualCryptoMethod = (method) => manualCryptoMethods.has(method)
+const paymentMethodLabels = {
+  usdt_bep20: 'USDT · BSC (BEP20)',
+  usdt_trc20: 'USDT · TRON (TRC20)',
+  bitcoin_btc: 'Bitcoin · BTC',
+  card: 'Bank card',
+  demo: 'Demo funds',
+}
 
 export function Chat() {
   const { id } = useParams()
@@ -725,11 +740,21 @@ export function WalletPage({ initialAction = '' }) {
     network: user.selling?.network || 'BEP20',
   })
   const [notice, setNotice] = useState('')
-  const depositAddress = result.data?.depositAddress
+  const selectedCryptoMethod =
+    form.method && result.data?.methods?.[form.method]
+      ? form.method
+      : Object.keys(result.data?.methods || {}).find(
+          (method) => result.data?.methods?.[method],
+        )
+  const depositAddress =
+    result.data?.depositAddresses?.[selectedCryptoMethod] ||
+    (selectedCryptoMethod === 'usdt_trc20'
+      ? result.data?.depositAddress
+      : '')
   useEffect(() => {
     let active = true
+    setQr('')
     if (!depositAddress) {
-      setQr('')
       return () => {
         active = false
       }
@@ -739,7 +764,7 @@ export function WalletPage({ initialAction = '' }) {
         if (active) setQr(value)
       })
       .catch(() => {
-        if (active) setError('Unable to generate the USDT payment QR code.')
+        if (active) setError('Unable to generate the crypto payment QR code.')
       })
     return () => {
       active = false
@@ -780,7 +805,7 @@ export function WalletPage({ initialAction = '' }) {
             ? form.method
             : Object.keys(methods).find((key) => methods[key])
         const amount = centsInput(form.amount)
-        if (method === 'usdt_trc20') {
+        if (isManualCryptoMethod(method)) {
           if (!receipt) throw new Error('Upload your payment screenshot.')
           const proof = await uploadImage(receipt, 'deposit')
           await post('/wallet/topups', { method, amount, proof })
@@ -888,14 +913,12 @@ export function WalletPage({ initialAction = '' }) {
                   </div>
                   <div className="row-actions section-gap">
                     <Button
-                      disabled={!configured}
                       onClick={() => navigate('/app/wallet/add-funds')}
                     >
                       Add funds <ArrowDownLeft size={16} />
                     </Button>
                     <Button
                       variant="outline"
-                      disabled={!balances.earnings}
                       onClick={() => navigate('/app/wallet/withdraw')}
                     >
                       Request withdrawal <ArrowUpRight size={16} />
@@ -910,9 +933,9 @@ export function WalletPage({ initialAction = '' }) {
                   <div className="notice section-gap">
                     {methods.demo
                       ? 'Demo wallet. Balances and withdrawal requests carry no real value.'
-                      : 'Card credits cover marketplace fees and services. Crypto balance can fund deals. Completed sale earnings can be withdrawn after identity verification.'}
+                      : 'Use your crypto balance for channel purchases, deal fees, Premium badges, and listing pins. Service credits are applied first to eligible fees and services. Completed sale earnings can be withdrawn after identity verification.'}
                     {!configured &&
-                      ' Funding opens once a payment method is configured.'}
+                      ' Add funds opens the available payment options; deposits remain unavailable until a method is configured.'}
                   </div>
                   <div className="stat-grid section-gap">
                     <div className="panel stat">
@@ -973,27 +996,26 @@ export function WalletPage({ initialAction = '' }) {
                             <div className="record-row" key={row._id}>
                               <div>
                                 <strong>
-                                  {row.method === 'usdt_trc20'
-                                    ? (row.amount / 100).toFixed(2) + ' USDT'
-                                    : formatMoney(row.amount)}{' '}
-                                  ·{' '}
-                                  {row.method === 'usdt_trc20'
-                                    ? 'TRC20'
-                                    : friendly(row.method)}
+                                  {row.method === 'bitcoin_btc'
+                                    ? formatMoney(row.amount)
+                                    : isManualCryptoMethod(row.method)
+                                      ? (row.amount / 100).toFixed(2) + ' USDT'
+                                      : formatMoney(row.amount)}{' '}
+                                  · {paymentMethodLabels[row.method] || friendly(row.method)}
                                 </strong>
                                 <small>{time(row.createdAt)}</small>
                                 {row.reviewNote && (
                                   <small>Admin note: {row.reviewNote}</small>
                                 )}
                                 {row.status === 'pending' &&
-                                  row.method === 'usdt_trc20' && (
+                                  isManualCryptoMethod(row.method) && (
                                     <small>Waiting for admin approval.</small>
                                   )}
                               </div>
                               <div className="row-actions">
                                 <Chip value={row.status} />
                                 {row.status === 'pending' &&
-                                  row.method !== 'usdt_trc20' && (
+                                  !isManualCryptoMethod(row.method) && (
                                     <>
                                       {row.checkoutUrl && (
                                         <a
@@ -1050,7 +1072,8 @@ export function WalletPage({ initialAction = '' }) {
                           {site.fees.premium}% marketplace fee rate. Plans are{' '}
                           {formatMoney(site.resellerPrice)} per month with a
                           two-month minimum. Membership is prepaid once for
-                          the selected term and does not auto-renew.
+                          the selected term and does not auto-renew. Service
+                          credits are used first, then your crypto balance.
                         </p>
                         {user.tier === 'premium' && user.premiumUntil && (
                           <div className="notice">
@@ -1092,9 +1115,19 @@ export function WalletPage({ initialAction = '' }) {
                     ) : (
                       <Field
                         label={
-                          dialog === 'deposit' && depositMethod === 'usdt_trc20'
+                          dialog === 'deposit' &&
+                          ['usdt_bep20', 'usdt_trc20'].includes(depositMethod)
                             ? 'Amount in USDT'
-                            : 'Amount in USD'
+                            : dialog === 'deposit' &&
+                                depositMethod === 'bitcoin_btc'
+                              ? 'Deposit amount (USD equivalent)'
+                              : 'Amount in USD'
+                        }
+                        hint={
+                          dialog === 'deposit' &&
+                          depositMethod === 'bitcoin_btc'
+                            ? 'Enter the USD value of the BTC you plan to send. Admins verify the payment before crediting your wallet.'
+                            : undefined
                         }
                       >
                         <input
@@ -1121,7 +1154,9 @@ export function WalletPage({ initialAction = '' }) {
                                 setForm((p) => ({ ...p, amount: value }))
                               }
                             >
-                              {depositMethod === 'usdt_trc20'
+                              {['usdt_bep20', 'usdt_trc20'].includes(
+                                depositMethod,
+                              )
                                 ? `${value} USDT`
                                 : `$${value}`}
                             </Button>
@@ -1130,22 +1165,17 @@ export function WalletPage({ initialAction = '' }) {
                         <Field label="Payment method">
                           <select
                             required
-                            value={
-                              depositMethod
-                            }
+                            value={depositMethod}
                             onChange={field(setForm, 'method')}
                           >
+                            {!configured && (
+                              <option value="">No payment methods configured</option>
+                            )}
                             {Object.keys(methods)
                               .filter((key) => methods[key])
                               .map((key) => (
                                 <option key={key} value={key}>
-                                  {
-                                    {
-                                      usdt_trc20: 'USDT · TRC20 manual transfer',
-                                      card: 'Bank card',
-                                      demo: 'Demo funds',
-                                    }[key]
-                                  }
+                                  {paymentMethodLabels[key] || friendly(key)}
                                 </option>
                               ))}
                           </select>
@@ -1153,28 +1183,73 @@ export function WalletPage({ initialAction = '' }) {
                       </>
                     )}
                     {dialog === 'deposit' &&
-                      depositMethod === 'usdt_trc20' && (
+                      isManualCryptoMethod(depositMethod) && (
                         <>
                           <section className="panel manual-crypto-payment">
-                            <h3>Pay with USDT on TRC20</h3>
+                            <h3>
+                              {depositMethod === 'bitcoin_btc'
+                                ? 'Pay with Bitcoin (BTC)'
+                                : `Pay with USDT on ${
+                                    depositMethod === 'usdt_bep20'
+                                      ? 'BSC (BEP20)'
+                                      : 'TRON (TRC20)'
+                                  }`}
+                            </h3>
                             <p>
-                              Send only on the TRON (TRC20) network. Other
-                              networks may result in lost funds.
+                              Send only {depositMethod === 'bitcoin_btc'
+                                ? 'Bitcoin (BTC)'
+                                : `USDT on ${
+                                    depositMethod === 'usdt_bep20'
+                                      ? 'BSC (BEP20)'
+                                      : 'TRON (TRC20)'
+                                  }`}
+                              . Sending a different asset or using another
+                              network may result in lost funds.
                             </p>
                             <strong>
-                              Transfer amount:{' '}
+                              {depositMethod === 'bitcoin_btc'
+                                ? 'USD value to deposit: '
+                                : 'Transfer amount: '}
                               {form.amount
-                                ? Number(form.amount).toFixed(2) + ' USDT'
+                                ? Number(form.amount).toFixed(2) +
+                                  (depositMethod === 'bitcoin_btc'
+                                    ? ' USD equivalent in BTC'
+                                    : ' USDT')
                                 : 'enter an amount above'}
                             </strong>
-                            <code>{data.depositAddress}</code>
+                            <code>{depositAddress}</code>
+                            {depositAddress && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => {
+                                  if (!navigator.clipboard?.writeText) {
+                                    toast('Clipboard access is unavailable.')
+                                    return
+                                  }
+                                  navigator.clipboard
+                                    .writeText(depositAddress)
+                                    .then(() => toast('Wallet address copied.'))
+                                    .catch(() =>
+                                      toast('Unable to copy the wallet address.'),
+                                    )
+                                }}
+                              >
+                                <Copy size={16} /> Copy wallet address
+                              </Button>
+                            )}
                             {qr && (
                               <img
                                 className="payment-qr"
                                 src={qr}
-                                alt="QR code for the USDT TRC20 deposit address"
+                                alt={`QR code for ${paymentMethodLabels[depositMethod]} deposit address`}
                               />
                             )}
+                            <small>
+                              {depositMethod === 'bitcoin_btc'
+                                ? 'Bitcoin deposits are reviewed manually. Enter the USD equivalent and attach a payment receipt.'
+                                : 'Confirm the network shown by your wallet before sending. Deposits are reviewed manually.'}
+                            </small>
                           </section>
                           <Field
                             label="Payment screenshot"
@@ -1199,6 +1274,13 @@ export function WalletPage({ initialAction = '' }) {
                       )}
                     {dialog === 'withdraw' && (
                       <>
+                        {!balances.earnings && (
+                          <div className="notice">
+                            You do not have withdrawable earnings yet. The
+                            withdrawal request becomes available after a
+                            completed sale and identity verification.
+                          </div>
+                        )}
                         <Field label="USDT network">
                           <select
                             value={form.network}
@@ -1236,10 +1318,15 @@ export function WalletPage({ initialAction = '' }) {
                         <div>
                           <dt>Settlement</dt>
                           <dd>
-                            {dialog === 'withdraw' ||
-                            depositMethod === 'usdt_trc20'
+                            {dialog === 'withdraw'
                               ? 'USDT'
-                              : 'USD'}
+                              : ['usdt_bep20', 'usdt_trc20'].includes(
+                                    depositMethod,
+                                  )
+                                ? 'USDT'
+                                : depositMethod === 'bitcoin_btc'
+                                  ? 'USD equivalent (BTC)'
+                                  : 'USD'}
                           </dd>
                         </div>
                       </dl>
@@ -1258,7 +1345,7 @@ export function WalletPage({ initialAction = '' }) {
                       {busy
                         ? 'Working…'
                         : dialog === 'deposit'
-                          ? depositMethod === 'usdt_trc20'
+                          ? isManualCryptoMethod(depositMethod)
                             ? 'Submit payment for review'
                             : 'Continue to checkout'
                           : dialog === 'withdraw'

@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChartNoAxesCombined,
@@ -10,21 +11,38 @@ import {
   Gavel,
   Headphones,
   LayoutDashboard,
+  LockKeyhole,
+  LogOut,
+  Mail,
+  ImagePlus,
+  MessageSquare,
   Search,
   Settings2,
+  Send,
   ShieldCheck,
   UsersRound,
   Wallet,
+  X,
 } from 'lucide-react'
-import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 import {
   ActionLink,
+  api,
   Button,
   Chip,
   Data,
   Empty,
   ErrorBox,
   Field,
+  Loading,
   Modal,
   PageHead,
   Pagination,
@@ -34,6 +52,7 @@ import {
   friendly,
   formatMoney,
   imagePath,
+  isStaff,
   labelPlatform,
   params,
   post,
@@ -51,6 +70,7 @@ const sections = [
   ['deals', 'Deals & disputes', Gavel],
   ['payments', 'Deposits', CreditIcon],
   ['payouts', 'Withdrawals', Wallet],
+  ['messages', 'Support messages', MessageSquare],
   ['tickets', 'Support tickets', Headphones],
   ['reports', 'Listing reports', Flag],
   ['settings', 'Site settings', Settings2],
@@ -84,50 +104,477 @@ const statuses = {
   tickets: ['open', 'resolved'],
   reports: ['open', 'resolved'],
 }
+export function AdminLogin() {
+  const { user, loading, setUser, site } = useApp()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const returnTo = location.state?.from
+  const destination =
+    typeof returnTo === 'string' &&
+    (returnTo === '/admin' || returnTo.startsWith('/admin/')) &&
+    returnTo !== '/admin/login'
+      ? returnTo
+      : '/admin'
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [state, setState] = useState({
+    busy: false,
+    error: location.state?.error || '',
+  })
+  async function submit(event) {
+    event.preventDefault()
+    setState({ busy: true, error: '' })
+    try {
+      const account = await post('/auth/admin/login', form)
+      setUser(account)
+      navigate(destination, { replace: true })
+    } catch (error) {
+      setState({ busy: false, error: error.message })
+    }
+  }
+  if (loading)
+    return (
+      <main id="main" className="admin-login-page">
+        <Loading />
+      </main>
+    )
+  if (isStaff(user)) return <Navigate to="/admin" replace />
+  return (
+    <div className="admin-login-page">
+      <header className="admin-login-header">
+        <Link className="admin-shell-brand" to="/">
+          <span className="staff-mark">
+            <ShieldCheck size={21} />
+          </span>
+          <span>{site.siteName} <small>Admin</small></span>
+        </Link>
+        <Link className="text-link" to="/">
+          Back to website
+        </Link>
+      </header>
+      <main id="main" className="admin-login-main">
+        <section className="panel admin-login-card">
+          <div className="admin-login-heading">
+            <span className="staff-mark">
+              <ShieldCheck size={24} />
+            </span>
+            <div>
+              <h1>Admin sign in</h1>
+              <p>Sign in with an authorized admin or moderator account.</p>
+            </div>
+          </div>
+          <form className="stack" onSubmit={submit}>
+            <ErrorBox text={state.error} />
+            <Field label="Email">
+              <span className="auth-input">
+                <Mail size={17} aria-hidden="true" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="username"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={field(setForm, 'email')}
+                />
+              </span>
+            </Field>
+            <Field label="Password">
+              <span className="auth-input">
+                <LockKeyhole size={17} aria-hidden="true" />
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={field(setForm, 'password')}
+                />
+              </span>
+            </Field>
+            <Button type="submit" disabled={state.busy}>
+              {state.busy ? 'Signing in…' : 'Sign in to admin'}{' '}
+              <ArrowRight size={17} />
+            </Button>
+          </form>
+        </section>
+      </main>
+    </div>
+  )
+}
 export function Admin() {
   const { section = 'overview' } = useParams()
-  const { user, site } = useApp()
+  const { user, site, setUser, toast } = useApp()
+  const navigate = useNavigate()
   const items = sections.filter(
     ([slug]) => user.role === 'admin' || !finance.includes(slug),
   )
   const title = items.find(([slug]) => slug === section)?.[1]
+  async function logout() {
+    try {
+      await post('/auth/logout')
+      setUser(null)
+      navigate('/admin/login', { replace: true })
+    } catch (error) {
+      toast(error.message)
+    }
+  }
   return (
-    <div className="wrap route-space workspace-layout admin-layout">
-      <aside className="workspace-nav admin-nav">
-        <div className="workspace-identity">
-          <div className="staff-mark">
-            <ShieldCheck size={22} />
-          </div>
-          <div>
-            <strong>{site.siteName} admin</strong>
-            <small>{friendly(user.role)} workspace</small>
-          </div>
+    <>
+      <header className="admin-shell-header">
+        <Link className="admin-shell-brand" to="/admin">
+          <span className="staff-mark">
+            <ShieldCheck size={21} />
+          </span>
+          <span>{site.siteName} <small>Admin</small></span>
+        </Link>
+        <div className="admin-shell-actions">
+          <Link className="admin-storefront-link" to="/">
+            View website <ArrowUpRight size={15} />
+          </Link>
+          <span className="admin-shell-user">
+            <strong>{user.name}</strong>
+            <small>{friendly(user.role)}</small>
+          </span>
+          <Button variant="outline" onClick={logout}>
+            <LogOut size={16} /> Sign out
+          </Button>
         </div>
-        <nav aria-label="Administration">
-          {items.map(([slug, label, Icon]) => (
-            <NavLink
-              key={slug}
-              to={'/admin' + (slug === 'overview' ? '' : '/' + slug)}
-              end={slug === 'overview'}
-            >
-              <Icon size={18} />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-      <div className="workspace-content">
-        {!title ? (
-          <ErrorBox text="This admin section is unavailable." />
-        ) : section === 'overview' ? (
-          <Overview />
-        ) : section === 'settings' ? (
-          <SiteSettings />
-        ) : (
-          <Records key={section} section={section} title={title} />
-        )}
-      </div>
-    </div>
+      </header>
+      <main id="main" className="wrap route-space workspace-layout admin-layout">
+        <aside className="workspace-nav admin-nav">
+          <div className="workspace-identity">
+            <div className="staff-mark">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <strong>{site.siteName} admin</strong>
+              <small>{friendly(user.role)} workspace</small>
+            </div>
+          </div>
+          <nav aria-label="Administration">
+            {items.map(([slug, label, Icon]) => (
+              <NavLink
+                key={slug}
+                to={'/admin' + (slug === 'overview' ? '' : '/' + slug)}
+                end={slug === 'overview'}
+              >
+                <Icon size={18} />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+        <div className="workspace-content">
+          {!title ? (
+            <ErrorBox text="This admin section is unavailable." />
+          ) : section === 'overview' ? (
+            <Overview />
+          ) : section === 'settings' ? (
+            <SiteSettings />
+          ) : section === 'messages' ? (
+            <AdminMessages />
+          ) : (
+            <Records key={section} section={section} title={title} />
+          )}
+        </div>
+      </main>
+    </>
+  )
+}
+function AdminMessages() {
+  const { id } = useParams()
+  const [threads, setThreads] = useState({
+    loading: true,
+    data: null,
+    error: '',
+  })
+  const [query, setQuery] = useState('')
+  const rows = threads.data || []
+  const visible = rows.filter((row) => {
+    const customer = row.people.find(
+      (person) => String(person._id) !== String(row.source),
+    )
+    return [customer?.name, customer?.email, row.lastMessage]
+      .filter(Boolean)
+      .some((value) => value.toLowerCase().includes(query.toLowerCase()))
+  })
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      api('/admin/messages')
+        .then((data) => {
+          if (active) setThreads({ loading: false, data, error: '' })
+        })
+        .catch((error) => {
+          if (active)
+            setThreads((previous) => ({
+              ...previous,
+              loading: false,
+              error: error.message,
+            }))
+        })
+    load()
+    const timer = setInterval(load, 8000)
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
+  }, [])
+  return (
+    <>
+      <PageHead
+        title="Support messages"
+        description="Read and reply to customer support conversations."
+      />
+      {threads.loading && !threads.data ? (
+        <Loading />
+      ) : threads.error && !threads.data ? (
+        <ErrorBox text={threads.error} />
+      ) : (
+        <>
+          {threads.error && <ErrorBox text={threads.error} />}
+          <div className={'panel chat-layout' + (id ? ' chat-selected' : '')}>
+            <aside className="chat-list">
+              <label className="searchbox">
+                <Search size={17} />
+                <input
+                  aria-label="Search support messages"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search conversations"
+                />
+              </label>
+              {!visible.length ? (
+                <Empty title="No support conversations" />
+              ) : (
+                visible.map((row) => {
+                  const customer = row.people.find(
+                    (person) => String(person._id) !== String(row.source),
+                  )
+                  return (
+                    <Link
+                      key={row._id}
+                      to={'/admin/messages/' + row._id}
+                      className={id === row._id ? 'active' : ''}
+                    >
+                      <span className="avatar">
+                        {customer?.name?.[0] || 'U'}
+                      </span>
+                      <div>
+                        <strong>
+                          {customer?.name || 'Support conversation'}
+                        </strong>
+                        <small>{row.lastMessage || 'No messages yet'}</small>
+                      </div>
+                    </Link>
+                  )
+                })
+              )}
+            </aside>
+            {id ? (
+              <AdminSupportThread key={id} id={id} />
+            ) : (
+              <div className="chat-empty">
+                <Empty
+                  title="Select a conversation"
+                  detail="Choose a customer conversation to review and reply."
+                />
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+function AdminSupportThread({ id }) {
+  const { user } = useApp()
+  const thread = useData('/admin/messages/' + id)
+  const [rows, setRows] = useState([])
+  const [older, setOlder] = useState([])
+  const [hasMore, setHasMore] = useState(true)
+  const [body, setBody] = useState('')
+  const [image, setImage] = useState('')
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const scroll = useRef(null)
+  const latest = useRef('')
+  useEffect(() => {
+    let active = true
+    const load = () =>
+      api('/admin/messages/' + id + '/messages')
+        .then((data) => {
+          if (active) {
+            setRows(data)
+            setError('')
+          }
+        })
+        .catch((err) => {
+          if (active) setError(err.message)
+        })
+    load()
+    const timer = setInterval(load, 8000)
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
+  }, [id])
+  useEffect(() => {
+    const key = rows.at(-1)?._id
+    if (key && key !== latest.current && scroll.current) {
+      scroll.current.scrollTop = scroll.current.scrollHeight
+      latest.current = key
+    }
+  }, [rows])
+  async function loadOlder() {
+    try {
+      const next = await api(
+        '/admin/messages/' +
+          id +
+          '/messages?before=' +
+          (older[0] || rows[0])._id,
+      )
+      setOlder([...next, ...older])
+      setHasMore(next.length === 50)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+  async function attach(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setSending(true)
+    setError('')
+    try {
+      setImage(await uploadImage(file))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
+  }
+  async function send(event) {
+    event.preventDefault()
+    if (!body.trim() && !image) return
+    setSending(true)
+    setError('')
+    try {
+      const message = await post('/admin/messages/' + id + '/messages', {
+        body,
+        image: image || undefined,
+      })
+      setRows((previous) => [...previous, message])
+      setBody('')
+      setImage('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
+  }
+  const displayed = [
+    ...new Map([...older, ...rows].map((row) => [row._id, row])).values(),
+  ]
+  return (
+    <Data state={thread}>
+      {(data) => {
+        const customer = data.people.find(
+          (person) => String(person._id) !== String(data.source),
+        )
+        return (
+          <section className="thread admin-message-thread">
+            <header>
+              <Link
+                to="/admin/messages"
+                aria-label="Back to support messages"
+                className="icon-button"
+              >
+                <ArrowLeft size={19} />
+              </Link>
+              <div>
+                <strong>{customer?.name || data.title}</strong>
+                <small>{customer?.email || 'Customer support conversation'}</small>
+              </div>
+            </header>
+            <div className="message-scroll" ref={scroll}>
+              {rows.length >= 50 && hasMore && (
+                <Button variant="text" onClick={loadOlder}>
+                  Load earlier messages
+                </Button>
+              )}
+              {!displayed.length && <Empty title="No messages yet" />}
+              {displayed.map((row) => (
+                <article
+                  key={row._id}
+                  className={
+                    'bubble' +
+                    (String(row.sender) === String(user._id) ? ' mine' : '')
+                  }
+                >
+                  <div>
+                    <small>
+                      {row.staff
+                        ? 'Accswap team'
+                        : row.name || customer?.name || 'Customer'}
+                    </small>
+                    {row.image && (
+                      <a
+                        href={imagePath(row.image)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <img src={imagePath(row.image)} alt="Chat attachment" />
+                      </a>
+                    )}
+                    {row.body && <p className="preserve">{row.body}</p>}
+                  </div>
+                  <small>{time(row.createdAt)}</small>
+                </article>
+              ))}
+            </div>
+            <ErrorBox text={error} />
+            {image && (
+              <div className="attachment">
+                <img src={imagePath(image)} alt="Attachment preview" />
+                <button
+                  aria-label="Remove attachment"
+                  onClick={() => setImage('')}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+            <form className="composer" onSubmit={send}>
+              <label className="icon-button file-button" title="Attach image">
+                <ImagePlus size={19} />
+                <input
+                  className="sr-only"
+                  aria-label="Attach image"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={sending}
+                  onChange={attach}
+                />
+              </label>
+              <input
+                aria-label="Message"
+                value={body}
+                maxLength={1800}
+                onChange={(event) => setBody(event.target.value)}
+                placeholder="Reply to customer"
+              />
+              <Button
+                aria-label="Send reply"
+                type="submit"
+                disabled={sending || (!body.trim() && !image)}
+              >
+                <Send size={17} />
+              </Button>
+            </form>
+          </section>
+        )
+      }}
+    </Data>
   )
 }
 function Overview() {
@@ -232,6 +679,17 @@ function Overview() {
     </>
   )
 }
+const manualCryptoMethods = new Set([
+  'usdt_bep20',
+  'usdt_trc20',
+  'bitcoin_btc',
+])
+const manualCryptoLabels = {
+  usdt_bep20: 'USDT · BSC (BEP20)',
+  usdt_trc20: 'USDT · TRON (TRC20)',
+  bitcoin_btc: 'Bitcoin (BTC)',
+}
+
 function description(section, row) {
   const ref = row._id.slice(-7).toUpperCase()
   if (section === 'listings')
@@ -248,8 +706,12 @@ function description(section, row) {
     return [row.title, friendly(row.mode) + ' · ' + formatMoney(row.price)]
   if (section === 'payments')
     return [
-      (row.method === 'usdt_trc20'
-        ? (row.amount / 100).toFixed(2) + ' USDT · TRC20'
+      (manualCryptoMethods.has(row.method)
+        ? row.method === 'bitcoin_btc'
+          ? formatMoney(row.amount) + ' · ' + manualCryptoLabels[row.method]
+          : (row.amount / 100).toFixed(2) +
+            ' · ' +
+            manualCryptoLabels[row.method]
         : formatMoney(row.amount) + ' · ' + friendly(row.method)),
       row.account
         ? row.account.name + ' · ' + row.account.email
@@ -330,9 +792,10 @@ function Records({ section, title }) {
       return ['paid', 'rejected']
     if (section === 'tickets') return ['reply', 'resolve']
     if (section === 'reports' && row.status === 'open') return ['resolve']
-    if (section === 'payments' && row.status === 'pending')     return row.method === 'usdt_trc20'
-      ? ['approve', 'reject']
-      : ['reconcile']
+    if (section === 'payments' && row.status === 'pending')
+      return manualCryptoMethods.has(row.method)
+        ? ['approve', 'reject']
+        : ['reconcile']
     return []
   }
   const save = async (e) => {
@@ -1139,7 +1602,10 @@ function SiteSettings() {
           <h2>Payments and support</h2>
           <div className="row-actions">
             {            [
-              ['enableBinance', 'Enable USDT TRC20 manual deposits'],
+              [
+                'enableBinance',
+                'Enable manual crypto deposits (BEP20, TRC20, BTC)',
+              ],
               ['enableCard', 'Enable card payments'],
             ].map(([key, label]) => (
               <label key={key} className="check">
@@ -1153,15 +1619,23 @@ function SiteSettings() {
             ))}
           </div>
           <p className="muted">
-            Manual USDT deposits require a valid BINANCE_TRC20_ADDRESS in the
-            backend environment. Card checkout requires its configured server
+            Manual USDT deposits are supported on BSC (BEP20) and TRON (TRC20),
+            and Bitcoin (BTC) deposits are reviewed manually. Receiving
+            addresses can be changed with BSC_BEP20_ADDRESS,
+            BINANCE_TRC20_ADDRESS, and BITCOIN_BTC_ADDRESS in the backend
+            environment. Card checkout requires its configured server
             integration.
           </p>
-          {form.enableBinance && !site.demo && !site.methods?.usdt_trc20 && (
+          {form.enableBinance &&
+            !site.demo &&
+            ![
+              site.methods?.usdt_bep20,
+              site.methods?.usdt_trc20,
+              site.methods?.bitcoin_btc,
+            ].some(Boolean) && (
             <div className="notice">
-              USDT TRC20 deposits are not active. Set a valid
-              BINANCE_TRC20_ADDRESS in the backend environment, restart the
-              backend, then save these settings again.
+              Manual crypto deposits are not active. Check the receiving
+              addresses in the backend environment and restart the backend.
             </div>
           )}
           <div className="form-grid">
