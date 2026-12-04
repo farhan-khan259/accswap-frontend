@@ -17,6 +17,7 @@ import {
   Heart,
   Inbox,
   Repeat2,
+  ShieldCheck,
   X,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -293,6 +294,25 @@ export function ErrorBox({ text }) {
       <span>{text}</span>
     </div>
   ) : null
+}
+export function ContactSafetyNotice() {
+  return (
+    <aside
+      className="safety-notice"
+      role="note"
+      aria-label="Marketplace safety notice"
+    >
+      <span className="safety-notice-icon">
+        <ShieldCheck size={23} />
+      </span>
+      <p>
+        <strong>Sharing personal contacts is forbidden!</strong> You may be
+        banned for that. Always use built-in{' '}
+        <Link to="/escrow-services">escrow</Link> for your safety to make a
+        deal.
+      </p>
+    </aside>
+  )
 }
 export function Loading() {
   return (

@@ -1652,6 +1652,17 @@ svg {
   position: sticky;
   top: 15px;
 }
+.detail-price > .safety-notice {
+  margin-bottom: 0;
+  padding: 11px;
+  font-size: 12px;
+}
+.detail-price .safety-notice-icon {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+  border-radius: 11px;
+}
 .price {
   font: 700 clamp(2.2rem, 4vw, 3.5rem) / 1 var(--heading);
   color: var(--brand);
@@ -1876,6 +1887,45 @@ button.stat:hover,
   background: var(--soft);
   border-color: var(--brand);
   color: var(--brand);
+}
+.safety-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #f1e4a0;
+  border-radius: 12px;
+  background: #fffbea;
+  color: #68401b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.safety-notice-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #f1e4a0;
+  border-radius: 14px;
+  background: #fff4c2;
+  color: #9a4d16;
+}
+.safety-notice p {
+  min-width: 0;
+}
+.safety-notice a {
+  color: var(--brand);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.safety-notice a:hover {
+  color: var(--deep);
+}
+.safety-notice strong {
+  font-weight: 800;
 }
 .empty {
   display: grid;
@@ -2660,12 +2710,6 @@ select {
 .thread header small {
   font-size: 11px;
 }
-.chat-rules {
-  padding: 7px 9px;
-  background: var(--soft);
-  color: var(--brand);
-  font-size: 11px;
-}
 .message-scroll {
   height: 345px;
   overflow: auto;
@@ -3409,6 +3453,7 @@ select {
     min-width: 0;
   }
   .detail-price > .seller-link,
+  .detail-price > .safety-notice,
   .detail-price > .notice,
   .detail-price > .verified-text,
   .detail-price > span:first-child,
@@ -3713,7 +3758,6 @@ select {
 }
 [data-theme='dark'] .market-strip,
 [data-theme='dark'] .copy-code,
-[data-theme='dark'] .chat-rules,
 [data-theme='dark'] .notice:not(.error),
 [data-theme='dark'] .select-card.active,
 [data-theme='dark'] .stat.active {

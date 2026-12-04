@@ -33,6 +33,7 @@ import {
   Button,
   Cards,
   Chip,
+  ContactSafetyNotice,
   Data,
   ErrorBox,
   Field,
@@ -1152,6 +1153,7 @@ export function Listing() {
                       </span>
                       <ArrowUpRight size={17} />
                     </Link>
+                    <ContactSafetyNotice />
                     {row.demoOnly ? (
                       <div className="notice">
                         Example listing. Checkout and messaging are disabled for
@@ -1498,6 +1500,7 @@ export function Seller() {
       <Data state={state}>
         {(data) => (
           <>
+            <ContactSafetyNotice />
             <div className="seller-public-layout">
               <aside className="seller-sidebar">
                 <section className="panel seller-about">

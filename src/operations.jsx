@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Search,
   Send,
-  ShieldCheck,
   Wallet,
   X,
 } from 'lucide-react'
@@ -22,6 +21,7 @@ import {
   Back,
   Button,
   Chip,
+  ContactSafetyNotice,
   Data,
   Empty,
   ErrorBox,
@@ -293,10 +293,7 @@ function Thread({ id }) {
               </Link>
             )}
           </header>
-          <div className="chat-rules">
-            <ShieldCheck size={15} /> Keep personal contact and payment details
-            out of chat.
-          </div>
+          <ContactSafetyNotice />
           <div className="message-scroll" ref={scroll}>
             {rows.length >= 50 && hasMore && (
               <Button variant="text" onClick={loadOlder}>
