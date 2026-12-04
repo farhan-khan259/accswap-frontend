@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   CreditCard,
   Copy,
+  Clock,
   HandCoins,
   ImagePlus,
   LockKeyhole,
@@ -57,6 +58,14 @@ const paymentMethodLabels = {
   card: 'Bank card',
   demo: 'Demo funds',
 }
+const paymentMethodDetails = {
+  usdt_bep20: 'BNB Smart Chain · BEP20',
+  usdt_trc20: 'TRON network · TRC20',
+  bitcoin_btc: 'Bitcoin network',
+  card: 'Secure card checkout',
+  demo: 'Test balance only',
+}
+const depositWindowSeconds = 30 * 60
 
 export function Chat() {
   const { id } = useParams()
@@ -728,6 +737,11 @@ export function WalletPage({ initialAction = '' }) {
   const [qs, setQs] = useSearchParams()
   const [receipt, setReceipt] = useState(null)
   const [qr, setQr] = useState('')
+  const [depositStep, setDepositStep] = useState(1)
+  const [paymentDeadline, setPaymentDeadline] = useState(null)
+  const [remainingSeconds, setRemainingSeconds] = useState(
+    depositWindowSeconds,
+  )
   const [dialog, setDialog] = useState(initialAction),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -771,6 +785,16 @@ export function WalletPage({ initialAction = '' }) {
     }
   }, [depositAddress])
   useEffect(() => {
+    if (!paymentDeadline || depositStep !== 2) return
+    const updateCountdown = () =>
+      setRemainingSeconds(
+        Math.max(0, Math.ceil((paymentDeadline - Date.now()) / 1000)),
+      )
+    updateCountdown()
+    const timer = setInterval(updateCountdown, 1000)
+    return () => clearInterval(timer)
+  }, [depositStep, paymentDeadline])
+  useEffect(() => {
     if (qs.get('payment'))
       setNotice(
         'Returned from checkout. Check the payment status to update your wallet.',
@@ -795,21 +819,35 @@ export function WalletPage({ initialAction = '' }) {
   }
   async function submit(e) {
     e.preventDefault()
+    const methods = result.data?.methods || {}
+    const method =
+      form.method && methods[form.method]
+        ? form.method
+        : Object.keys(methods).find((key) => methods[key])
+    if (
+      dialog === 'deposit' &&
+      depositStep === 1 &&
+      isManualCryptoMethod(method)
+    ) {
+      setError('')
+      setPaymentDeadline(Date.now() + depositWindowSeconds * 1000)
+      setRemainingSeconds(depositWindowSeconds)
+      setDepositStep(2)
+      return
+    }
     setBusy(true)
     setError('')
     try {
       if (dialog === 'deposit') {
-        const methods = result.data.methods
-        const method =
-          form.method && methods[form.method]
-            ? form.method
-            : Object.keys(methods).find((key) => methods[key])
         const amount = centsInput(form.amount)
         if (isManualCryptoMethod(method)) {
           if (!receipt) throw new Error('Upload your payment screenshot.')
           const proof = await uploadImage(receipt, 'deposit')
           await post('/wallet/topups', { method, amount, proof })
           setReceipt(null)
+          setDepositStep(1)
+          setPaymentDeadline(null)
+          setRemainingSeconds(depositWindowSeconds)
           toast('Payment screenshot submitted. Awaiting admin approval.')
         } else {
           const row = await post('/wallet/topups', { amount, method })
@@ -862,6 +900,10 @@ export function WalletPage({ initialAction = '' }) {
         description={
           initialAction === 'premium'
             ? 'Choose a prepaid Premium term and review its total before purchase.'
+            : initialAction === 'deposit'
+              ? depositStep === 1
+                ? 'Choose an amount and payment method to begin.'
+                : 'Send the payment, then attach proof for admin review.'
             : initialAction
             ? 'Review the amount and available payment options.'
             : 'Manage balances, track deposits, and request seller payouts.'
@@ -884,6 +926,13 @@ export function WalletPage({ initialAction = '' }) {
             form.method && methods[form.method]
               ? form.method
               : Object.keys(methods).find((key) => methods[key]) || ''
+          const depositMethods = Object.keys(methods).filter(
+            (method) => methods[method],
+          )
+          const countdown =
+            String(Math.floor(remainingSeconds / 60)).padStart(2, '0') +
+            ':' +
+            String(remainingSeconds % 60).padStart(2, '0')
           const history = data.history.filter(
             (row) =>
               tab === 'all' ||
@@ -1065,6 +1114,41 @@ export function WalletPage({ initialAction = '' }) {
                 <section className="panel spacing stack">
                   <form className="stack" onSubmit={submit}>
                     <ErrorBox text={error} />
+                    {dialog === 'deposit' &&
+                      isManualCryptoMethod(depositMethod) && (
+                        <div className="deposit-stepper" aria-label="Deposit steps">
+                          <div
+                            className={
+                              'deposit-step' +
+                              (depositStep === 1 ? ' active' : '')
+                            }
+                            aria-current={
+                              depositStep === 1 ? 'step' : undefined
+                            }
+                          >
+                            <span>1</span>
+                            <div>
+                              <strong>Choose deposit</strong>
+                              <small>Amount and network</small>
+                            </div>
+                          </div>
+                          <div
+                            className={
+                              'deposit-step' +
+                              (depositStep === 2 ? ' active' : '')
+                            }
+                            aria-current={
+                              depositStep === 2 ? 'step' : undefined
+                            }
+                          >
+                            <span>2</span>
+                            <div>
+                              <strong>Send payment</strong>
+                              <small>Address, QR and proof</small>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     {dialog === 'premium' ? (
                       <>
                         <p>
@@ -1113,6 +1197,12 @@ export function WalletPage({ initialAction = '' }) {
                         )}
                       </>
                     ) : (
+                      dialog === 'deposit' &&
+                      isManualCryptoMethod(depositMethod) &&
+                      depositStep === 2
+                    ) ? (
+                      null
+                    ) : (
                       <Field
                         label={
                           dialog === 'deposit' &&
@@ -1142,7 +1232,9 @@ export function WalletPage({ initialAction = '' }) {
                         />
                       </Field>
                     )}
-                    {dialog === 'deposit' && (
+                    {dialog === 'deposit' &&
+                      (!isManualCryptoMethod(depositMethod) ||
+                        depositStep === 1) && (
                       <>
                         <div className="row-actions">
                           {[5, 10, 50, 100].map((value) => (
@@ -1162,94 +1254,204 @@ export function WalletPage({ initialAction = '' }) {
                             </Button>
                           ))}
                         </div>
-                        <Field label="Payment method">
-                          <select
-                            required
-                            value={depositMethod}
-                            onChange={field(setForm, 'method')}
+                        <div className="deposit-method-field">
+                          <span className="field-label">Payment method</span>
+                          <div
+                            className="deposit-method-grid"
+                            role="radiogroup"
+                            aria-label="Payment method"
                           >
-                            {!configured && (
-                              <option value="">No payment methods configured</option>
-                            )}
-                            {Object.keys(methods)
-                              .filter((key) => methods[key])
-                              .map((key) => (
-                                <option key={key} value={key}>
-                                  {paymentMethodLabels[key] || friendly(key)}
-                                </option>
-                              ))}
-                          </select>
-                        </Field>
+                            {depositMethods.map((method) => (
+                              <label
+                                key={method}
+                                className={
+                                  'deposit-method-option' +
+                                  (depositMethod === method ? ' selected' : '')
+                                }
+                              >
+                                <input
+                                  type="radio"
+                                  name="depositMethod"
+                                  required
+                                  value={method}
+                                  checked={depositMethod === method}
+                                  onChange={() =>
+                                    setForm((previous) => ({
+                                      ...previous,
+                                      method,
+                                    }))
+                                  }
+                                />
+                                <span>
+                                  <strong>
+                                    {paymentMethodLabels[method] ||
+                                      friendly(method)}
+                                  </strong>
+                                  <small>
+                                    {paymentMethodDetails[method] ||
+                                      'Available payment method'}
+                                  </small>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
                       </>
                     )}
                     {dialog === 'deposit' &&
-                      isManualCryptoMethod(depositMethod) && (
+                      isManualCryptoMethod(depositMethod) &&
+                      depositStep === 2 && (
                         <>
-                          <section className="panel manual-crypto-payment">
-                            <h3>
-                              {depositMethod === 'bitcoin_btc'
-                                ? 'Pay with Bitcoin (BTC)'
-                                : `Pay with USDT on ${
-                                    depositMethod === 'usdt_bep20'
-                                      ? 'BSC (BEP20)'
-                                      : 'TRON (TRC20)'
-                                  }`}
-                            </h3>
-                            <p>
-                              Send only {depositMethod === 'bitcoin_btc'
-                                ? 'Bitcoin (BTC)'
-                                : `USDT on ${
-                                    depositMethod === 'usdt_bep20'
-                                      ? 'BSC (BEP20)'
-                                      : 'TRON (TRC20)'
-                                  }`}
-                              . Sending a different asset or using another
-                              network may result in lost funds.
-                            </p>
-                            <strong>
-                              {depositMethod === 'bitcoin_btc'
-                                ? 'USD value to deposit: '
-                                : 'Transfer amount: '}
-                              {form.amount
-                                ? Number(form.amount).toFixed(2) +
-                                  (depositMethod === 'bitcoin_btc'
-                                    ? ' USD equivalent in BTC'
-                                    : ' USDT')
-                                : 'enter an amount above'}
-                            </strong>
-                            <code>{depositAddress}</code>
-                            {depositAddress && (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => {
-                                  if (!navigator.clipboard?.writeText) {
-                                    toast('Clipboard access is unavailable.')
-                                    return
-                                  }
-                                  navigator.clipboard
-                                    .writeText(depositAddress)
-                                    .then(() => toast('Wallet address copied.'))
-                                    .catch(() =>
-                                      toast('Unable to copy the wallet address.'),
-                                    )
-                                }}
-                              >
-                                <Copy size={16} /> Copy wallet address
-                              </Button>
-                            )}
-                            {qr && (
-                              <img
-                                className="payment-qr"
-                                src={qr}
-                                alt={`QR code for ${paymentMethodLabels[depositMethod]} deposit address`}
-                              />
-                            )}
-                            <small>
-                              {depositMethod === 'bitcoin_btc'
-                                ? 'Bitcoin deposits are reviewed manually. Enter the USD equivalent and attach a payment receipt.'
-                                : 'Confirm the network shown by your wallet before sending. Deposits are reviewed manually.'}
-                            </small>
+                          <div className="row-actions">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => {
+                                setDepositStep(1)
+                                setReceipt(null)
+                                setPaymentDeadline(null)
+                                setRemainingSeconds(depositWindowSeconds)
+                                setError('')
+                              }}
+                            >
+                              <ArrowLeft size={16} /> Change amount or method
+                            </Button>
+                          </div>
+                          <section className="crypto-payment-card">
+                            <div className="crypto-payment-details">
+                              <div className="crypto-asset-heading">
+                                <span className="crypto-asset-mark">
+                                  {depositMethod === 'bitcoin_btc'
+                                    ? 'BTC'
+                                    : 'USDT'}
+                                </span>
+                                <div>
+                                  <strong>
+                                    {depositMethod === 'bitcoin_btc'
+                                      ? 'Bitcoin deposit'
+                                      : 'USDT deposit'}
+                                  </strong>
+                                  <small>
+                                    {paymentMethodDetails[depositMethod]}
+                                  </small>
+                                </div>
+                              </div>
+                              <div className="crypto-exact-amount">
+                                <small>
+                                  {depositMethod === 'bitcoin_btc'
+                                    ? 'Deposit value (USD equivalent)'
+                                    : 'Send exactly'}
+                                </small>
+                                <strong>
+                                  {Number(form.amount || 0).toFixed(2)}{' '}
+                                  {depositMethod === 'bitcoin_btc' ? 'USD' : 'USDT'}
+                                </strong>
+                                {depositMethod === 'bitcoin_btc' && (
+                                  <small>
+                                    Send the equivalent value in BTC.
+                                  </small>
+                                )}
+                              </div>
+                              <div className="crypto-address-block">
+                                <div className="crypto-address-heading">
+                                  <strong>Receiving wallet address</strong>
+                                  <small>
+                                    Confirm the network before sending.
+                                  </small>
+                                </div>
+                                {depositAddress ? (
+                                  <div className="crypto-address-row">
+                                    <code>{depositAddress}</code>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      onClick={() => {
+                                        if (!navigator.clipboard?.writeText) {
+                                          toast(
+                                            'Clipboard access is unavailable.',
+                                          )
+                                          return
+                                        }
+                                        navigator.clipboard
+                                          .writeText(depositAddress)
+                                          .then(() =>
+                                            toast('Wallet address copied.'),
+                                          )
+                                          .catch(() =>
+                                            toast(
+                                              'Unable to copy the wallet address.',
+                                            ),
+                                          )
+                                      }}
+                                    >
+                                      <Copy size={16} /> Copy address
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="notice error">
+                                    The receiving address is unavailable. Please
+                                    contact support.
+                                  </div>
+                                )}
+                              </div>
+                              <div className="crypto-network-warning">
+                                <LockKeyhole size={17} />
+                                <span>
+                                  Send only{' '}
+                                  {depositMethod === 'bitcoin_btc'
+                                    ? 'Bitcoin (BTC)'
+                                    : `USDT on ${
+                                        depositMethod === 'usdt_bep20'
+                                          ? 'BSC (BEP20)'
+                                          : 'TRON (TRC20)'
+                                      }`}
+                                  . Incorrect assets or networks may result in
+                                  permanent loss.
+                                </span>
+                              </div>
+                            </div>
+                            <aside className="crypto-payment-side">
+                              <div className="crypto-qr-panel">
+                                <div>
+                                  <strong>Scan to pay</strong>
+                                  <small>
+                                    Use your wallet app to scan this address.
+                                  </small>
+                                </div>
+                                {qr ? (
+                                  <img
+                                    className="payment-qr"
+                                    src={qr}
+                                    alt={`QR code for ${paymentMethodLabels[depositMethod]} deposit address`}
+                                  />
+                                ) : (
+                                  <span className="crypto-qr-placeholder">
+                                    QR code unavailable
+                                  </span>
+                                )}
+                                <small>
+                                  Verify the network and amount before
+                                  confirming the transfer.
+                                </small>
+                              </div>
+                              <div className="crypto-countdown">
+                                <Clock size={19} />
+                                <div>
+                                  <small>
+                                    {remainingSeconds > 0
+                                      ? 'Time remaining'
+                                      : 'Payment reminder ended'}
+                                  </small>
+                                  <strong>{countdown}</strong>
+                                </div>
+                                <span>30 MIN</span>
+                              </div>
+                              <p className="crypto-countdown-note">
+                                {remainingSeconds > 0
+                                  ? 'This is a reminder only. Your receiving address remains valid.'
+                                  : 'The reminder has ended, but your receiving address remains valid.'}
+                              </p>
+                            </aside>
                           </section>
                           <Field
                             label="Payment screenshot"
@@ -1304,7 +1506,10 @@ export function WalletPage({ initialAction = '' }) {
                         No payment method is configured.
                       </div>
                     )}
-                    {(dialog === 'deposit' || dialog === 'withdraw') &&
+                    {(dialog === 'withdraw' ||
+                      (dialog === 'deposit' &&
+                        (!isManualCryptoMethod(depositMethod) ||
+                          depositStep === 1))) &&
                       form.amount && (
                       <dl className="key-values">
                         <div>
@@ -1336,6 +1541,10 @@ export function WalletPage({ initialAction = '' }) {
                       disabled={
                         busy ||
                         (dialog === 'deposit' && !configured) ||
+                        (dialog === 'deposit' &&
+                          isManualCryptoMethod(depositMethod) &&
+                          depositStep === 2 &&
+                          (!receipt || !depositAddress)) ||
                         (dialog === 'withdraw' && !balances.earnings) ||
                         (dialog === 'premium' &&
                           !methods.demo &&
@@ -1346,7 +1555,9 @@ export function WalletPage({ initialAction = '' }) {
                         ? 'Working…'
                         : dialog === 'deposit'
                           ? isManualCryptoMethod(depositMethod)
-                            ? 'Submit payment for review'
+                            ? depositStep === 1
+                              ? 'Continue to payment'
+                              : 'Submit payment for review'
                             : 'Continue to checkout'
                           : dialog === 'withdraw'
                             ? 'Submit withdrawal'

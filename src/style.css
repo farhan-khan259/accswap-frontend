@@ -4077,37 +4077,304 @@ select {
   border-radius: 8px;
   border: 1px solid var(--line);
 }
-.manual-crypto-payment {
+.deposit-stepper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.deposit-step {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--muted);
+}
+.deposit-step.active {
+  border-color: var(--brand);
+  background: var(--soft);
+  color: var(--ink);
+}
+.deposit-step > span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 850;
+}
+.deposit-step.active > span {
+  background: var(--brand);
+  color: white;
+}
+.deposit-step > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.deposit-step strong,
+.crypto-countdown strong {
+  font-size: 12px;
+}
+.deposit-step small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.deposit-method-field {
+  display: grid;
+  gap: 8px;
+}
+.deposit-method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 9px;
+}
+.deposit-method-option {
+  display: flex;
   align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--white);
+  cursor: pointer;
+}
+.deposit-method-option.selected {
+  border-color: var(--brand);
+  background: var(--soft);
+}
+.deposit-method-option input[type='radio'] {
+  margin-top: 2px;
+}
+.deposit-method-option > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.deposit-method-option strong {
+  font-size: 12px;
+}
+.deposit-method-option small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.crypto-payment-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(230px, 0.65fr);
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.crypto-payment-details {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+.crypto-asset-heading {
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
-.manual-crypto-payment h3,
-.manual-crypto-payment p {
-  margin: 0;
+.crypto-asset-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 900;
 }
-.manual-crypto-payment p {
+.crypto-asset-heading > div {
+  display: grid;
+  gap: 4px;
+}
+.crypto-asset-heading strong {
+  font-size: 16px;
+}
+.crypto-asset-heading small,
+.crypto-address-heading small,
+.crypto-qr-panel small,
+.crypto-countdown-note {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 11px;
 }
-.manual-crypto-payment code {
-  width: 100%;
+.crypto-exact-amount {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+.crypto-exact-amount small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.crypto-exact-amount strong {
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.crypto-address-block {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.crypto-address-heading {
+  display: grid;
+  gap: 4px;
+}
+.crypto-address-heading strong {
+  font-size: 12px;
+}
+.crypto-address-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+.crypto-address-row code {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   padding: 11px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--soft);
-  font-size: 13px;
+  font-size: 12px;
   overflow-wrap: anywhere;
   user-select: all;
 }
-.manual-crypto-payment .payment-qr {
-  align-self: center;
-  width: 180px;
-  height: 180px;
+.crypto-address-row .btn {
+  white-space: nowrap;
+}
+.crypto-network-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.crypto-network-warning svg {
+  flex: 0 0 auto;
+  color: var(--brand);
+}
+.crypto-payment-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.crypto-qr-panel {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--soft);
+  text-align: center;
+}
+.crypto-qr-panel > div {
+  display: grid;
+  gap: 4px;
+}
+.crypto-qr-panel > div strong {
+  font-size: 13px;
+}
+.crypto-qr-panel .payment-qr {
+  width: 190px;
+  height: 190px;
   background: white;
   padding: 7px;
+}
+.crypto-qr-placeholder {
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.crypto-countdown {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--white);
+}
+.crypto-countdown > svg {
+  flex: 0 0 auto;
+  color: var(--brand);
+}
+.crypto-countdown > div {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.crypto-countdown small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.crypto-countdown strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.crypto-countdown > span {
+  padding: 4px 7px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.crypto-countdown-note {
+  margin: -5px 2px 0;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .crypto-payment-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .deposit-stepper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crypto-payment-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 13px;
+  }
+  .crypto-address-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crypto-address-row .btn {
+    justify-content: center;
+  }
 }
 .guide-steps {
   display: grid;
