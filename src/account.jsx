@@ -869,11 +869,13 @@ export function Settings() {
   const [dialogError, setDialogError] = useState('')
   const [busy, setBusy] = useState(false)
   const [selling, setSelling] = useState(
-    user.selling || {
-      modes: ['fastest', 'safest'],
-      network: 'BEP20',
-      destination: '',
-    },
+    user.selling
+      ? { ...user.selling, modes: ['fastest'] }
+      : {
+          modes: ['fastest'],
+          network: 'BEP20',
+          destination: '',
+        },
   )
   async function saveSelling(e) {
     e.preventDefault()
@@ -958,23 +960,9 @@ export function Settings() {
         <form className="panel spacing stack" onSubmit={saveSelling}>
           <ErrorBox text={error} />
           <h2>How buyers can purchase your listings</h2>
-          {['fastest', 'safest'].map((mode) => (
-            <label className="check" key={mode}>
-              <input
-                type="checkbox"
-                checked={selling.modes.includes(mode)}
-                onChange={(e) =>
-                  setSelling((prev) => ({
-                    ...prev,
-                    modes: e.target.checked
-                      ? [...prev.modes, mode]
-                      : prev.modes.filter((value) => value !== mode),
-                  }))
-                }
-              />{' '}
-              {mode === 'fastest' ? 'Fastest deal' : 'Safest deal'}
-            </label>
-          ))}
+          <label className="check">
+            <input type="checkbox" checked readOnly /> Fastest deal
+          </label>
           <h2>Payout destination</h2>
           <p>Save a default USDT destination for withdrawal requests.</p>
           <Field label="Network">

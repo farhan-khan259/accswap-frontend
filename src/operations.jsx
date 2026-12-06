@@ -438,7 +438,7 @@ export function Deals() {
                 ))}
               </div>
               <div className="platform-pills section-gap">
-                {['all', 'purchased', 'sold', 'fastest', 'safest'].map(
+                {['all', 'purchased', 'sold', 'fastest'].map(
                   (key) => (
                     <button
                       key={key}

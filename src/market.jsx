@@ -476,7 +476,7 @@ export function Home() {
             ],
             [
               'Learn how a deal closes',
-              'Check the Fastest and Safest paths, the review window, and when a dispute can be opened.',
+              'Check the Fastest deal path, the review window, and when a dispute can be opened.',
               '/how-it-works',
             ],
           ].map(([title, description, to]) => (
@@ -1200,7 +1200,7 @@ export function Listing() {
                     )}
                     {row.verifiedAt && (
                       <div className="verified-text">
-                        <ShieldCheck size={17} /> Ownership reviewed
+                        <ShieldCheck size={17} /> Ownership verified
                       </div>
                     )}
                   </div>
@@ -1370,17 +1370,11 @@ export function Listing() {
                           <Field label="Deal type">
                             <select
                               value={mode}
-                              onChange={(e) => setMode(e.target.value)}
+                            onChange={(e) => setMode(e.target.value)}
                             >
-                              {(row.dealModes || ['fastest', 'safest']).map(
-                                (value) => (
-                                  <option key={value} value={value}>
-                                    {value === 'fastest'
-                                      ? 'Fastest · wallet funds price and fee'
-                                      : 'Safest · wallet funds marketplace fee'}
-                                  </option>
-                                ),
-                              )}
+                            <option value="fastest">
+                              Fastest · wallet funds price and fee
+                            </option>
                             </select>
                           </Field>
                           <dl className="key-values">
@@ -1404,13 +1398,6 @@ export function Listing() {
                           <Link to="/app/wallet" className="text-link">
                             Open wallet <ArrowUpRight size={14} />
                           </Link>
-                          {mode === 'safest' && (
-                            <p className="muted">
-                              The listing price is arranged separately after the
-                              handoff is confirmed. This mode tracks the
-                              transfer and collects the platform fee.
-                            </p>
-                          )}
                           <button
                             type="button"
                             className="deal-back"
@@ -1776,12 +1763,6 @@ export function Escrow({ kind = 'process' }) {
             confirmation and admin release, the listing price becomes seller
             earnings.
           </p>
-          <h3>Safest deal</h3>
-          <p>
-            The buyer funds the marketplace fee. The deal room records the
-            handoff and the parties coordinate the listing-price payment
-            separately.
-          </p>
           <p className="notice">
             YouTube deals have a {site.holdDays}-day transfer review window.
           </p>
@@ -1790,16 +1771,13 @@ export function Escrow({ kind = 'process' }) {
       <section className="panel spacing stack section-gap">
         <h2>Deal process</h2>
         <div className="platform-pills">
-          {['fastest', 'safest'].map((value) => (
-            <button
-              key={value}
-              className={process === value ? 'selected' : ''}
-              onClick={() => setProcess(value)}
-              aria-pressed={process === value}
-            >
-              {friendly(value)} deal
-            </button>
-          ))}
+          <button
+            className="selected"
+            aria-pressed="true"
+            type="button"
+          >
+            Fastest deal
+          </button>
         </div>
         <ol className="guide-steps">
           <li>
@@ -1808,9 +1786,7 @@ export function Escrow({ kind = 'process' }) {
           </li>
           <li>
             <strong>Fund the deal.</strong>{' '}
-            {process === 'fastest'
-              ? 'Fund the listing price and fee through the wallet.'
-              : 'Fund the marketplace fee and wait for the review before arranging seller payment.'}
+            Fund the listing price and fee through the wallet.
           </li>
           <li>
             <strong>Complete the transfer review.</strong> Follow the steps and

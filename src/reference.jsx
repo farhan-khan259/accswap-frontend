@@ -81,7 +81,7 @@ const articles = [
     sections: [
       [
         'Compare deal types',
-        'Fastest funds the channel price and fee through the wallet. Safest collects the fee through Accswap and handles seller payment separately after review.',
+        'Fastest funds the channel price and fee through the wallet.',
       ],
       [
         'Follow the deal timeline',
