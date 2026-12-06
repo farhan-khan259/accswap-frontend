@@ -1537,6 +1537,62 @@ export function Listing() {
                               </div>
                             </section>
                           )}
+                          {row.platform === 'tiktok' && (
+                            <section className="facebook-deal-steps">
+                              <h3>Transaction steps</h3>
+                              <ol>
+                                <li>
+                                  <strong>
+                                    Buyer Pays 6-5-3% Service Fee ($1 minimum)
+                                  </strong>
+                                  <span>
+                                    The buyer pays 6% if unverified, 5% if
+                                    identity verified, or 3% with a Premium Badge
+                                    up front to lock the deal. This deal&apos;s fee
+                                    is {formatMoney(amount)}.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Seller Gives Access to Escrow Agent</strong>
+                                  <span>
+                                    The seller gives the TikTok account login,
+                                    email access, and 2FA details to the escrow agent.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Escrow Agent Secures Everything</strong>
+                                  <span>
+                                    The escrow agent changes the password, updates
+                                    2FA, checks account details, and tells the buyer
+                                    to pay.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Pays the Seller</strong>
+                                  <span>
+                                    The buyer pays the seller directly using the
+                                    agreed payment method.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Receives Full Access</strong>
+                                  <span>
+                                    After seller confirmation, the escrow agent hands
+                                    over the secured TikTok credentials, password,
+                                    and 2FA to the buyer.
+                                  </span>
+                                </li>
+                              </ol>
+                              <div className="deal-safety-alert" role="alert">
+                                <Flag size={18} />
+                                <p>
+                                  For security and dispute resolution, all
+                                  communication must happen through the platform
+                                  chat. External communication is not allowed.
+                                </p>
+                              </div>
+                            </section>
+                          )}
                           <section className="deal-payment-method">
                             <h3>Select Payment Method</h3>
                             <p>
