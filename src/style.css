@@ -2905,6 +2905,11 @@ select {
   padding: clamp(20px, 4vw, 36px);
   border-radius: 22px;
 }
+.deal-modal {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .deal-modal .modal-title {
   margin-bottom: 20px;
 }
@@ -2924,6 +2929,15 @@ select {
 .deal-create-fields .btn {
   width: 100%;
   min-height: 44px;
+}
+.facebook-link-private {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
 }
 .deal-terms-list {
   display: grid;
@@ -2950,6 +2964,116 @@ select {
 .deal-consent + .btn {
   width: 100%;
   min-height: 46px;
+}
+.deal-payment-method {
+  display: grid;
+  gap: 8px;
+}
+.deal-payment-method > p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.crypto-payment-option {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.crypto-payment-option input {
+  accent-color: var(--brand);
+}
+.crypto-payment-option span,
+.crypto-payment-option strong,
+.crypto-payment-option small {
+  display: block;
+}
+.crypto-payment-option small {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.deal-protection {
+  align-items: center;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+[data-theme='dark'] .deal-protection {
+  border-color: #166534;
+  background: #052e16;
+  color: #bbf7d0;
+}
+.deal-cancel {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #fda4af !important;
+  border-radius: 10px;
+  color: #dc2626;
+  font-weight: 800;
+}
+.facebook-deal-steps {
+  display: grid;
+  gap: 10px;
+}
+.facebook-deal-steps ol {
+  list-style: none;
+  counter-reset: facebook-step;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.facebook-deal-steps li {
+  counter-increment: facebook-step;
+  position: relative;
+  min-height: 38px;
+  padding-left: 46px;
+}
+.facebook-deal-steps li::before {
+  content: counter(facebook-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--brand);
+  font-weight: 800;
+}
+.facebook-deal-steps li strong,
+.facebook-deal-steps li span {
+  display: block;
+}
+.facebook-deal-steps li span {
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 13px;
+}
+.deal-safety-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #fecdd3;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #b91c1c;
+  line-height: 1.5;
+}
+.deal-safety-alert svg {
+  margin-top: 2px;
+}
+[data-theme='dark'] .deal-safety-alert {
+  border-color: #7f1d1d;
+  background: #450a0a;
+  color: #fecdd3;
 }
 .deal-back {
   align-self: center;

@@ -612,6 +612,20 @@ export function Deal() {
                         </dd>
                       </div>
                     )}
+                    {row.facebookProfileLink && (
+                      <div>
+                        <dt>Facebook profile</dt>
+                        <dd>
+                          <a
+                            href={row.facebookProfileLink}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open profile
+                          </a>
+                        </dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Marketplace fee</dt>
                       <dd>{formatMoney(row.fee)}</dd>

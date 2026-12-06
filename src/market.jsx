@@ -915,6 +915,7 @@ export function Listing() {
   const [mode, setMode] = useState('fastest')
   const [agreed, setAgreed] = useState(false)
   const [accessEmail, setAccessEmail] = useState('')
+  const [facebookProfileLink, setFacebookProfileLink] = useState('')
   const [termsAgreed, setTermsAgreed] = useState(false)
   const [countdown, setCountdown] = useState(0)
   const navigate = useNavigate(),
@@ -932,6 +933,7 @@ export function Listing() {
     setAgreed(false)
     setTermsAgreed(false)
     setAccessEmail('')
+    setFacebookProfileLink('')
     setCountdown(0)
     setReason('')
     setStatus({ busy: false, error: '' })
@@ -963,6 +965,8 @@ export function Listing() {
           mode,
           expectedPrice: row.price,
           accessEmail,
+          facebookProfileLink:
+            row.platform === 'facebook' ? facebookProfileLink.trim() : undefined,
           termsAccepted: true,
         })
         navigate('/app/deals/' + deal._id)
@@ -1221,7 +1225,7 @@ export function Listing() {
                       {
                         'purchase-details': 'Create a deal',
                         'purchase-terms': 'Please read this carefully!',
-                        'purchase-confirm': 'Confirm deal',
+                        'purchase-confirm': 'Create a Deal',
                         contact: 'Marketplace chat rules',
                         report: 'Report this listing',
                       }[modal]
@@ -1298,6 +1302,31 @@ export function Listing() {
                                   changing monetization settings.
                                 </li>
                               </>
+                            ) : row.platform === 'facebook' ? (
+                              <>
+                                <li>
+                                  The buyer pays the AccSwap service fee before
+                                  the deal is locked.
+                                </li>
+                                <li>
+                                  The seller assigns escrow agent&apos;s Page as
+                                  administrator.
+                                </li>
+                                <li>
+                                  The escrow agent verifies access and removes
+                                  other administrators, then tells the buyer to
+                                  pay the seller.
+                                </li>
+                                <li>
+                                  The buyer pays the seller using the agreed
+                                  payment method.
+                                </li>
+                                <li>
+                                  The escrow agent assigns the buyer&apos;s
+                                  Facebook profile as the new Page/Group
+                                  administrator after seller confirmation.
+                                </li>
+                              </>
                             ) : (
                               <>
                                 <li>
@@ -1320,6 +1349,16 @@ export function Listing() {
                               </>
                             )}
                           </ol>
+                          {row.platform === 'facebook' && (
+                            <div className="deal-safety-alert" role="alert">
+                              <Flag size={18} />
+                              <p>
+                                For security and dispute resolution, all
+                                communication must happen through the platform
+                                chat. External communication is not allowed.
+                              </p>
+                            </div>
+                          )}
                           <Link
                             className="text-link"
                             to={
@@ -1367,19 +1406,9 @@ export function Listing() {
                       )}
                       {modal === 'purchase-confirm' && (
                         <>
-                          <Field label="Deal type">
-                            <select
-                              value={mode}
-                            onChange={(e) => setMode(e.target.value)}
-                            >
-                            <option value="fastest">
-                              Fastest · wallet funds price and fee
-                            </option>
-                            </select>
-                          </Field>
                           <dl className="key-values">
                             <div>
-                              <dt>Listing price</dt>
+                              <dt>Channel / Account</dt>
                               <dd>{formatMoney(row.price)}</dd>
                             </div>
                             <div>
@@ -1395,18 +1424,178 @@ export function Listing() {
                               </dd>
                             </div>
                           </dl>
+                          {row.platform === 'facebook' && (
+                            <section className="facebook-deal-steps">
+                              <h3>Transaction steps</h3>
+                              <ol>
+                                <li>
+                                  <strong>
+                                    Buyer Pays 6-5-3% Service Fee ($1 minimum)
+                                  </strong>
+                                  <span>
+                                    The buyer pays 6% if unverified, 5% if
+                                    identity verified, or 3% with a Premium
+                                    badge up front to lock the deal. This deal&apos;s
+                                    fee is {formatMoney(amount)}.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Seller Assigns Escrow Agent&apos;s Page as Admin</strong>
+                                  <span>
+                                    The seller assigns the escrow agent&apos;s
+                                    Facebook profile as an administrator of the
+                                    Page/Group.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Escrow Agent Verifies &amp; Removes Other Admins</strong>
+                                  <span>
+                                    The escrow agent checks everything, removes
+                                    the other administrators, and tells the buyer
+                                    to pay the seller.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Pays the Seller</strong>
+                                  <span>
+                                    The buyer pays the seller directly using the
+                                    agreed payment method.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Assigned as New Admin</strong>
+                                  <span>
+                                    After the seller&apos;s confirmation, the escrow
+                                    agent assigns the buyer&apos;s Facebook profile
+                                    as the Page/Group Administrator.
+                                  </span>
+                                </li>
+                              </ol>
+                              <div className="deal-safety-alert" role="alert">
+                                <Flag size={18} />
+                                <p>
+                                  For security and dispute resolution, all
+                                  communication must happen through the platform
+                                  chat. External communication is not allowed.
+                                </p>
+                              </div>
+                            </section>
+                          )}
+                          {row.platform === 'instagram' && (
+                            <section className="facebook-deal-steps">
+                              <h3>Transaction steps</h3>
+                              <ol>
+                                <li>
+                                  <strong>
+                                    The buyer pays 6% if unverified, 5% if
+                                    verified, or 3% with a Premium Badge
+                                  </strong>
+                                  <span>
+                                    The buyer pays 6% if unverified, 5% if
+                                    identity verified, or 3% with a Premium
+                                    Badge (minimum $1) up front to lock the deal.
+                                    This deal&apos;s fee is {formatMoney(amount)}.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Seller Gives Access to Escrow Agent</strong>
+                                  <span>
+                                    The seller gives the Instagram account login,
+                                    email access, and 2FA details to the escrow agent.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Escrow Agent Secures Everything</strong>
+                                  <span>
+                                    The escrow agent updates the password and 2FA,
+                                    checks account details, and tells the buyer to pay.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Pays the Seller</strong>
+                                  <span>
+                                    The buyer pays the seller directly using the
+                                    agreed payment method.
+                                  </span>
+                                </li>
+                                <li>
+                                  <strong>Buyer Receives Full Access</strong>
+                                  <span>
+                                    After seller confirmation, the escrow agent hands
+                                    over the secured account credentials, password,
+                                    and 2FA to the buyer.
+                                  </span>
+                                </li>
+                              </ol>
+                              <div className="deal-safety-alert" role="alert">
+                                <Flag size={18} />
+                                <p>
+                                  For security and dispute resolution, all
+                                  communication must happen through the platform
+                                  chat. External communication is not allowed.
+                                </p>
+                              </div>
+                            </section>
+                          )}
+                          <section className="deal-payment-method">
+                            <h3>Select Payment Method</h3>
+                            <p>
+                              Choose how you will pay the seller. Only one
+                              payment method is available.
+                            </p>
+                            <label className="crypto-payment-option">
+                              <input type="radio" checked readOnly />
+                              <span>
+                                <strong>Crypto</strong>
+                                <small>Wallet-funded crypto payment</small>
+                              </span>
+                            </label>
+                          </section>
+                          {row.platform === 'facebook' && (
+                            <Field
+                              label="Provide link to your Facebook profile"
+                              hint="Please join the group first if this is a group listing."
+                            >
+                              <input
+                                required
+                                type="url"
+                                maxLength={2048}
+                                value={facebookProfileLink}
+                                onChange={(event) =>
+                                  setFacebookProfileLink(event.target.value)
+                                }
+                                placeholder="https://facebook.com/your.profile"
+                                pattern="https?:\/\/(www\.)?(facebook\.com|fb\.com)\/.+"
+                                title="Enter a valid Facebook or fb.com profile link"
+                              />
+                              <p className="facebook-link-private">
+                                <LockKeyhole size={14} />
+                                <span>
+                                  This link is private - only you and the escrow
+                                  agent can see it. The seller will not see it.
+                                </span>
+                              </p>
+                            </Field>
+                          )}
+                          <div className="deal-safety-alert deal-protection">
+                            <ShieldCheck size={18} />
+                            <p>
+                              Your transaction is protected by AccSwap secure
+                              escrow service.
+                            </p>
+                          </div>
                           <Link to="/app/wallet" className="text-link">
                             Open wallet <ArrowUpRight size={14} />
                           </Link>
                           <button
                             type="button"
-                            className="deal-back"
+                            className="deal-back deal-cancel"
                             onClick={() => setModal('purchase-terms')}
                           >
-                            Go back
+                            ✕ Cancel &amp; Go Back
                           </button>
                           <Button type="submit" disabled={status.busy}>
-                            {status.busy ? 'Working…' : 'Confirm deal'}{' '}
+                            {status.busy ? 'Working…' : 'Create Deal'}{' '}
                             <ArrowRight size={16} />
                           </Button>
                         </>
