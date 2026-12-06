@@ -1695,7 +1695,10 @@ export function Invoices() {
                   </div>
                   <strong>
                     {formatMoney(
-                      row.fee + (row.mode === 'fastest' ? row.price : 0),
+                      row.fee +
+                        (row.mode === 'fastest' && row.platform === 'youtube'
+                          ? row.price
+                          : 0),
                     )}
                   </strong>
                   <Button variant="outline" onClick={() => setCurrent(row)}>
@@ -1736,7 +1739,10 @@ export function Invoices() {
                 <dd>
                   {formatMoney(
                     current.fee +
-                      (current.mode === 'fastest' ? current.price : 0),
+                      (current.mode === 'fastest' &&
+                      current.platform === 'youtube'
+                        ? current.price
+                        : 0),
                   )}
                 </dd>
               </div>

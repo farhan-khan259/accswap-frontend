@@ -1422,11 +1422,23 @@ export function Listing() {
                               <dt>Due from wallet</dt>
                               <dd>
                                 {formatMoney(
-                                  amount + (mode === 'fastest' ? row.price : 0),
+                                  amount +
+                                    (mode === 'fastest' &&
+                                    row.platform === 'youtube'
+                                      ? row.price
+                                      : 0),
                                 )}
                               </dd>
                             </div>
                           </dl>
+                          {row.platform !== 'youtube' && (
+                            <p className="muted">
+                              Only the AccSwap fee is paid through the wallet.
+                              The account/Page price is paid directly to the
+                              seller through the deal chat using the agreed
+                              payment method.
+                            </p>
+                          )}
                           {row.platform === 'facebook' && (
                             <section className="facebook-deal-steps">
                               <h3>Transaction steps</h3>
