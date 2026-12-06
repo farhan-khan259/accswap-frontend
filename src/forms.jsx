@@ -68,7 +68,7 @@ export function Auth({ initialMode = 'login' }) {
   const [form, setForm] = useState({
     name: '',
     username: '',
-    email: '',
+    email: user?.email || '',
     password: '',
     confirm: '',
     code: '',
@@ -76,6 +76,10 @@ export function Auth({ initialMode = 'login' }) {
   })
   const [codeKind, setCodeKind] = useState('')
   const [state, setState] = useState({ busy: false, error: '', notice: '' })
+  useEffect(() => {
+    if (mode === 'resend' && user?.email)
+      setForm((previous) => ({ ...previous, email: user.email }))
+  }, [mode, user?.email])
   const change = (target) => {
     setCodeKind('')
     const q = new URLSearchParams(query)
@@ -186,7 +190,7 @@ export function Auth({ initialMode = 'login' }) {
       setState({ busy: false, error: error.message, notice: '' })
     }
   }
-  if (user && !token)
+  if (user && !token && mode !== 'resend')
     return (
       <div className="wrap route-space narrow">
         <PageHead title="You’re signed in" />
@@ -396,6 +400,7 @@ export function Auth({ initialMode = 'login' }) {
                   icon={Mail}
                   required
                   type="email"
+                  readOnly={mode === 'resend' && Boolean(user)}
                   autoComplete={mode === 'login' ? 'username' : 'email'}
                   placeholder="you@example.com"
                   value={form.email}
