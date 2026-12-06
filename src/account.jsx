@@ -849,7 +849,7 @@ export function Settings() {
     username: user.username,
     bio: user.bio || '',
     phone: user.phone || '',
-    country: user.country || 'PK',
+    country: user.country || '',
     avatar: user.avatar || null,
     billing: user.billing || '',
   }))
@@ -1011,9 +1011,10 @@ export function Settings() {
                 onChange={field(setForm, 'username')}
               />
             </Field>
-            <Field label="Country code" hint="Two-letter code, e.g. PK">
+            <Field label="Country code" hint="Two-letter code, e.g. US">
               <input
                 required
+                placeholder=""
                 maxLength={2}
                 pattern="[A-Za-z]{2}"
                 value={form.country}
@@ -1025,7 +1026,7 @@ export function Settings() {
             <Field label="Phone">
               <input
                 type="tel"
-                placeholder="+923001234567"
+                placeholder=""
                 value={form.phone}
                 onChange={field(setForm, 'phone')}
               />

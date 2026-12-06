@@ -862,7 +862,7 @@ function Wizard({ row }) {
                       audienceCountry: e.target.value.toUpperCase(),
                     }))
                   }
-                  placeholder="PK"
+                  placeholder="US"
                 />
               </Field>
               <Field label="Account age in months">
