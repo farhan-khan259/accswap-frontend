@@ -967,8 +967,8 @@ export function WalletPage({ initialAction = '' }) {
           const configured = Object.values(methods).some(Boolean)
           const premiumPackages = [
             { months: 2, discount: 0 },
-            { months: 12, discount: 3 },
-            { months: 24, discount: 6 },
+            { months: 12, discount: 10 },
+            { months: 24, discount: 20 },
           ]
           const premiumTotal = (months, discount) =>
             Math.round(
@@ -1235,9 +1235,11 @@ export function WalletPage({ initialAction = '' }) {
                                 {formatMoney(premiumTotal(months, discount))}
                               </strong>
                               <span>
-                                {discount
-                                  ? `Total · save ${discount}%`
-                                  : 'Total · minimum term'}
+                                {months === 2
+                                  ? 'Minimum term'
+                                  : months === 12
+                                    ? 'Save 10% ($7.20 off)'
+                                    : 'Save 20% ($28.80 off)'}
                               </span>
                             </button>
                           ))}
