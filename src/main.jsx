@@ -42,6 +42,7 @@ import {
   put,
   toAuth,
   useApp,
+  Avatar,
 } from './ui.jsx'
 import {
   Home,
@@ -326,7 +327,7 @@ function Header() {
                     aria-expanded={profile}
                     onClick={() => setProfile(!profile)}
                   >
-                    <span className="avatar">{user.name[0]}</span>
+                    <Avatar person={user} />
                     <ChevronDown size={15} />
                     <span className="sr-only">Account</span>
                   </button>

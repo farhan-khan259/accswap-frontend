@@ -26,6 +26,7 @@ import {
   useApp,
   useData,
   useMoney,
+  Avatar,
 } from './ui.jsx'
 import { publicOnly } from './public-data.js'
 
@@ -242,13 +243,7 @@ export function TopSellers() {
                   <span className="rank-number">
                     {index === 0 ? <Trophy size={19} /> : index + 1}
                   </span>
-                  <span className="avatar">
-                    {row.seller.avatar ? (
-                      <img src={imagePath(row.seller.avatar)} alt="" />
-                    ) : (
-                      row.seller.name[0]
-                    )}
-                  </span>
+                  <Avatar person={row.seller} />
                   <div>
                     <strong>
                       {row.seller.name}{' '}

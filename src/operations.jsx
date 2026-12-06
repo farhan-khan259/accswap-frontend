@@ -43,6 +43,8 @@ import {
   useApp,
   useData,
   apiBase,
+  PresenceBadge,
+  Avatar,
 } from './ui.jsx'
 
 const manualCryptoMethods = new Set([
@@ -168,20 +170,34 @@ export function Chat() {
           {list.map((row) => {
             const other = row.people.find((u) => u._id !== user._id)
             return (
-              <Link
+              <div
                 key={row._id}
-                to={'/app/chat/' + row._id}
-                className={row._id === id ? 'active' : ''}
+                className={'chat-row' + (row._id === id ? ' active' : '')}
               >
-                <span className="avatar">{other?.name?.[0] || 'A'}</span>
-                <div>
+                {other ? (
+                  <Link
+                    to={'/seller/' + other._id}
+                    className="chat-profile-link"
+                    aria-label={'Open ' + other.name + ' profile'}
+                    title="View profile"
+                  >
+                    <Avatar person={other} />
+                  </Link>
+                ) : (
+                  <Avatar name="A" />
+                )}
+                <Link
+                  to={'/app/chat/' + row._id}
+                  className="chat-conversation-link"
+                >
                   <strong>{row.title}</strong>
+                  {other && <PresenceBadge person={other} compact />}
                   <small>
                     {row.dealStage && friendly(row.dealStage) + ' · '}
                     {row.lastMessage || other?.name || 'New conversation'}
                   </small>
-                </div>
-              </Link>
+                </Link>
+              </div>
             )
           })}
         </aside>
@@ -211,6 +227,10 @@ function Thread({ id }) {
     [sending, setSending] = useState(false)
   const scroll = useRef(null)
   const latest = useRef('')
+  useEffect(() => {
+    const timer = setInterval(() => thread.reload(), 8000)
+    return () => clearInterval(timer)
+  }, [id])
   useEffect(() => {
     let active = true
     const load = () =>
@@ -303,19 +323,37 @@ function Thread({ id }) {
               <ArrowLeft size={19} />
             </Link>
             <div>
-              <strong>{data.title}</strong>
-              <small>
-                {data.people
-                  .filter((row) => row._id !== user._id)
-                  .map((row) => row.name)
-                  .join(', ')}
-              </small>
+              {data.people
+                .filter((row) => row._id !== user._id)
+                .map((row) => (
+                  <div className="thread-person" key={row._id}>
+                    <Link
+                      className="thread-profile-name"
+                      to={'/seller/' + row._id}
+                    >
+                      <strong>{row.name}</strong>
+                    </Link>
+                    <small>{data.title}</small>
+                    <PresenceBadge person={row} compact />
+                  </div>
+                ))}
             </div>
             {data.kind === 'deal' && (
               <Link className="text-link" to={'/app/deals/' + data.source}>
                 Deal details
               </Link>
             )}
+            {data.people
+              .filter((row) => row._id !== user._id)
+              .map((row) => (
+                <Link
+                  key={'profile-' + row._id}
+                  className="text-link thread-view-profile"
+                  to={'/seller/' + row._id}
+                >
+                  View profile
+                </Link>
+              ))}
           </header>
           <ContactSafetyNotice />
           <div className="message-scroll" ref={scroll}>

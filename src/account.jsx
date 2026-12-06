@@ -52,6 +52,8 @@ import {
   uploadImage,
   useApp,
   useData,
+  PresenceBadge,
+  Avatar,
 } from './ui.jsx'
 
 const navigation = [
@@ -75,13 +77,7 @@ export function Account() {
     <div className="wrap route-space workspace-layout">
       <aside className="workspace-nav">
         <div className="workspace-identity">
-          <span className="avatar">
-            {user.avatar ? (
-              <img src={imagePath(user.avatar)} alt="" />
-            ) : (
-              user.name[0]
-            )}
-          </span>
+          <Avatar person={user} />
           <div>
             <strong>{user.name}</strong>
             <small>@{user.username}</small>
@@ -137,18 +133,13 @@ export function Profile() {
       />
       <section className="panel spacing stack">
         <div className="seller-profile">
-          <span className="avatar large">
-            {user.avatar ? (
-              <img src={imagePath(user.avatar)} alt="" />
-            ) : (
-              user.name[0]
-            )}
-          </span>
+          <Avatar person={user} size="large" />
           <div>
             <h2>{user.name}</h2>
             <p>
               @{user.username} · {user.email}
             </p>
+            <PresenceBadge person={user} />
           </div>
         </div>
         <h3>Profile completion</h3>
@@ -1059,9 +1050,10 @@ export function Settings() {
               />
             </Field>
             {form.avatar && (
-              <span className="avatar large">
-                <img src={imagePath(form.avatar)} alt="Profile preview" />
-              </span>
+              <Avatar
+                person={{ ...user, avatar: form.avatar }}
+                size="large"
+              />
             )}
             <Field label="Bio" wide>
               <textarea

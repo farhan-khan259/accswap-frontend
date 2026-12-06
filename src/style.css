@@ -84,6 +84,61 @@ svg {
   flex-shrink: 0;
   vertical-align: middle;
 }
+.presence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 800;
+}
+.presence-badge.compact {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgb(34 197 94 / 16%);
+}
+.presence-badge.offline {
+  color: #71717a;
+}
+.presence-badge.offline .presence-dot {
+  background: #a1a1aa;
+  box-shadow: 0 0 0 2px rgb(161 161 170 / 16%);
+}
+.avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.avatar-presence-dot {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: #a1a1aa;
+  z-index: 2;
+}
+.avatar-presence-dot.online {
+  background: #22c55e;
+  box-shadow: 0 0 0 1px rgb(34 197 94 / 18%);
+}
+.avatar-wrap.large .avatar-presence-dot {
+  width: 15px;
+  height: 15px;
+  right: 1px;
+  bottom: 2px;
+  border-width: 3px;
+}
 ::selection {
   background: var(--accent);
   color: var(--deep);
@@ -2755,11 +2810,26 @@ select {
   border-radius: 8px;
   padding: 8px;
 }
-.chat-list > a:hover,
-.chat-list > a.active {
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 8px;
+}
+.chat-row:hover,
+.chat-row.active {
   background: var(--soft);
 }
-.chat-list > a > div {
+.chat-profile-link {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.chat-profile-link:hover .avatar {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.chat-conversation-link {
   min-width: 0;
   overflow: hidden;
 }
@@ -2804,6 +2874,25 @@ select {
 }
 .thread header small {
   font-size: 11px;
+}
+.thread-person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+}
+.thread-profile-name {
+  min-width: 0;
+}
+.thread-profile-name strong {
+  color: var(--brand);
+}
+.thread-person small {
+  grid-column: 1/-1;
+}
+.thread-view-profile {
+  white-space: nowrap;
 }
 .message-scroll {
   height: 345px;
@@ -4564,6 +4653,11 @@ select {
   padding: 22px;
 }
 .seller-public-avatar {
+  width: 82px;
+  height: 82px;
+  font-size: 30px;
+}
+.seller-public-avatar .avatar {
   width: 82px;
   height: 82px;
   font-size: 30px;

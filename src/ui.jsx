@@ -92,6 +92,34 @@ export const compact = (value = 0) =>
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(value)
+export function PresenceBadge({ person, compact = false }) {
+  return (
+    <span className={'presence-badge' + (compact ? ' compact' : '') + (!person?.online ? ' offline' : '')}>
+      <span className="presence-dot" aria-hidden="true" />
+      {person?.online ? 'Online' : 'Offline'}
+    </span>
+  )
+}
+export function Avatar({ person, name = '', size = '', className = '' }) {
+  return (
+    <span
+      className={'avatar-wrap' + (size ? ' ' + size : '') + (className ? ' ' + className : '')}
+    >
+      <span className={'avatar' + (size === 'large' ? ' large' : '')}>
+        {person?.avatar ? (
+          <img src={imagePath(person.avatar)} alt="" />
+        ) : (
+          (person?.name || name || '?')[0]
+        )}
+      </span>
+      <span
+        className={'avatar-presence-dot' + (person?.online ? ' online' : '')}
+        aria-label={person?.online ? 'Online' : 'Offline'}
+        title={person?.online ? 'Online' : 'Offline'}
+      />
+    </span>
+  )
+}
 export const friendly = (value) =>
   String(value || '')
     .replaceAll('_', ' ')

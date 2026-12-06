@@ -61,6 +61,7 @@ import {
   uploadImage,
   useApp,
   useData,
+  Avatar,
 } from './ui.jsx'
 
 const sections = [
@@ -356,9 +357,7 @@ function AdminMessages() {
                       to={'/admin/messages/' + row._id}
                       className={id === row._id ? 'active' : ''}
                     >
-                      <span className="avatar">
-                        {customer?.name?.[0] || 'U'}
-                      </span>
+                      <Avatar person={customer} name="U" />
                       <div>
                         <strong>
                           {customer?.name || 'Support conversation'}

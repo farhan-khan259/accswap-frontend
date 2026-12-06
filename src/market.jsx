@@ -54,6 +54,8 @@ import {
   useApp,
   useData,
   centsInput,
+  PresenceBadge,
+  Avatar,
 } from './ui.jsx'
 import { publicOnly } from './public-data.js'
 
@@ -1142,7 +1144,7 @@ export function Listing() {
                       className="seller-link"
                       to={'/seller/' + row.seller._id}
                     >
-                      <span className="avatar">{row.seller.name[0]}</span>
+                      <Avatar person={row.seller} />
                       <span>
                         <small>Listed by</small>
                         <strong>
@@ -1151,6 +1153,7 @@ export function Listing() {
                             <BadgeCheck size={15} />
                           )}
                         </strong>
+                        <PresenceBadge person={row.seller} compact />
                         {row.seller.tier === 'premium' && (
                           <Chip value="premium" />
                         )}
@@ -1736,16 +1739,15 @@ export function Seller() {
             <div className="seller-public-layout">
               <aside className="seller-sidebar">
                 <section className="panel seller-about">
-                  <span className="avatar large seller-public-avatar">
-                    {data.seller.avatar ? (
-                      <img src={imagePath(data.seller.avatar)} alt="" />
-                    ) : (
-                      data.seller.name[0]
-                    )}
-                  </span>
+                  <Avatar
+                    person={data.seller}
+                    size="large"
+                    className="seller-public-avatar"
+                  />
                   <div className="seller-name">
                     <h1>{data.seller.name}</h1>
                     <span>@{data.seller.username}</span>
+                    <PresenceBadge person={data.seller} />
                     {data.seller.tier === 'premium' && (
                       <Chip value="premium" />
                     )}
