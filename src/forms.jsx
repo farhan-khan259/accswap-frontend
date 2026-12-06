@@ -638,8 +638,13 @@ function Wizard({ row }) {
     setBusy(true)
     try {
       const data = await post('/lookup', { url: form.url })
-      setForm((previous) => ({ ...previous, ...data }))
-      toast('Channel details loaded.')
+      const { imageWarning, ...details } = data
+      setForm((previous) => ({
+        ...previous,
+        ...details,
+        ...(details.cover ? {} : { cover: previous.cover }),
+      }))
+      toast(imageWarning || 'Channel details loaded.')
     } catch (err) {
       setError(err.message)
     } finally {
