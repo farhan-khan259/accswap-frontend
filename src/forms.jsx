@@ -928,7 +928,7 @@ function Wizard({ row }) {
                   placeholder="US"
                 />
               </Field>
-              <Field label="Account age in months">
+              <Field label="Created in">
                 <input
                   type="number"
                   min="0"
