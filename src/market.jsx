@@ -1759,7 +1759,7 @@ export function Seller() {
                   <div className="seller-name">
                     <h1>{data.seller.name}</h1>
                     <span>@{data.seller.username}</span>
-                    <PresenceBadge person={data.seller} />
+                    <PresenceBadge person={data.seller} showLastSeen />
                     {data.seller.tier === 'premium' && (
                       <Chip value="premium" />
                     )}

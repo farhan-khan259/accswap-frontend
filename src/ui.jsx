@@ -92,11 +92,42 @@ export const compact = (value = 0) =>
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(value)
-export function PresenceBadge({ person, compact = false }) {
+function lastActiveLabel(value) {
+  if (!value) return null
+  const timestamp = new Date(value).getTime()
+  if (!Number.isFinite(timestamp)) return null
+  const minutes = Math.floor(Math.max(0, Date.now() - timestamp) / 60000)
+  if (minutes < 1) return 'Active just now'
+  if (minutes < 60)
+    return `Active ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24)
+    return `Active ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `Active ${days} ${days === 1 ? 'day' : 'days'} ago`
+  const months = Math.floor(days / 30)
+  if (months < 12)
+    return `Active ${months} ${months === 1 ? 'month' : 'months'} ago`
+  const years = Math.floor(months / 12)
+  return `Active ${years} ${years === 1 ? 'year' : 'years'} ago`
+}
+export function PresenceBadge({
+  person,
+  compact = false,
+  showLastSeen = false,
+}) {
+  const label = showLastSeen
+    ? person?.online
+      ? 'Active now'
+      : lastActiveLabel(person?.lastSeenAt)
+    : person?.online
+      ? 'Online'
+      : 'Offline'
+  if (!label) return null
   return (
     <span className={'presence-badge' + (compact ? ' compact' : '') + (!person?.online ? ' offline' : '')}>
       <span className="presence-dot" aria-hidden="true" />
-      {person?.online ? 'Online' : 'Offline'}
+      {label}
     </span>
   )
 }
