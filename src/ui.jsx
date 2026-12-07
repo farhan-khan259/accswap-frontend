@@ -633,7 +633,7 @@ export function Cards({ items, view = 'grid' }) {
     />
   )
 }
-export function FormActions({ children, back, onBack, busy }) {
+export function FormActions({ children, back, onBack, busy, disabled = false }) {
   return (
     <div className="form-actions">
       {back && (
@@ -641,7 +641,7 @@ export function FormActions({ children, back, onBack, busy }) {
           Back
         </Button>
       )}
-      <Button disabled={busy} type="submit">
+      <Button disabled={busy || disabled} type="submit">
         {busy ? 'Saving…' : children}
         <ArrowRight size={16} />
       </Button>

@@ -547,7 +547,6 @@ const blank = {
   strike: false,
   screenshots: [],
   cover: '',
-  verifyYouTube: false,
   notifyListingUpdates: true,
 }
 const steps = [
@@ -590,6 +589,7 @@ function Wizard({ row }) {
   const [error, setError] = useState('')
   const [attest, setAttest] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [profileCheck, setProfileCheck] = useState(null)
   const change = (key) => field(setForm, key)
   const listingType = {
     youtube: 'YouTube channel',
@@ -642,16 +642,47 @@ function Wizard({ row }) {
     setError('')
     setBusy(true)
     try {
-      const data = await post('/lookup', { url: form.url })
-      const { imageWarning, ...details } = data
+      const url = form.url
+      const data = await post('/lookup', { url, platform: form.platform })
+      const { imageWarning, bio, ...details } = data
       setForm((previous) => ({
         ...previous,
         ...details,
         ...(details.cover ? {} : { cover: previous.cover }),
       }))
+      setProfileCheck({
+        url,
+        bio: bio || '',
+        matchesProof: null,
+      })
       toast(imageWarning || 'Channel details loaded.')
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function verifyProfile() {
+    setError('')
+    setBusy(true)
+    try {
+      const url = form.url
+      const result = await post(
+        '/my/listings/' + draft._id + '/verify-profile',
+        { url },
+      )
+      setForm((previous) => ({
+        ...previous,
+        title: result.title,
+        audience: result.audience,
+        videos: result.videos,
+        ...(result.cover ? { cover: result.cover } : {}),
+      }))
+      setProfileCheck({ ...result, url })
+      if (result.imageWarning) toast(result.imageWarning)
+    } catch (err) {
+      setError(err.message)
+      setProfileCheck(null)
     } finally {
       setBusy(false)
     }
@@ -755,7 +786,10 @@ function Wizard({ row }) {
                   required
                   type="url"
                   value={form.url}
-                  onChange={change('url')}
+                  onChange={(event) => {
+                    setProfileCheck(null)
+                    change('url')(event)
+                  }}
                   placeholder={
                     form.platform === 'youtube'
                       ? 'https://www.youtube.com/@yourchannel'
@@ -766,23 +800,42 @@ function Wizard({ row }) {
                           : 'https://www.tiktok.com/@yourprofile'
                   }
                 />
-                {form.platform === 'youtube' && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={busy || !form.url || !site.youtubeReady}
-                    onClick={lookup}
-                  >
-                    Fetch details
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    busy ||
+                    !form.url ||
+                    (form.platform === 'youtube'
+                      ? !site.youtubeReady
+                      : !site.apifyReady)
+                  }
+                  onClick={lookup}
+                >
+                  Fetch live profile
+                </Button>
               </div>
             </Field>
             {form.platform === 'youtube' && !site.youtubeReady && (
               <div className="notice">
-                YouTube API key is not loaded by the backend. Restart the
-                backend after adding it; you can still submit this listing for
-                manual review.
+                Live profile checks are unavailable until the backend has a
+                YouTube API key.
+              </div>
+            )}
+            {form.platform !== 'youtube' && !site.apifyReady && (
+              <div className="notice">
+                Live profile checks are unavailable until the backend has an
+                Apify API token.
+              </div>
+            )}
+            <p className="muted">
+              Profile lookups may incur third-party charges to the site
+              operator’s Apify account.
+            </p>
+            {profileCheck?.url === form.url && (
+              <div className="notice">
+                <strong>Current public bio:</strong>
+                <p>{profileCheck.bio || 'This profile has no public bio.'}</p>
               </div>
             )}
             <div className="form-grid">
@@ -980,23 +1033,47 @@ function Wizard({ row }) {
                 <Copy size={16} /> Copy code
               </Button>
             </div>
-            {form.platform === 'youtube' && site.youtubeReady && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={form.verifyYouTube}
-                  onChange={change('verifyYouTube')}
-                />{' '}
-                Try to verify my code through YouTube; if lookup fails, send it
-                for manual review
-              </label>
-            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={
+                busy ||
+                !form.url ||
+                (form.platform === 'youtube'
+                  ? !site.youtubeReady
+                  : !site.apifyReady)
+              }
+              onClick={verifyProfile}
+            >
+              Check live bio
+            </Button>
+            {profileCheck?.url === form.url &&
+              profileCheck.matchesProof !== null && (
+                <div className="notice">
+                  <strong>
+                    {profileCheck.matchesProof
+                      ? 'Verification code found in the live bio.'
+                      : 'Verification code not found in the live bio.'}
+                  </strong>
+                  <p>{profileCheck.bio || 'This profile has no public bio.'}</p>
+                </div>
+              )}
             {form.platform === 'youtube' && !site.youtubeReady && (
               <div className="notice">
-                Automatic YouTube checks are unavailable. This listing will be
-                checked manually by an admin.
+                Add the code to your public YouTube channel description. The
+                live check is required to continue.
               </div>
             )}
+            {form.platform !== 'youtube' && !site.apifyReady && (
+              <div className="notice">
+                Add the code to your public profile bio. The live check is
+                required to continue.
+              </div>
+            )}
+            <p className="muted">
+              Profile checks may incur third-party charges to the site
+              operator’s Apify account.
+            </p>
             <div className="notice">
               Keep your password and recovery codes private. Reviewers only need
               access to the public listing proof.
@@ -1120,6 +1197,10 @@ function Wizard({ row }) {
         )}
         <FormActions
           back={step > 1}
+          disabled={
+            step === 3 &&
+            (profileCheck?.url !== form.url || profileCheck?.matchesProof !== true)
+          }
           onBack={() => {
             setStep(step - 1)
             setError('')
