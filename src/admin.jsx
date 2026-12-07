@@ -1040,6 +1040,12 @@ function Records({ section, title }) {
                   </div>
                 ))}
             </dl>
+            {section === 'deals' && row.buyer && (
+              <p><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={14} /></Link></p>
+            )}
+            {section === 'deals' && row.facebookProfileLink && user.role === 'admin' && (
+              <p><a className="text-link" href={row.facebookProfileLink} target="_blank" rel="noreferrer">Open buyer’s Facebook profile <ArrowUpRight size={14} /></a></p>
+            )}
             {section === 'listings' && row.url && (
               <>
                 <div className="notice">
