@@ -97,7 +97,15 @@ export function Chat() {
       clearInterval(timer)
     }
   }, [id])
+  const support = threads.data.find((row) => row.kind === 'support')
+  const openSupport = () => {
+    if (support) return navigate('/app/chat/' + support._id)
+    post('/chat/support')
+      .then((thread) => navigate('/app/chat/' + thread._id))
+      .catch((err) => toast(err.message))
+  }
   const list = threads.data.filter((row) => {
+    if (row._id === support?._id) return false
     const other = row.people.find((p) => p._id !== user._id)
     const unread =
       row.lastSender !== user._id &&
@@ -129,11 +137,7 @@ export function Chat() {
         </ActionLink>
         <Button
           variant="outline"
-          onClick={() =>
-            post('/chat/support')
-              .then((thread) => navigate('/app/chat/' + thread._id))
-              .catch((err) => toast(err.message))
-          }
+          onClick={openSupport}
         >
           Message support
         </Button>
@@ -167,7 +171,16 @@ export function Chat() {
           </select>
           {threads.loading && <Loading />}
           <ErrorBox text={threads.error} />
-          {!threads.loading && !list.length && (
+          {!threads.loading && (
+            <div className={'chat-row' + (support?._id === id ? ' active' : '')}>
+              <span className="chat-profile-link"><Avatar person={support?.people.find((person) => person._id !== user._id)} name="A" /></span>
+              <button type="button" className="chat-conversation-link" onClick={openSupport}>
+                <strong>Accswap Admin</strong>
+                <small>{support?.lastMessage || 'Message support'}</small>
+              </button>
+            </div>
+          )}
+          {!threads.loading && !list.length && filter !== 'all' && (
             <Empty title="No conversations" />
           )}
           {list.map((row) => {
