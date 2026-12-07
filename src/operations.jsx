@@ -175,7 +175,11 @@ export function Chat() {
                 key={row._id}
                 className={'chat-row' + (row._id === id ? ' active' : '')}
               >
-                {other ? (
+                {other && row.kind === 'support' ? (
+                  <span className="chat-profile-link">
+                    <Avatar person={other} />
+                  </span>
+                ) : other ? (
                   <Link
                     to={'/seller/' + other._id}
                     className="chat-profile-link"
@@ -328,12 +332,18 @@ function Thread({ id }) {
                 .filter((row) => row._id !== user._id)
                 .map((row) => (
                   <div className="thread-person" key={row._id}>
-                    <Link
-                      className="thread-profile-name"
-                      to={'/seller/' + row._id}
-                    >
-                      <strong>{row.name}</strong>
-                    </Link>
+                    {data.kind === 'support' ? (
+                      <span className="thread-profile-name">
+                        <strong>{row.name}</strong>
+                      </span>
+                    ) : (
+                      <Link
+                        className="thread-profile-name"
+                        to={'/seller/' + row._id}
+                      >
+                        <strong>{row.name}</strong>
+                      </Link>
+                    )}
                     <small>{data.title}</small>
                     <PresenceBadge person={row} compact />
                   </div>
@@ -344,19 +354,20 @@ function Thread({ id }) {
                 Deal details
               </Link>
             )}
-            {data.people
-              .filter((row) => row._id !== user._id)
-              .map((row) => (
-                <Link
-                  key={'profile-' + row._id}
-                  className="text-link thread-view-profile"
-                  to={'/seller/' + row._id}
-                >
-                  View profile
-                </Link>
-              ))}
+            {data.kind !== 'support' &&
+              data.people
+                .filter((row) => row._id !== user._id)
+                .map((row) => (
+                  <Link
+                    key={'profile-' + row._id}
+                    className="text-link thread-view-profile"
+                    to={'/seller/' + row._id}
+                  >
+                    View profile
+                  </Link>
+                ))}
           </header>
-          <ContactSafetyNotice />
+          {data.kind !== 'support' && <ContactSafetyNotice />}
           <div className="message-scroll" ref={scroll}>
             {rows.length >= 50 && hasMore && (
               <Button variant="text" onClick={loadOlder}>
