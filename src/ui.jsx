@@ -111,18 +111,8 @@ function lastActiveLabel(value) {
   const years = Math.floor(months / 12)
   return `Active ${years} ${years === 1 ? 'year' : 'years'} ago`
 }
-export function PresenceBadge({
-  person,
-  compact = false,
-  showLastSeen = false,
-}) {
-  const label = showLastSeen
-    ? person?.online
-      ? 'Active now'
-      : lastActiveLabel(person?.lastSeenAt)
-    : person?.online
-      ? 'Online'
-      : 'Offline'
+export function PresenceBadge({ person, compact = false }) {
+  const label = person?.online ? 'Online' : lastActiveLabel(person?.lastSeenAt)
   if (!label) return null
   return (
     <span className={'presence-badge' + (compact ? ' compact' : '') + (!person?.online ? ' offline' : '')}>
@@ -132,6 +122,7 @@ export function PresenceBadge({
   )
 }
 export function Avatar({ person, name = '', size = '', className = '' }) {
+  const presence = person?.online ? 'Online' : lastActiveLabel(person?.lastSeenAt)
   return (
     <span
       className={'avatar-wrap' + (size ? ' ' + size : '') + (className ? ' ' + className : '')}
@@ -145,8 +136,8 @@ export function Avatar({ person, name = '', size = '', className = '' }) {
       </span>
       <span
         className={'avatar-presence-dot' + (person?.online ? ' online' : '')}
-        aria-label={person?.online ? 'Online' : 'Offline'}
-        title={person?.online ? 'Online' : 'Offline'}
+        aria-label={presence || undefined}
+        title={presence || undefined}
       />
     </span>
   )
