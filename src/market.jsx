@@ -969,7 +969,7 @@ export function Listing() {
           ...(row.platform === 'youtube' ? { accessEmail } : {}),
           facebookProfileLink:
             row.platform === 'facebook' ? facebookProfileLink.trim() : undefined,
-          termsAccepted: true,
+          termsAccepted: termsAgreed,
         })
         navigate('/app/deals/' + deal._id)
       }
@@ -1175,7 +1175,7 @@ export function Listing() {
                         <Button
                           onClick={() => {
                             setMode(row.dealModes?.[0] || 'fastest')
-                            open(row.platform === 'youtube' ? 'purchase-details' : 'purchase-terms')
+                            open(row.platform === 'youtube' ? 'purchase-details' : row.platform === 'facebook' ? 'purchase-terms' : 'purchase-confirm')
                           }}
                         >
                           Start a deal <ArrowRight size={17} />
@@ -1658,10 +1658,16 @@ export function Listing() {
                           <Link to="/app/wallet" className="text-link">
                             Open wallet <ArrowUpRight size={14} />
                           </Link>
+                          {['tiktok', 'instagram'].includes(row.platform) && (
+                            <label className="check deal-consent">
+                              <input type="checkbox" required checked={termsAgreed} onChange={(event) => setTermsAgreed(event.target.checked)} />
+                              <span>I have read and agree to the <Link to="/terms" target="_blank">Terms and Conditions</Link> and the <Link to="/refund" target="_blank">Refund Policy</Link>.</span>
+                            </label>
+                          )}
                           <button
                             type="button"
                             className="deal-back deal-cancel"
-                            onClick={() => setModal('purchase-terms')}
+                            onClick={() => setModal(['tiktok', 'instagram'].includes(row.platform) ? '' : 'purchase-terms')}
                           >
                             ✕ Cancel &amp; Go Back
                           </button>
