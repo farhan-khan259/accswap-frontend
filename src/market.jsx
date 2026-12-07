@@ -936,7 +936,7 @@ export function Listing() {
     setTermsAgreed(false)
     setAccessEmail('')
     setFacebookProfileLink('')
-    setCountdown(0)
+    setCountdown(key === 'purchase-terms' ? 7 : 0)
     setReason('')
     setStatus({ busy: false, error: '' })
     setModal(key)
@@ -966,7 +966,7 @@ export function Listing() {
           listing: id,
           mode,
           expectedPrice: row.price,
-          accessEmail,
+          ...(row.platform === 'youtube' ? { accessEmail } : {}),
           facebookProfileLink:
             row.platform === 'facebook' ? facebookProfileLink.trim() : undefined,
           termsAccepted: true,
@@ -1175,7 +1175,7 @@ export function Listing() {
                         <Button
                           onClick={() => {
                             setMode(row.dealModes?.[0] || 'fastest')
-                            open('purchase-details')
+                            open(row.platform === 'youtube' ? 'purchase-details' : 'purchase-terms')
                           }}
                         >
                           Start a deal <ArrowRight size={17} />
