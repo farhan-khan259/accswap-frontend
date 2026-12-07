@@ -966,7 +966,7 @@ export function Listing() {
           listing: id,
           mode,
           expectedPrice: row.price,
-          ...(row.platform === 'youtube' ? { accessEmail } : {}),
+          ...(row.platform !== 'facebook' ? { accessEmail } : {}),
           facebookProfileLink:
             row.platform === 'facebook' ? facebookProfileLink.trim() : undefined,
           termsAccepted: termsAgreed,
@@ -1658,6 +1658,11 @@ export function Listing() {
                           <Link to="/app/wallet" className="text-link">
                             Open wallet <ArrowUpRight size={14} />
                           </Link>
+                          {['tiktok', 'instagram'].includes(row.platform) && (
+                            <Field label="Your recovery email for handover" hint="Use a fresh email address for account transfer.">
+                              <input required type="email" autoComplete="email" maxLength={254} value={accessEmail} onChange={(event) => setAccessEmail(event.target.value)} placeholder="you@example.com" />
+                            </Field>
+                          )}
                           {['tiktok', 'instagram'].includes(row.platform) && (
                             <label className="check deal-consent">
                               <input type="checkbox" required checked={termsAgreed} onChange={(event) => setTermsAgreed(event.target.checked)} />

@@ -681,7 +681,7 @@ export function Deal() {
                         <dt>
                           {row.platform === 'youtube'
                             ? 'Google access email'
-                            : 'Account access email'}
+                            : 'Recovery email for handover'}
                         </dt>
                         <dd>
                           <a href={'mailto:' + row.accessEmail}>
