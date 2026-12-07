@@ -3207,6 +3207,19 @@ select {
   background: #450a0a;
   color: #fecdd3;
 }
+.deal-safety-alert.deal-protection-neutral {
+  align-items: center;
+  border-color: transparent;
+  background: #f0f1f3;
+  color: #171717;
+}
+.deal-safety-alert.deal-protection-neutral svg {
+  color: #278249;
+}
+[data-theme='dark'] .deal-safety-alert.deal-protection-neutral {
+  background: #272b30;
+  color: #f1f1f1;
+}
 .deal-back {
   align-self: center;
   padding: 5px 12px;
