@@ -1600,43 +1600,29 @@ function SiteSettings() {
         <section className="panel spacing stack">
           <h2>Payments and support</h2>
           <div className="row-actions">
-            {            [
-              [
-                'enableBinance',
-                'Enable manual crypto deposits (BEP20, TRC20, BTC)',
-              ],
-              ['enableCard', 'Enable card payments'],
-            ].map(([key, label]) => (
-              <label key={key} className="check">
-                <input
-                  type="checkbox"
-                  checked={form[key] || false}
-                  onChange={change(key)}
-                />
-                {label}
-              </label>
-            ))}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.enableHeleket || false}
+                onChange={change('enableHeleket')}
+              />
+              Enable Heleket crypto invoices
+            </label>
           </div>
           <p className="muted">
-            Manual USDT deposits are supported on BSC (BEP20) and TRON (TRC20),
-            and Bitcoin (BTC) deposits are reviewed manually. Receiving
-            addresses can be changed with BSC_BEP20_ADDRESS,
-            BINANCE_TRC20_ADDRESS, and BITCOIN_BTC_ADDRESS in the backend
-            environment. Card checkout requires its configured server
-            integration.
+            Heleket invoices require HELEKET_MERCHANT_ID and HELEKET_API_KEY
+            in the backend environment; the API key must never be added to
+            frontend settings. New deposits use Heleket only.
           </p>
-          {form.enableBinance &&
+          {form.enableHeleket &&
             !site.demo &&
-            ![
-              site.methods?.usdt_bep20,
-              site.methods?.usdt_trc20,
-              site.methods?.bitcoin_btc,
-            ].some(Boolean) && (
-            <div className="notice">
-              Manual crypto deposits are not active. Check the receiving
-              addresses in the backend environment and restart the backend.
-            </div>
-          )}
+            !site.methods?.heleket && (
+              <div className="notice">
+                Heleket deposits are not active. Configure the merchant ID,
+                rotated API key, and public HTTPS API_ORIGIN in the backend
+                environment, then restart the backend.
+              </div>
+            )}
           <div className="form-grid">
             <Field label="Support email">
               <input

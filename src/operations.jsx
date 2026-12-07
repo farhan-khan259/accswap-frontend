@@ -58,6 +58,7 @@ const paymentMethodLabels = {
   usdt_bep20: 'USDT · BSC (BEP20)',
   usdt_trc20: 'USDT · TRON (TRC20)',
   bitcoin_btc: 'Bitcoin · BTC',
+  heleket: 'Heleket · Crypto',
   card: 'Bank card',
   demo: 'Demo funds',
 }
@@ -65,6 +66,7 @@ const paymentMethodDetails = {
   usdt_bep20: 'BNB Smart Chain · BEP20',
   usdt_trc20: 'TRON network · TRC20',
   bitcoin_btc: 'Bitcoin network',
+  heleket: 'Hosted crypto invoice',
   card: 'Secure card checkout',
   demo: 'Test balance only',
 }
@@ -1315,7 +1317,11 @@ export function WalletPage({ initialAction = '' }) {
                         <input
                           type="number"
                           required
-                          min={dialog === 'deposit' ? 2 : 1}
+                          min={
+                            dialog === 'deposit' && depositMethod !== 'heleket'
+                              ? 2
+                              : 1
+                          }
                           max="1000000"
                           step=".01"
                           placeholder="0.00"
@@ -1728,11 +1734,13 @@ export function WalletPayment() {
               <div>
                 <dt>Payment method</dt>
                 <dd>
-                  {row.method === 'binance'
-                    ? 'Binance Pay · USDT'
-                    : row.method === 'card'
-                      ? 'Bank card · USD'
-                      : 'Demo wallet'}
+                  {row.method === 'heleket'
+                    ? 'Heleket · Crypto'
+                    : row.method === 'binance'
+                      ? 'Binance Pay · USDT'
+                      : row.method === 'card'
+                        ? 'Bank card · USD'
+                        : 'Demo wallet'}
                 </dd>
               </div>
               <div>
