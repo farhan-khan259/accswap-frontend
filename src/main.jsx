@@ -555,6 +555,12 @@ function Layout() {
           <House size={19} />
           Home
         </NavLink>
+        {!publicOnly && (
+          <NavLink to="/sell">
+            <Plus size={19} />
+            Sell
+          </NavLink>
+        )}
         <NavLink to="/marketplace">
           <Search size={19} />
           Explore
