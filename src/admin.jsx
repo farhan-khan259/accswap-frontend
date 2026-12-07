@@ -69,6 +69,7 @@ const sections = [
   ['listings', 'Listings', ClipboardList],
   ['users', 'Users & identity', UsersRound],
   ['deals', 'Deals & disputes', Gavel],
+  ['account-details', 'Account details', LockKeyhole],
   ['payments', 'Deposits', CreditIcon],
   ['payouts', 'Withdrawals', Wallet],
   ['messages', 'Support messages', MessageSquare],
@@ -80,7 +81,7 @@ const sections = [
 function CreditIcon(props) {
   return <CircleDollarSign {...props} />
 }
-const finance = ['payments', 'payouts', 'settings', 'audit']
+const finance = ['payments', 'payouts', 'settings', 'audit', 'account-details']
 const statuses = {
   users: ['pending', 'verified', 'rejected'],
   listings: [
@@ -273,6 +274,8 @@ export function Admin() {
             <SiteSettings />
           ) : section === 'messages' ? (
             <AdminMessages />
+          ) : section === 'account-details' ? (
+            <AccountDetails />
           ) : (
             <Records key={section} section={section} title={title} />
           )}
@@ -280,6 +283,20 @@ export function Admin() {
       </main>
     </>
   )
+}
+function AccountDetails() {
+  const rows = useData('/admin/account-details')
+  const [selected, setSelected] = useState(null)
+  const [details, setDetails] = useState(null)
+  const [error, setError] = useState('')
+  async function show(row) {
+    setDetails(null)
+    setError('')
+    setSelected(row)
+    try { setDetails(await api('/admin/account-details/' + row._id)) }
+    catch (err) { setError(err.message) }
+  }
+  return <><PageHead title="Account details" description="Private seller submissions for escrow." /><Data state={rows}>{(items) => items.length ? <div className="stack">{items.map((row) => <div className="panel spacing row-actions" key={row._id}><span>{row.title} · {row.platform} · {time(row.accountDetailsSubmittedAt)}</span><Button onClick={() => show(row)}>View details</Button></div>)}</div> : <Empty title="No account details submitted" />}</Data>{selected && <Modal title={selected.title} onClose={() => { setSelected(null); setDetails(null) }}><ErrorBox text={error} />{details && <dl className="key-values"><div><dt>Account Email / Username</dt><dd className="preserve">{details.username}</dd></div><div><dt>Account Password</dt><dd className="preserve">{details.password}</dd></div><div><dt>2FA / Backup Codes / Recovery Info</dt><dd className="preserve">{details.recovery || '—'}</dd></div></dl>}</Modal>}</>
 }
 function AdminMessages() {
   const { id } = useParams()

@@ -635,6 +635,7 @@ export function Deal() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [credentials, setCredentials] = useState({ username: '', password: '', recovery: '' })
   const start = (key) => {
     setError('')
     setNote('')
@@ -645,6 +646,14 @@ export function Deal() {
     setBusy(true)
     setError('')
     try {
+      if (action === 'account-details') {
+        await post('/deals/' + id + '/account-details', credentials)
+        setCredentials({ username: '', password: '', recovery: '' })
+        result.setData({ ...result.data, accountDetailsSubmittedAt: new Date().toISOString() })
+        setAction('')
+        toast('Account details submitted privately to admin.')
+        return
+      }
       result.setData(await post('/deals/' + id + '/action', { action, note }))
       setAction('')
       toast('Deal updated.')
@@ -730,6 +739,9 @@ export function Deal() {
                 </section>
                 <section className="panel spacing stack">
                   <h2>Deal actions</h2>
+                  {!buying && row.status === 'funded' && ['tiktok', 'instagram', 'facebook'].includes(row.platform) && (
+                    row.accountDetailsSubmittedAt ? <p>Account details submitted to admin.</p> : <Button onClick={() => start('account-details')}>Submit Account Details</Button>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() =>
@@ -787,13 +799,19 @@ export function Deal() {
                       sent: 'Confirm transfer started',
                       confirm: 'Confirm successful transfer',
                       dispute: 'Open a dispute',
+                      'account-details': 'Submit Account Details',
                     }[action]
                   }
-                  onClose={() => setAction('')}
+                  onClose={() => { setAction(''); setCredentials({ username: '', password: '', recovery: '' }) }}
                 >
                   <form className="stack" onSubmit={submit}>
                     <ErrorBox text={error} />
-                    <Field
+                    {action === 'account-details' ? <>
+                      <p>Share account details privately with the AccSwap admin. The buyer cannot view this submission.</p>
+                      <Field label="Account Email / Username"><input required maxLength={254} value={credentials.username} onChange={(e) => setCredentials({ ...credentials, username: e.target.value })} autoComplete="off" /></Field>
+                      <Field label="Account Password"><input required type="password" maxLength={512} value={credentials.password} onChange={(e) => setCredentials({ ...credentials, password: e.target.value })} autoComplete="new-password" /></Field>
+                      <Field label="2FA / Backup Codes / Recovery Info"><textarea maxLength={4000} value={credentials.recovery} onChange={(e) => setCredentials({ ...credentials, recovery: e.target.value })} /></Field>
+                    </> : <Field
                       label={
                         action === 'dispute'
                           ? 'Describe the issue'
@@ -807,7 +825,7 @@ export function Deal() {
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                       />
-                    </Field>
+                    </Field>}
                     <Button type="submit" disabled={busy}>
                       Confirm action
                     </Button>
