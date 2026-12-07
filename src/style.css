@@ -2911,11 +2911,54 @@ select {
 .bubble.mine {
   align-self: flex-end;
 }
+.bubble.staff-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  max-width: min(94%, 520px);
+}
+.staff-message-avatar {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #211e2c;
+  color: #fff;
+}
 .bubble > div {
   border: 1px solid var(--line);
   border-radius: 11px 11px 11px 2px;
   background: var(--soft);
   padding: 7px 10px;
+}
+.bubble.staff-message > div {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 22px 22px 22px 4px;
+  background: #292c35;
+  color: #fff;
+  padding: 14px 18px;
+}
+.staff-message-label {
+  margin: 0 0 7px !important;
+  color: #c3c6ce;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+.bubble.staff-message p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.staff-message-time {
+  display: block;
+  margin-top: 5px;
+  color: #c3c6ce;
+  font-size: 11px;
+  text-align: right;
 }
 .bubble.mine > div {
   border-color: var(--brand);

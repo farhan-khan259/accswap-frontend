@@ -8,6 +8,7 @@ import {
   CreditCard,
   Copy,
   Clock,
+  Gavel,
   HandCoins,
   ImagePlus,
   LockKeyhole,
@@ -363,27 +364,53 @@ function Thread({ id }) {
               </Button>
             )}
             {!displayed.length && <Empty title="Start the conversation" />}
-            {displayed.map((row) => (
-              <article
-                key={row._id}
-                className={'bubble' + (row.sender === user._id ? ' mine' : '')}
-              >
-                <div>
-                  {row.staff && <small>Accswap team</small>}
-                  {row.image && (
-                    <a
-                      href={imagePath(row.image)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <img src={imagePath(row.image)} alt="Chat attachment" />
-                    </a>
+            {displayed.map((row) => {
+              const admin = row.staff
+                ? data.people.find((person) => person._id === row.sender)
+                : null
+              return (
+                <article
+                  key={row._id}
+                  className={
+                    'bubble' +
+                    (row.sender === user._id && !row.staff ? ' mine' : '') +
+                    (row.staff ? ' staff-message' : '')
+                  }
+                >
+                  {row.staff && (
+                    <span className="staff-message-avatar" aria-hidden="true">
+                      <Gavel size={17} />
+                    </span>
                   )}
-                  {row.body && <p className="preserve">{row.body}</p>}
-                </div>
-                <small>{time(row.createdAt)}</small>
-              </article>
-            ))}
+                  <div>
+                    {row.staff && (
+                      <small className="staff-message-label">
+                        Admin: {admin?.name || 'Accswap'}
+                      </small>
+                    )}
+                    {row.image && (
+                      <a
+                        href={imagePath(row.image)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <img src={imagePath(row.image)} alt="Chat attachment" />
+                      </a>
+                    )}
+                    {row.body && <p className="preserve">{row.body}</p>}
+                    {row.staff && (
+                      <time className="staff-message-time">
+                        {new Date(row.createdAt).toLocaleTimeString(undefined, {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </time>
+                    )}
+                  </div>
+                  {!row.staff && <small>{time(row.createdAt)}</small>}
+                </article>
+              )
+            })}
           </div>
           <ErrorBox text={error} />
           {image && (
