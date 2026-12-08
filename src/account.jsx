@@ -4,6 +4,9 @@ import {
   ArrowUpRight,
   Bell,
   Bookmark,
+  Crown,
+  Clock,
+  Pin,
   FileText,
   Gavel,
   Gift,
@@ -415,18 +418,22 @@ export function MyListings() {
             selected.action === 'pin' ? 'Pin your listing' : 'Hide this listing'
           }
           onClose={() => setSelected(null)}
+          className={selected.action === 'pin' ? 'pin-modal' : ''}
         >
           <form className="stack" onSubmit={perform}>
             <ErrorBox text={error} />
-            <p>
-              {selected.action === 'pin'
-                ? 'Feature this listing for seven days for ' +
-                  formatMoney(site.pinPrice) +
-                  '.'
-                : 'Remove this listing from the marketplace. You can edit and resubmit it later.'}
-            </p>
+            {selected.action === 'pin' ? (
+              <>
+                <div className="pin-hero"><Crown size={25} /><div><strong>Make your listing stand out</strong><p>Pinned listings appear higher in marketplace results.</p></div></div>
+                <div className="pin-listing"><Pin size={20} /><div><strong>{selected.row.title}</strong><small>Your listing will be featured for 7 days{selected.row.pinnedUntil && new Date(selected.row.pinnedUntil) > new Date() ? ' after your current pin expires' : ''}.</small></div></div>
+                <div className="pin-section-label">Duration</div>
+                <div className="pin-duration"><Clock size={19} /><div><strong>1 week</strong><span>{formatMoney(site.pinPrice)}</span></div></div>
+                <div className="pin-section-label">Payment method</div>
+                <div className="pin-payment"><Wallet size={20} /><div><strong>Wallet</strong><small>Service credits are used first, then your crypto balance.</small></div></div>
+              </>
+            ) : <p>Remove this listing from the marketplace. You can edit and resubmit it later.</p>}
             <Button disabled={busy} type="submit">
-              Confirm
+              {selected.action === 'pin' ? 'Confirm and pin listing' : 'Confirm'}
             </Button>
           </form>
         </Modal>
