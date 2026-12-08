@@ -71,6 +71,7 @@ const paymentMethodLabels = {
   usdt_bep20: 'USDT · BSC (BEP20)',
   usdt_trc20: 'USDT · TRON (TRC20)',
   bitcoin_btc: 'Bitcoin · BTC',
+  changenow: 'Crypto Pay · ChangeNOW',
   heleket: 'Heleket · Crypto',
   card: 'Bank card',
   demo: 'Demo funds',
@@ -79,6 +80,7 @@ const paymentMethodDetails = {
   usdt_bep20: 'BNB Smart Chain · BEP20',
   usdt_trc20: 'TRON network · TRC20',
   bitcoin_btc: 'Bitcoin network',
+  changenow: 'BTC, USDT TRC20, or USDT ERC20 · fixed rate',
   heleket: 'Hosted crypto invoice',
   card: 'Secure card checkout',
   demo: 'Test balance only',
@@ -886,6 +888,7 @@ export function WalletPage({ initialAction = '' }) {
   const [form, setForm] = useState({
     amount: '',
     method: '',
+    changeNowNetwork: 'TRC20',
     destination: user.selling?.destination || '',
     network: user.selling?.network || 'BEP20',
   })
@@ -946,9 +949,11 @@ export function WalletPage({ initialAction = '' }) {
     try {
       const row = await post('/wallet/topups/' + id + '/check')
       toast(
-        row.status === 'paid'
-          ? 'Payment verified.'
-          : 'Payment is still pending.',
+        {
+          paid: 'Payment verified.',
+          review: 'Payment is under admin review.',
+          rejected: 'The provider reports this payment as failed or refunded.',
+        }[row.status] || 'Payment is still pending.',
       )
       if (row.status === 'paid' && resumePendingDeal(navigate)) return
       result.reload()
@@ -992,8 +997,14 @@ export function WalletPage({ initialAction = '' }) {
           setRemainingSeconds(depositWindowSeconds)
           toast('Payment screenshot submitted. Awaiting admin approval.')
         } else {
-          const row = await post('/wallet/topups', { amount, method })
-          if (row.checkoutUrl) {
+          const row = await post('/wallet/topups', {
+            amount,
+            method,
+            ...(method === 'changenow'
+              ? { network: form.changeNowNetwork }
+              : {}),
+          })
+          if (row.checkoutUrl || method === 'changenow') {
             navigate('/app/wallet/payment/' + row._id)
             return
           }
@@ -1232,9 +1243,33 @@ export function WalletPage({ initialAction = '' }) {
                                   isManualCryptoMethod(row.method) && (
                                     <small>Waiting for admin approval.</small>
                                   )}
+                                {row.method === 'changenow' && (
+                                  <small>
+                                    {formatMoney(row.changeNowFee || 0)} 2% fee
+                                    · Total payable{' '}
+                                    {formatMoney(
+                                      row.amount + (row.changeNowFee || 0),
+                                    )}
+                                  </small>
+                                )}
+                                {row.status === 'review' && (
+                                  <small>
+                                    Under admin review
+                                    {row.reviewNote ? ': ' + row.reviewNote : '.'}
+                                  </small>
+                                )}
                               </div>
                               <div className="row-actions">
                                 <Chip value={row.status} />
+                                {row.method === 'changenow' &&
+                                  row.status === 'pending' && (
+                                    <Link
+                                      className="btn btn-outline"
+                                      to={'/app/wallet/payment/' + row._id}
+                                    >
+                                      Payment instructions
+                                    </Link>
+                                  )}
                                 {row.status === 'pending' &&
                                   !isManualCryptoMethod(row.method) && (
                                     <>
@@ -1354,7 +1389,7 @@ export function WalletPage({ initialAction = '' }) {
                                     }))
                                   }
                                 />
-                                {method === 'heleket' && (
+                                {['heleket', 'changenow'].includes(method) && (
                                   <span
                                     className="deposit-method-icon"
                                     aria-hidden="true"
@@ -1380,6 +1415,23 @@ export function WalletPage({ initialAction = '' }) {
                             ))}
                           </div>
                         </div>
+                      )}
+                    {dialog === 'deposit' &&
+                      depositMethod === 'changenow' && (
+                        <Field
+                          label="Crypto network"
+                          hint="The generated payment address only accepts the selected asset and network."
+                        >
+                          <select
+                            required
+                            value={form.changeNowNetwork}
+                            onChange={field(setForm, 'changeNowNetwork')}
+                          >
+                            <option value="TRC20">USDT · TRON (TRC20)</option>
+                            <option value="ERC20">USDT · Ethereum (ERC20)</option>
+                            <option value="BTC">Bitcoin (BTC)</option>
+                          </select>
+                        </Field>
                       )}
                     {dialog === 'premium' ? (
                       <>
@@ -1440,7 +1492,12 @@ export function WalletPage({ initialAction = '' }) {
                       <Field
                         label={
                           dialog === 'deposit' &&
-                          ['usdt_bep20', 'usdt_trc20'].includes(depositMethod)
+                          depositMethod === 'changenow'
+                            ? 'Wallet credit (USD)'
+                            : dialog === 'deposit' &&
+                              ['usdt_bep20', 'usdt_trc20'].includes(
+                                depositMethod,
+                              )
                             ? 'Amount in USDT'
                             : dialog === 'deposit' &&
                                 depositMethod === 'bitcoin_btc'
@@ -1449,24 +1506,31 @@ export function WalletPage({ initialAction = '' }) {
                         }
                         hint={
                           dialog === 'deposit' &&
-                          depositMethod === 'bitcoin_btc'
-                            ? 'Enter the USD value of the BTC you plan to send. Admins verify the payment before crediting your wallet.'
-                            : undefined
+                          depositMethod === 'changenow'
+                            ? 'A 2% platform fee is added to the total payable amount. Your requested wallet credit is shown before the fee.'
+                            : dialog === 'deposit' &&
+                                depositMethod === 'bitcoin_btc'
+                              ? 'Enter the USD value of the BTC you plan to send. Admins verify the payment before crediting your wallet.'
+                              : undefined
                         }
                       >
                         <input
                           type="number"
                           required
                           min={
-                            dialog === 'deposit' && depositMethod !== 'heleket'
-                              ? 2
-                              : 1
+                            dialog === 'deposit' &&
+                            depositMethod === 'changenow'
+                              ? 1
+                              : dialog === 'deposit' &&
+                                  depositMethod !== 'heleket'
+                                ? 2
+                                : 1
                           }
                           max="1000000"
                           step=".01"
                           placeholder={
                             dialog === 'deposit'
-                              ? depositMethod === 'heleket'
+                              ? ['heleket', 'changenow'].includes(depositMethod)
                                 ? 'Min $1'
                                 : 'Min $2'
                               : '0.00'
@@ -1716,12 +1780,41 @@ export function WalletPage({ initialAction = '' }) {
                       <dl className="key-values">
                         <div>
                           <dt>
-                            {dialog === 'deposit'
+                            {dialog === 'deposit' &&
+                            depositMethod === 'changenow'
+                              ? 'Expected wallet credit'
+                              : dialog === 'deposit'
                               ? 'Total to pay'
                               : 'Withdrawal amount'}
                           </dt>
                           <dd>{formatMoney(centsInput(form.amount))}</dd>
                         </div>
+                        {dialog === 'deposit' &&
+                          depositMethod === 'changenow' && (
+                            <>
+                              <div>
+                                <dt>Platform fee (2%)</dt>
+                                <dd>
+                                  {formatMoney(
+                                    Math.round(
+                                      (centsInput(form.amount) * 2) / 100,
+                                    ),
+                                  )}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Total payable</dt>
+                                <dd>
+                                  {formatMoney(
+                                    centsInput(form.amount) +
+                                      Math.round(
+                                        (centsInput(form.amount) * 2) / 100,
+                                      ),
+                                  )}
+                                </dd>
+                              </div>
+                            </>
+                          )}
                         <div>
                           <dt>Settlement</dt>
                           <dd>
@@ -1733,6 +1826,10 @@ export function WalletPage({ initialAction = '' }) {
                                 ? 'USDT'
                                 : depositMethod === 'bitcoin_btc'
                                   ? 'USD equivalent (BTC)'
+                                  : depositMethod === 'changenow'
+                                    ? form.changeNowNetwork === 'BTC'
+                                      ? 'BTC at fixed rate'
+                                      : `USDT ${form.changeNowNetwork}`
                                   : 'USD'}
                           </dd>
                         </div>
@@ -1760,6 +1857,8 @@ export function WalletPage({ initialAction = '' }) {
                             ? depositStep === 1
                               ? 'Continue to payment'
                               : 'Submit payment for review'
+                            : depositMethod === 'changenow'
+                              ? 'Create payment instructions'
                             : 'Continue to checkout'
                           : dialog === 'withdraw'
                             ? 'Submit withdrawal'
@@ -1787,7 +1886,11 @@ export function WalletPayment() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const { toast } = useApp()
-  const content = data.data?.qrContent
+  const payment = data.data
+  const content =
+    payment?.method === 'changenow'
+      ? payment.changeNowPayinAddress
+      : payment?.qrContent
   useEffect(() => {
     let active = true
     if (content)
@@ -1807,15 +1910,41 @@ export function WalletPayment() {
       const response = await post('/wallet/topups/' + id + '/check')
       data.reload()
       toast(
-        response.status === 'paid'
-          ? 'Payment verified.'
-          : 'Payment is still pending.',
+        {
+          paid: 'Payment verified.',
+          review: 'Payment is under admin review.',
+          rejected: 'The provider reports this payment as failed or refunded.',
+        }[response.status] || 'Payment is still pending.',
       )
       if (response.status === 'paid' && resumePendingDeal(navigate)) return
     } catch (err) {
       setError(err.message)
     } finally {
       setBusy(false)
+    }
+  }
+  useEffect(() => {
+    if (payment?.method !== 'changenow' || payment.status !== 'pending')
+      return
+    const timer = setInterval(async () => {
+      try {
+        const response = await post('/wallet/topups/' + id + '/check')
+        data.reload()
+        if (response.status === 'paid') resumePendingDeal(navigate)
+      } catch (err) {
+        setError(err.message)
+      }
+    }, 15000)
+    return () => clearInterval(timer)
+  }, [id, payment?.method, payment?.status])
+  async function copyPayinAddress() {
+    try {
+      if (!navigator.clipboard?.writeText)
+        throw new Error('Clipboard access is unavailable.')
+      await navigator.clipboard.writeText(payment.changeNowPayinAddress)
+      toast('ChangeNOW payment address copied.')
+    } catch (err) {
+      setError(err.message)
     }
   }
   return (
@@ -1840,8 +1969,10 @@ export function WalletPayment() {
               <div>
                 <dt>Payment method</dt>
                 <dd>
-                  {row.method === 'heleket'
-                    ? 'Heleket · Crypto'
+                  {row.method === 'changenow'
+                    ? 'Crypto Pay · ChangeNOW'
+                    : row.method === 'heleket'
+                      ? 'Heleket · Crypto'
                     : row.method === 'binance'
                       ? 'Binance Pay · USDT'
                       : row.method === 'card'
@@ -1849,6 +1980,38 @@ export function WalletPayment() {
                         : 'Demo wallet'}
                 </dd>
               </div>
+              {row.method === 'changenow' && (
+                <>
+                  <div>
+                    <dt>Network</dt>
+                    <dd>{row.asset} · {row.network}</dd>
+                  </div>
+                  <div>
+                    <dt>Wallet credit</dt>
+                    <dd>{format(row.amount)}</dd>
+                  </div>
+                  <div>
+                    <dt>2% platform fee</dt>
+                    <dd>{format(row.changeNowFee || 0)}</dd>
+                  </div>
+                  <div>
+                    <dt>Total payable</dt>
+                    <dd>
+                      {format(row.amount + (row.changeNowFee || 0))} USD
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Exact crypto amount</dt>
+                    <dd>
+                      {row.changeNowPayinAmount} {row.asset}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Payment expires</dt>
+                    <dd>{time(row.changeNowValidUntil)}</dd>
+                  </div>
+                </>
+              )}
               <div>
                 <dt>Status</dt>
                 <dd>
@@ -1857,11 +2020,42 @@ export function WalletPayment() {
               </div>
             </dl>
             <ErrorBox text={error} />
+            {row.method === 'changenow' &&
+              row.status === 'pending' &&
+              row.changeNowPayinAddress && (
+                <section className="crypto-payment-card">
+                  <div className="crypto-address-heading">
+                    <strong>Send the exact amount to this address</strong>
+                    <small>
+                      Use only {row.asset} on {row.network}. A different
+                      network or amount will require admin review.
+                    </small>
+                  </div>
+                  {qr && (
+                    <img
+                      className="payment-qr"
+                      src={qr}
+                      alt={`QR code for ${row.asset} ${row.network} payment`}
+                    />
+                  )}
+                  <div className="crypto-address-row">
+                    <code>{row.changeNowPayinAddress}</code>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={copyPayinAddress}
+                    >
+                      <Copy size={15} /> Copy address
+                    </Button>
+                  </div>
+                </section>
+              )}
             {row.status === 'pending' && (
               <>
                 <p className="notice">
-                  Accswap credits this payment after the provider confirms the
-                  matching order and amount.
+                  {row.method === 'changenow'
+                    ? 'Payment status is checked against ChangeNOW. Your wallet is credited only after the fixed-rate transaction is verified as finished and all order details match.'
+                    : 'Accswap credits this payment after the provider confirms the matching order and amount.'}
                 </p>
                 {qr && (
                   <div className="stack">
@@ -1895,6 +2089,19 @@ export function WalletPayment() {
                   </Button>
                 </div>
               </>
+            )}
+            {row.status === 'review' && (
+              <p className="notice">
+                This deposit is awaiting admin review. No wallet credit has
+                been issued yet.
+                {row.reviewNote ? ' ' + row.reviewNote : ''}
+              </p>
+            )}
+            {row.status === 'rejected' && (
+              <p className="notice">
+                This deposit was not credited. Contact support if you sent
+                funds and believe the provider status is incorrect.
+              </p>
             )}
             {row.status === 'paid' &&
               (pendingDealReturn() ? (

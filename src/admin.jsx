@@ -102,7 +102,7 @@ const statuses = {
     'complete',
     'refunded',
   ],
-  payments: ['draft', 'pending', 'paid', 'rejected'],
+  payments: ['draft', 'pending', 'review', 'paid', 'rejected'],
   payouts: ['pending', 'paid', 'rejected'],
   tickets: ['open', 'resolved'],
   reports: ['open', 'resolved'],
@@ -741,6 +741,7 @@ function Records({ section, title }) {
     [editing, setEditing] = useState(null),
     [action, setAction] = useState(''),
     [message, setMessage] = useState(''),
+    [reviewCredit, setReviewCredit] = useState(''),
     [confirm, setConfirm] = useState(false),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
@@ -758,12 +759,14 @@ function Records({ section, title }) {
     setEditing(null)
     setAction('')
     setMessage('')
+    setReviewCredit(current?.amount ? (current.amount / 100).toFixed(2) : '')
     setConfirm(false)
     setError('')
   }
   const choose = (key) => {
     setAction(key)
     setMessage('')
+    setReviewCredit(row?.amount ? (row.amount / 100).toFixed(2) : '')
     setConfirm(false)
     setError('')
   }
@@ -805,6 +808,12 @@ function Records({ section, title }) {
       return manualCryptoMethods.has(row.method)
         ? ['approve', 'reject']
         : ['reconcile']
+    if (
+      section === 'payments' &&
+      row.method === 'changenow' &&
+      row.status === 'review'
+    )
+      return ['approve', 'reject']
     return []
   }
   const save = async (e) => {
@@ -821,7 +830,15 @@ function Records({ section, title }) {
                 response: message,
               }
             : section === 'payments'
-              ? { action, note: message }
+              ? {
+                  action,
+                  note: message,
+                  ...(row.method === 'changenow' &&
+                  row.status === 'review' &&
+                  action === 'approve'
+                    ? { amount: centsInput(reviewCredit) }
+                    : {}),
+                }
             : { action, confirmed: confirm, note: message }
       await post('/admin/' + section + '/' + row._id, payload)
       setRow(null)
@@ -871,7 +888,7 @@ function Records({ section, title }) {
     rejected: 'Reject payout',
     reply: 'Reply',
     resolve: 'Resolve',
-    reconcile: 'Verify settlement',
+    reconcile: 'Check payment status',
     approve: 'Approve deposit',
   }
   const needNote =
@@ -879,7 +896,11 @@ function Records({ section, title }) {
     section === 'tickets' ||
     section === 'deals' ||
     ['reject', 'hide', 'reject_kyc'].includes(action) ||
-    (section === 'payments' && action === 'reject')
+    (section === 'payments' &&
+      (action === 'reject' ||
+        (row?.method === 'changenow' &&
+          row?.status === 'review' &&
+          ['approve', 'reject'].includes(action))))
   return (
     <>
       <PageHead
@@ -1074,6 +1095,67 @@ function Records({ section, title }) {
                     {row.account.email}
                   </dd>
                 </div>
+              </dl>
+            )}
+            {section === 'payments' && row.method === 'changenow' && (
+              <dl className="key-values">
+                <div>
+                  <dt>ChangeNOW exchange</dt>
+                  <dd>{row.changeNowId || 'No exchange ID returned'}</dd>
+                </div>
+                <div>
+                  <dt>Quoted deposit</dt>
+                  <dd>
+                    {row.changeNowPayinAmount || '—'} {row.asset || ''} ·{' '}
+                    {row.network || '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Wallet credit and 2% platform fee</dt>
+                  <dd>
+                    {formatMoney(row.amount)} +{' '}
+                    {formatMoney(row.changeNowFee || 0)} ={' '}
+                    {formatMoney(row.amount + (row.changeNowFee || 0))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Expected USDT output</dt>
+                  <dd>
+                    {row.changeNowExpectedToAmount || '—'} USDT ·{' '}
+                    {row.changeNowToNetwork || 'BSC'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Provider status / observed input</dt>
+                  <dd>
+                    {row.changeNowProviderStatus || '—'} ·{' '}
+                    {row.changeNowReceivedAmount || '—'} {row.asset || ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Observed USDT output</dt>
+                  <dd>{row.changeNowReceivedToAmount || '—'} USDT</dd>
+                </div>
+                <div>
+                  <dt>Pay-in address</dt>
+                  <dd>{row.changeNowPayinAddress || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Payout address</dt>
+                  <dd>{row.changeNowPayoutAddress || '—'}</dd>
+                </div>
+                {row.changeNowPayinHash && (
+                  <div>
+                    <dt>Pay-in transaction</dt>
+                    <dd>{row.changeNowPayinHash}</dd>
+                  </div>
+                )}
+                {row.changeNowPayoutHash && (
+                  <div>
+                    <dt>Pay-out transaction</dt>
+                    <dd>{row.changeNowPayoutHash}</dd>
+                  </div>
+                )}
               </dl>
             )}
             {section === 'payments' && row.proof && (
@@ -1308,7 +1390,11 @@ function Records({ section, title }) {
                           : 'Rejection reason'
                         : section === 'tickets'
                           ? 'Message to user'
-                          : 'Reason'
+                          : section === 'payments' &&
+                              row.method === 'changenow' &&
+                              row.status === 'review'
+                            ? 'Review decision note'
+                            : 'Reason'
                     }
                   >
                     <textarea
@@ -1327,6 +1413,25 @@ function Records({ section, title }) {
                     />
                   </Field>
                 )}
+                {section === 'payments' &&
+                  row.method === 'changenow' &&
+                  row.status === 'review' &&
+                  action === 'approve' && (
+                    <Field
+                      label="Wallet credit to approve (USD)"
+                      hint="The verified amount cannot exceed the originally requested wallet credit."
+                    >
+                      <input
+                        required
+                        type="number"
+                        min="0.01"
+                        max={(row.amount / 100).toFixed(2)}
+                        step=".01"
+                        value={reviewCredit}
+                        onChange={(e) => setReviewCredit(e.target.value)}
+                      />
+                    </Field>
+                  )}
                 <Button type="submit" disabled={busy}>
                   {busy
                     ? 'Saving…'
@@ -1624,11 +1729,21 @@ function SiteSettings() {
               />
               Enable Heleket crypto invoices
             </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.enableChangeNow || false}
+                onChange={change('enableChangeNow')}
+              />
+              Enable ChangeNOW Crypto Pay
+            </label>
           </div>
           <p className="muted">
             Heleket invoices require HELEKET_MERCHANT_ID and HELEKET_API_KEY
             in the backend environment; the API key must never be added to
-            frontend settings. New deposits use Heleket only.
+            frontend settings. ChangeNOW uses fixed-rate quotes and documented
+            status polling; its API key and USDT-on-BSC receiving address stay
+            in the backend environment.
           </p>
           {form.enableHeleket &&
             !site.demo &&
@@ -1636,6 +1751,15 @@ function SiteSettings() {
               <div className="notice">
                 Heleket deposits are not active. Configure the merchant ID,
                 rotated API key, and public HTTPS API_ORIGIN in the backend
+                environment, then restart the backend.
+              </div>
+            )}
+          {form.enableChangeNow &&
+            !site.demo &&
+            !site.methods?.changenow && (
+              <div className="notice">
+                ChangeNOW Crypto Pay is not active. Configure
+                CHANGENOW_API_KEY and CHANGENOW_PAYOUT_ADDRESS in the backend
                 environment, then restart the backend.
               </div>
             )}
