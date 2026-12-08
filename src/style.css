@@ -4107,6 +4107,10 @@ button.chat-conversation-link {
   --line: #3f3f46;
   --soft: #1a1a1a;
 }
+[data-theme='dark'] .brand-mark,
+[data-theme='dark'] .staff-mark {
+  background: transparent;
+}
 [data-theme='dark'] .topnav,
 [data-theme='dark'] .workspace-nav nav a,
 [data-theme='dark'] .platform-pills > *,
