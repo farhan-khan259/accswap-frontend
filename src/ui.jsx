@@ -185,7 +185,7 @@ export const hrefFor = (item) => '/listing/' + item._id
 export function LogoMark({ className = 'brand-mark' }) {
   return (
     <span className={className}>
-      <img src="/images/accswap-icon.png" alt="" />
+      <img src="/images/accswap-icon.png?v=4" alt="" />
     </span>
   )
 }
