@@ -1443,6 +1443,21 @@ export function WalletPage({ initialAction = '' }) {
                           the selected term and does not auto-renew. Service
                           credits are used first, then your crypto balance.
                         </p>
+                        <div className="premium-benefits">
+                          <strong>What's included with Premium:</strong>
+                          <ul>
+                            <li>Premium badge on your profile and listing cards</li>
+                            <li>{site.fees.premium}% marketplace fee rate (instead of standard {site.fees.standard}%)</li>
+                          </ul>
+                          <strong>Planned features (not yet available):</strong>
+                          <ul>
+                            <li>Bump listings every 3 days instead of 5</li>
+                            <li>10% discount on pinned listings and auto-bumps</li>
+                            <li>2× seller rating points multiplier on completed deals</li>
+                            <li>Price per 1,000 subscribers displayed on listing cards</li>
+                            <li>Price change history and advanced catalog filters</li>
+                          </ul>
+                        </div>
                         {user.tier === 'premium' && user.premiumUntil && (
                           <div className="notice">
                             Premium is active until {time(user.premiumUntil)}.
