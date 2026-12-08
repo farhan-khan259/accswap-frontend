@@ -54,6 +54,7 @@ import {
   imagePath,
   isStaff,
   labelPlatform,
+  LogoMark,
   params,
   post,
   put,
@@ -144,9 +145,7 @@ export function AdminLogin() {
     <div className="admin-login-page">
       <header className="admin-login-header">
         <Link className="admin-shell-brand" to="/">
-          <span className="staff-mark">
-            <ShieldCheck size={21} />
-          </span>
+          <LogoMark className="staff-mark" />
           <span>{site.siteName} <small>Admin</small></span>
         </Link>
         <Link className="text-link" to="/">
@@ -156,9 +155,7 @@ export function AdminLogin() {
       <main id="main" className="admin-login-main">
         <section className="panel admin-login-card">
           <div className="admin-login-heading">
-            <span className="staff-mark">
-              <ShieldCheck size={24} />
-            </span>
+            <LogoMark className="staff-mark" />
             <div>
               <h1>Admin sign in</h1>
               <p>Sign in with an authorized admin or moderator account.</p>
@@ -223,9 +220,7 @@ export function Admin() {
     <>
       <header className="admin-shell-header">
         <Link className="admin-shell-brand" to="/admin">
-          <span className="staff-mark">
-            <ShieldCheck size={21} />
-          </span>
+          <LogoMark className="staff-mark" />
           <span>{site.siteName} <small>Admin</small></span>
         </Link>
         <div className="admin-shell-actions">
@@ -244,9 +239,7 @@ export function Admin() {
       <main id="main" className="wrap route-space workspace-layout admin-layout">
         <aside className="workspace-nav admin-nav">
           <div className="workspace-identity">
-            <div className="staff-mark">
-              <ShieldCheck size={22} />
-            </div>
+            <LogoMark className="staff-mark" />
             <div>
               <strong>{site.siteName} admin</strong>
               <small>{friendly(user.role)} workspace</small>

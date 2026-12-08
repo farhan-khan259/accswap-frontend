@@ -181,13 +181,18 @@ export const labelPlatform = (value) =>
 export const toAuth = (path) => '/auth?next=' + encodeURIComponent(path)
 export const hrefFor = (item) => '/listing/' + item._id
 
-export function Logo({ name = 'Accswap', media }) {
+export function LogoMark({ className = 'brand-mark', media }) {
   const src = media ? imagePath(media) : '/images/accswapnewlogo.jpeg'
   return (
+    <span className={className}>
+      <img src={src} alt="" />
+    </span>
+  )
+}
+export function Logo({ name = 'Accswap', media }) {
+  return (
     <Link className="brand" to="/" aria-label={name + ' home'}>
-      <span className="brand-mark">
-        <img src={src} alt="" />
-      </span>
+      <LogoMark media={media} />
       <span>{name}</span>
     </Link>
   )
