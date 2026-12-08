@@ -53,6 +53,18 @@ const manualCryptoMethods = new Set([
   'usdt_trc20',
   'bitcoin_btc',
 ])
+const pendingDealReturn = () => {
+  const id = sessionStorage.getItem('accswap.pendingDealReturnId')
+  return id && /^[a-f\d]{24}$/i.test(id) ? '/listing/' + id + '?resumeDeal=1' : ''
+}
+const resumePendingDeal = (navigate) => {
+  const destination = pendingDealReturn()
+  if (!destination) return false
+  sessionStorage.removeItem('accswap.pendingDealFee')
+  sessionStorage.removeItem('accswap.pendingDealPrice')
+  navigate(destination)
+  return true
+}
 const isManualCryptoMethod = (method) => manualCryptoMethods.has(method)
 const paymentMethodLabels = {
   usdt_bep20: 'USDT · BSC (BEP20)',
@@ -877,6 +889,11 @@ export function WalletPage({ initialAction = '' }) {
     network: user.selling?.network || 'BEP20',
   })
   const [notice, setNotice] = useState('')
+  useEffect(() => {
+    const amount = qs.get('amount')
+    if (amount && /^\d+(?:\.\d{1,2})?$/.test(amount))
+      setForm((current) => ({ ...current, amount }))
+  }, [qs])
   const selectedCryptoMethod =
     form.method && result.data?.methods?.[form.method]
       ? form.method
@@ -932,6 +949,7 @@ export function WalletPage({ initialAction = '' }) {
           ? 'Payment verified.'
           : 'Payment is still pending.',
       )
+      if (row.status === 'paid' && resumePendingDeal(navigate)) return
       result.reload()
       if (qs.has('payment')) setQs({})
     } catch (err) {
@@ -1065,8 +1083,38 @@ export function WalletPage({ initialAction = '' }) {
                 !row.kind.startsWith('withdrawal') &&
                 row.kind !== 'deposit'),
           )
+          const dealReturn = pendingDealReturn()
+          const dealFee = Number(
+            sessionStorage.getItem('accswap.pendingDealFee') || 0,
+          )
+          const dealPrice = Number(
+            sessionStorage.getItem('accswap.pendingDealPrice') || 0,
+          )
+          const canResumeDeal =
+            dealReturn &&
+            Number.isSafeInteger(dealFee) &&
+            dealFee > 0 &&
+            Number.isSafeInteger(dealPrice) &&
+            dealPrice >= 0 &&
+            data.balances.crypto >=
+              dealPrice +
+                Math.max(
+                  0,
+                  dealFee - Math.min(data.balances.credits, dealFee),
+                )
           return (
             <>
+              {canResumeDeal && (
+                <div className="notice section-gap">
+                  Your wallet now has enough funds to continue creating your
+                  deal.
+                  <div className="row-actions">
+                    <Button onClick={() => resumePendingDeal(navigate)}>
+                      Return to deal <ArrowRight size={16} />
+                    </Button>
+                  </div>
+                </div>
+              )}
               {!initialAction && (
                 <>
                   {notice && <div className="notice">{notice}</div>}
@@ -1709,6 +1757,7 @@ export function WalletPayment() {
   const { id } = useParams()
   const data = useData('/wallet/topups/' + id)
   const format = useMoney()
+  const navigate = useNavigate()
   const [qr, setQr] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -1737,6 +1786,7 @@ export function WalletPayment() {
           ? 'Payment verified.'
           : 'Payment is still pending.',
       )
+      if (response.status === 'paid' && resumePendingDeal(navigate)) return
     } catch (err) {
       setError(err.message)
     } finally {
@@ -1821,9 +1871,14 @@ export function WalletPayment() {
                 </div>
               </>
             )}
-            {row.status === 'paid' && (
-              <ActionLink to="/app/wallet">Return to wallet</ActionLink>
-            )}
+            {row.status === 'paid' &&
+              (pendingDealReturn() ? (
+                <Button onClick={() => resumePendingDeal(navigate)}>
+                  Continue creating your deal <ArrowRight size={16} />
+                </Button>
+              ) : (
+                <ActionLink to="/app/wallet">Return to wallet</ActionLink>
+              ))}
           </section>
         )}
       </Data>

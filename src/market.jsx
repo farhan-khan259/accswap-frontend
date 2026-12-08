@@ -930,6 +930,17 @@ export function Listing() {
     )
     return () => clearInterval(timer)
   }, [modal, countdown])
+  useEffect(() => {
+    const pendingId = sessionStorage.getItem('accswap.pendingDealReturnId')
+    if (
+      new URLSearchParams(loc.search).get('resumeDeal') !== '1' ||
+      pendingId !== id
+    )
+      return
+    sessionStorage.removeItem('accswap.pendingDealReturnId')
+    setModal('purchase-details')
+    setStatus({ busy: false, error: '' })
+  }, [id, loc.search])
   const open = (key) => {
     if (!user) return navigate(toAuth(loc.pathname))
     setAgreed(false)
@@ -979,6 +990,32 @@ export function Listing() {
         setModal('')
       }
     } catch (error) {
+      if (error.message?.startsWith('Your wallet balance is insufficient.')) {
+        const tier =
+          user?.tier === 'premium'
+            ? 'premium'
+            : user?.kyc === 'verified'
+              ? 'verified'
+              : 'standard'
+        const feeAmount = Math.max(
+          site.fees.minimum,
+          Math.round((row.price * site.fees[tier]) / 100),
+        )
+        const listingPrice =
+          row.platform === 'youtube' && mode === 'fastest' ? row.price : 0
+        const due = feeAmount + listingPrice
+        sessionStorage.setItem('accswap.pendingDealReturnId', id)
+        sessionStorage.setItem('accswap.pendingDealFee', String(feeAmount))
+        sessionStorage.setItem(
+          'accswap.pendingDealPrice',
+          String(listingPrice),
+        )
+        navigate(
+          '/app/wallet/add-funds?amount=' +
+            encodeURIComponent((due / 100).toFixed(2)),
+        )
+        return
+      }
       setStatus({ busy: false, error: error.message })
     }
   }
