@@ -4,7 +4,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/images/accswap-icon.png',
+      icon: '/images/accswapnewlogo.jpeg',
       data: data.url,
     }),
   )

@@ -16,7 +16,6 @@ import {
   Crown,
   Heart,
   Inbox,
-  Repeat2,
   ShieldCheck,
   X,
 } from 'lucide-react'
@@ -183,14 +182,11 @@ export const toAuth = (path) => '/auth?next=' + encodeURIComponent(path)
 export const hrefFor = (item) => '/listing/' + item._id
 
 export function Logo({ name = 'Accswap', media }) {
+  const src = media ? imagePath(media) : '/images/accswapnewlogo.jpeg'
   return (
     <Link className="brand" to="/" aria-label={name + ' home'}>
       <span className="brand-mark">
-        {media ? (
-          <img src={imagePath(media)} alt="" />
-        ) : (
-          <Repeat2 size={21} strokeWidth={2.8} />
-        )}
+        <img src={src} alt="" />
       </span>
       <span>{name}</span>
     </Link>
