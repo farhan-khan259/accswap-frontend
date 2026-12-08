@@ -25,6 +25,7 @@ import {
   Wallet,
   Plus,
   Search,
+  Trophy,
   UserRound,
   X,
 } from 'lucide-react'
@@ -298,6 +299,7 @@ function Header() {
             <NavLink to="/escrow-services">Escrow</NavLink>
             <NavLink to="/escrow-fee">Fees</NavLink>
             <NavLink to="/support">Support</NavLink>
+            <NavLink to="/top-sellers">Top Sellers</NavLink>
           </nav>
           <div className="head-actions">
             <label className="theme-control" title="Appearance">
@@ -432,6 +434,13 @@ function Header() {
                 <span className="mobile-nav-copy">
                   <strong>Support</strong>
                   <small>Get help with your questions</small>
+                </span>
+              </NavLink>
+              <NavLink to="/top-sellers" onClick={closeNavigation}>
+                <span className="mobile-nav-icon"><Trophy size={19} /></span>
+                <span className="mobile-nav-copy">
+                  <strong>Top Sellers</strong>
+                  <small>Explore our leading sellers</small>
                 </span>
               </NavLink>
             </nav>

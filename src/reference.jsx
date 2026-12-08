@@ -208,7 +208,7 @@ export function TopSellers() {
   return (
     <div className="wrap route-space">
       <PageHead
-        title="Top-rated sellers"
+        title="Top Sellers"
         description="Discover sellers with completed Accswap deals. Rankings use completed marketplace activity."
       />
       <div className="panel spacing row-actions">
@@ -233,29 +233,26 @@ export function TopSellers() {
       <Data state={data}>
         {(rows) =>
           rows.length ? (
-            <div className="panel spacing records section-gap">
+            <div className="top-seller-list section-gap">
               {rows.map((row, index) => (
-                <Link
-                  className="rank-row"
-                  to={'/seller/' + row.seller._id}
-                  key={row._id}
-                >
-                  <span className="rank-number">
-                    {index === 0 ? <Trophy size={19} /> : index + 1}
-                  </span>
-                  <Avatar person={row.seller} />
-                  <div>
-                    <strong>
-                      {row.seller.name}{' '}
-                      {row.seller.kyc === 'verified' && (
-                        <BadgeCheck size={16} />
-                      )}
-                    </strong>
-                    <small>@{row.seller.username}</small>
+                <article className="top-seller-card panel" key={row._id}>
+                  <Link className="top-seller-head" to={'/seller/' + row.seller._id}>
+                    <span className="rank-number">{index === 0 ? <Trophy size={19} /> : index + 1}</span>
+                    <Avatar person={row.seller} />
+                    <strong>{row.seller.name} {row.seller.kyc === 'verified' && <BadgeCheck size={16} />}</strong>
+                  </Link>
+                  <div className="top-seller-stats">
+                    <div><strong>{row.reviewStats?.[0]?.average?.toFixed(1) || '—'}</strong><small>Rating / 5</small></div>
+                    <div><strong>{row.completed}</strong><small>Completed deals</small></div>
+                    <div><strong>{row.reviewStats?.[0]?.count || 0}</strong><small>Reviews</small></div>
+                    <div><strong>{row.listingStats?.[0]?.count?.[0]?.value || 0}</strong><small>Active listings</small></div>
                   </div>
-                  <span>{row.completed} deals</span>
-                  <strong>{format(row.volume)}</strong>
-                </Link>
+                  {(row.listingStats?.[0]?.items || []).map((listing) => (
+                    <Link className="top-seller-listing" key={listing._id} to={'/listing/' + listing._id}>
+                      <span>{listing.title}</span><strong>{format(listing.price)}</strong>
+                    </Link>
+                  ))}
+                </article>
               ))}
             </div>
           ) : (
