@@ -556,7 +556,7 @@ export function ListingCard({ item }) {
           <PlatformIcon platform={item.platform} />
           {labelPlatform(item.platform)}
         </span>
-        {pinned && <span className="listing-pin-badge"><Pin size={13} /> Pinned</span>}
+        {pinned && <span className="listing-pin-badge" aria-label="Pinned listing" title="Pinned listing"><Pin size={14} /></span>}
         <div className="listing-image-title">
           <strong>{item.title}</strong>
         </div>
