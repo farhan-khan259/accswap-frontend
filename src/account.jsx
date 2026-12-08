@@ -337,6 +337,19 @@ export function MyListings() {
       setBusy(false)
     }
   }
+  const performBump = async (row) => {
+    setBusy(true)
+    setError('')
+    try {
+      await post('/my/listings/' + row._id + '/bump')
+      result.reload()
+      toast('Listing bumped for the next 7 days.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <>
       <PageHead
@@ -353,10 +366,17 @@ export function MyListings() {
           </div>
         }
       />
+      <ErrorBox text={!selected ? error : ''} />
       <Data state={result}>
         {(data) =>
           data.items.length ? (
             <>
+              {data.nextBumpAt &&
+                new Date(data.nextBumpAt).getTime() > Date.now() && (
+                  <p className="notice">
+                    Your next free bump is available {time(data.nextBumpAt)}.
+                  </p>
+                )}
               <div className="records panel">
                 {data.items.map((row) => (
                   <div className="record-row" key={row._id}>
@@ -394,15 +414,37 @@ export function MyListings() {
                         </button>
                       )}
                       {row.status === 'live' && (
-                        <button
-                          onClick={() => {
-                            setError('')
-                            setPinDays(14)
-                            setSelected({ action: 'pin', row })
-                          }}
-                        >
-                          {row.pinnedUntil && new Date(row.pinnedUntil).getTime() > Date.now() ? 'Extend pin' : 'Pin'}
-                        </button>
+                        <>
+                          <button
+                            onClick={() => {
+                              setError('')
+                              setPinDays(14)
+                              setSelected({ action: 'pin', row })
+                            }}
+                          >
+                            {row.pinnedUntil && new Date(row.pinnedUntil).getTime() > Date.now() ? 'Extend pin' : 'Pin'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              busy ||
+                              Boolean(
+                                data.nextBumpAt &&
+                                  new Date(data.nextBumpAt).getTime() >
+                                    Date.now(),
+                              )
+                            }
+                            title={
+                              data.nextBumpAt &&
+                              new Date(data.nextBumpAt).getTime() > Date.now()
+                                ? `Available ${time(data.nextBumpAt)}`
+                                : 'Move this listing above regular results'
+                            }
+                            onClick={() => performBump(row)}
+                          >
+                            Bump
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
