@@ -1700,7 +1700,7 @@ function SiteSettings() {
             {[
               ['minimum', 'Minimum fee (USD)', 1],
               ['holdDays', 'YouTube review window (days)', 7],
-              ['pin', 'Seven-day pin (USD)', 1],
+              ['pin', 'Two-week pin price (USD; 1 month is double)', 1],
               ['reseller', 'Premium price per month (USD)', 1],
             ].map(([key, label, min]) => (
               <Field key={key} label={label}>

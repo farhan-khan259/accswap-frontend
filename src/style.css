@@ -4255,9 +4255,17 @@ button.chat-conversation-link {
   background: #3a311a;
   color: #f4cb69;
 }
-[data-theme='dark'] .pin-duration {
+[data-theme='dark'] .pin-duration:not(.pin-duration-option) {
   border-color: #7a5a18;
   background: rgb(245 158 11 / 10%);
+}
+[data-theme='dark'] .pin-duration-option {
+  border-color: var(--line);
+  background: var(--white);
+}
+[data-theme='dark'] .pin-duration-option.selected {
+  border-color: #7a5a18;
+  background: #302715;
 }
 [data-theme='dark'] .pin-duration span,
 [data-theme='dark'] .account-pin-status {
@@ -5117,5 +5125,11 @@ button.chat-conversation-link {
 .pin-section-label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pin-duration { display: flex; gap: 12px; padding: 15px; border: 2px solid #e5a128; border-radius: 12px; background: rgba(245, 158, 11, .08); }
 .pin-duration span { color: #b66c08; font-weight: 700; }
+.pin-duration-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.pin-duration-option { align-items: center; min-width: 0; border: 1px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
+.pin-duration-option.selected { border: 2px solid #e5a128; background: rgba(245, 158, 11, .08); }
+.pin-duration-option input { margin: 0; flex: 0 0 auto; accent-color: var(--brand); }
+.pin-duration-option span { color: var(--brand); }
+.pin-duration-option:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .listing-pin-badge { position: absolute; top: 10px; right: 10px; z-index: 4; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: #2563eb; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }
 .account-pin-status { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: #a45f00; font-weight: 700; }

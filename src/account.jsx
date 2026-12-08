@@ -312,6 +312,7 @@ export function MyListings() {
   const result = useData('/my/listings?page=' + (qs.get('page') || 1))
   const { site, toast } = useApp()
   const [selected, setSelected] = useState(null)
+  const [pinDays, setPinDays] = useState(14)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const perform = async (e) => {
@@ -325,6 +326,7 @@ export function MyListings() {
         await post('/wallet/upgrade', {
           kind: 'pin',
           listing: selected.row._id,
+          pinDays,
         })
       setSelected(null)
       result.reload()
@@ -395,6 +397,7 @@ export function MyListings() {
                         <button
                           onClick={() => {
                             setError('')
+                            setPinDays(14)
                             setSelected({ action: 'pin', row })
                           }}
                         >
@@ -428,9 +431,53 @@ export function MyListings() {
             {selected.action === 'pin' ? (
               <>
                 <div className="pin-hero"><Crown size={25} /><div><strong>Make your listing stand out</strong><p>Pinned listings appear higher in marketplace results.</p></div></div>
-                <div className="pin-listing"><Pin size={20} /><div><strong>{selected.row.title}</strong><small>Your listing will be featured for 7 days{selected.row.pinnedUntil && new Date(selected.row.pinnedUntil) > new Date() ? ' after your current pin expires' : ''}.</small></div></div>
+                <div className="pin-listing">
+                  <Pin size={20} />
+                  <div>
+                    <strong>{selected.row.title}</strong>
+                    <small>
+                      Your listing will be featured for{' '}
+                      {pinDays === 30 ? '1 month' : '2 weeks'}
+                      {selected.row.pinnedUntil &&
+                      new Date(selected.row.pinnedUntil) > new Date()
+                        ? ' after your current pin expires'
+                        : ''}
+                      .
+                    </small>
+                  </div>
+                </div>
                 <div className="pin-section-label">Duration</div>
-                <div className="pin-duration"><Clock size={19} /><div><strong>1 week</strong><span>{formatMoney(site.pinPrice)}</span></div></div>
+                <div
+                  className="pin-duration-grid"
+                  role="radiogroup"
+                  aria-label="Pin duration"
+                >
+                  {[
+                    { days: 14, label: '2 weeks', price: site.pinPrice },
+                    { days: 30, label: '1 month', price: site.pinPrice * 2 },
+                  ].map((option) => (
+                    <label
+                      key={option.days}
+                      className={
+                        'pin-duration pin-duration-option' +
+                        (pinDays === option.days ? ' selected' : '')
+                      }
+                    >
+                      <input
+                        type="radio"
+                        name="pinDays"
+                        value={option.days}
+                        checked={pinDays === option.days}
+                        onChange={() => setPinDays(option.days)}
+                      />
+                      <Clock size={19} />
+                      <div>
+                        <strong>{option.label}</strong>
+                        <span>{formatMoney(option.price)}</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
                 <div className="pin-section-label">Payment method</div>
                 <div className="pin-payment"><Wallet size={20} /><div><strong>Wallet</strong><small>Service credits are used first, then your crypto balance.</small></div></div>
               </>
