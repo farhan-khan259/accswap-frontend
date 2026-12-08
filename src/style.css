@@ -4415,7 +4415,7 @@ button.chat-conversation-link {
 }
 .deposit-method-option {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   min-width: 0;
   padding: 12px;
@@ -4429,7 +4429,18 @@ button.chat-conversation-link {
   background: var(--soft);
 }
 .deposit-method-option input[type='radio'] {
-  margin-top: 2px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.deposit-method-icon {
+  display: grid !important;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f7931a;
+  color: #ffffff;
 }
 .deposit-method-option > span {
   display: grid;
@@ -4437,11 +4448,11 @@ button.chat-conversation-link {
   min-width: 0;
 }
 .deposit-method-option strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 .deposit-method-option small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .crypto-payment-card {
   display: grid;

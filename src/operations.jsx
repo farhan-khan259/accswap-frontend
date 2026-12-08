@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Bitcoin,
   CreditCard,
   Copy,
   Clock,
@@ -1320,6 +1321,66 @@ export function WalletPage({ initialAction = '' }) {
                           </div>
                         </div>
                       )}
+                    {dialog === 'deposit' &&
+                      (!isManualCryptoMethod(depositMethod) ||
+                        depositStep === 1) && (
+                        <div className="deposit-method-field">
+                          <span className="field-label">
+                            Select Payment Method
+                          </span>
+                          <div
+                            className="deposit-method-grid"
+                            role="radiogroup"
+                            aria-label="Payment method"
+                          >
+                            {depositMethods.map((method) => (
+                              <label
+                                key={method}
+                                className={
+                                  'deposit-method-option' +
+                                  (depositMethod === method ? ' selected' : '')
+                                }
+                              >
+                                <input
+                                  type="radio"
+                                  name="depositMethod"
+                                  required
+                                  value={method}
+                                  checked={depositMethod === method}
+                                  onChange={() =>
+                                    setForm((previous) => ({
+                                      ...previous,
+                                      method,
+                                    }))
+                                  }
+                                />
+                                {method === 'heleket' && (
+                                  <span
+                                    className="deposit-method-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <Bitcoin size={30} strokeWidth={2.2} />
+                                  </span>
+                                )}
+                                <span>
+                                  <strong>
+                                    {method === 'heleket'
+                                      ? 'Crypto Payment'
+                                      : paymentMethodLabels[method] ||
+                                        friendly(method)}
+                                  </strong>
+                                  <small>
+                                    {method === 'heleket'
+                                      ? 'USD, USDT, BTC & other crypto coins'
+                                      : paymentMethodDetails[method] ||
+                                        'Available payment method'}
+                                  </small>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     {dialog === 'premium' ? (
                       <>
                         <p>
@@ -1384,7 +1445,7 @@ export function WalletPage({ initialAction = '' }) {
                             : dialog === 'deposit' &&
                                 depositMethod === 'bitcoin_btc'
                               ? 'Deposit amount (USD equivalent)'
-                              : 'Amount in USD'
+                              : 'Amount (USD)'
                         }
                         hint={
                           dialog === 'deposit' &&
@@ -1403,7 +1464,13 @@ export function WalletPage({ initialAction = '' }) {
                           }
                           max="1000000"
                           step=".01"
-                          placeholder="0.00"
+                          placeholder={
+                            dialog === 'deposit'
+                              ? depositMethod === 'heleket'
+                                ? 'Min $1'
+                                : 'Min $2'
+                              : '0.00'
+                          }
                           value={form.amount}
                           onChange={field(setForm, 'amount')}
                         />
@@ -1430,48 +1497,6 @@ export function WalletPage({ initialAction = '' }) {
                                 : `$${value}`}
                             </Button>
                           ))}
-                        </div>
-                        <div className="deposit-method-field">
-                          <span className="field-label">Payment method</span>
-                          <div
-                            className="deposit-method-grid"
-                            role="radiogroup"
-                            aria-label="Payment method"
-                          >
-                            {depositMethods.map((method) => (
-                              <label
-                                key={method}
-                                className={
-                                  'deposit-method-option' +
-                                  (depositMethod === method ? ' selected' : '')
-                                }
-                              >
-                                <input
-                                  type="radio"
-                                  name="depositMethod"
-                                  required
-                                  value={method}
-                                  checked={depositMethod === method}
-                                  onChange={() =>
-                                    setForm((previous) => ({
-                                      ...previous,
-                                      method,
-                                    }))
-                                  }
-                                />
-                                <span>
-                                  <strong>
-                                    {paymentMethodLabels[method] ||
-                                      friendly(method)}
-                                  </strong>
-                                  <small>
-                                    {paymentMethodDetails[method] ||
-                                      'Available payment method'}
-                                  </small>
-                                </span>
-                              </label>
-                            ))}
-                          </div>
                         </div>
                       </>
                     )}
