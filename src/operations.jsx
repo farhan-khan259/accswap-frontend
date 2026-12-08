@@ -1827,9 +1827,7 @@ export function WalletPage({ initialAction = '' }) {
                                 : depositMethod === 'bitcoin_btc'
                                   ? 'USD equivalent (BTC)'
                                   : depositMethod === 'changenow'
-                                    ? form.changeNowNetwork === 'BTC'
-                                      ? 'BTC at fixed rate'
-                                      : `USDT ${form.changeNowNetwork}`
+                                    ? 'USDT BSC (BEP20)'
                                   : 'USD'}
                           </dd>
                         </div>
