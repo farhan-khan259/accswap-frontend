@@ -3145,17 +3145,6 @@ button.chat-conversation-link {
   margin-top: 2px;
   color: var(--muted);
 }
-.deal-protection {
-  align-items: center;
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
-}
-[data-theme='dark'] .deal-protection {
-  border-color: #166534;
-  background: #052e16;
-  color: #bbf7d0;
-}
 .deal-cancel {
   width: 100%;
   min-height: 46px;
@@ -3220,23 +3209,25 @@ button.chat-conversation-link {
 .deal-safety-alert svg {
   margin-top: 2px;
 }
+.deal-safety-alert.deal-protection {
+  align-items: center;
+  border-color: transparent;
+  background: #f4f4f5;
+  color: #71717a;
+}
+.deal-safety-alert.deal-protection svg {
+  flex: 0 0 auto;
+  color: #278249;
+}
 [data-theme='dark'] .deal-safety-alert {
   border-color: #7f1d1d;
   background: #450a0a;
   color: #fecdd3;
 }
-.deal-safety-alert.deal-protection-neutral {
-  align-items: center;
+[data-theme='dark'] .deal-safety-alert.deal-protection {
   border-color: transparent;
-  background: #f0f1f3;
-  color: #171717;
-}
-.deal-safety-alert.deal-protection-neutral svg {
-  color: #278249;
-}
-[data-theme='dark'] .deal-safety-alert.deal-protection-neutral {
   background: #272b30;
-  color: #f1f1f1;
+  color: #d4d4d8;
 }
 .deal-back {
   align-self: center;

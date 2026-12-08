@@ -1685,7 +1685,7 @@ export function Listing() {
                               </p>
                             </Field>
                           )}
-                          <div className={'deal-safety-alert deal-protection' + (row.platform !== 'youtube' ? ' deal-protection-neutral' : '')}>
+                          <div className="deal-safety-alert deal-protection">
                             <ShieldCheck size={18} />
                             <p>
                               Your transaction is protected by AccSwap secure
