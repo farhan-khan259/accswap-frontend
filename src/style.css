@@ -4547,6 +4547,19 @@ button.chat-conversation-link {
   background: #f7931a;
   color: #ffffff;
 }
+.deposit-method-provider-icon {
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+.deposit-method-provider-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .deposit-method-option > span {
   display: grid;
   gap: 4px;

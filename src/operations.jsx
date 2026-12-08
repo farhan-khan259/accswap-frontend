@@ -71,7 +71,7 @@ const paymentMethodLabels = {
   usdt_bep20: 'USDT · BSC (BEP20)',
   usdt_trc20: 'USDT · TRON (TRC20)',
   bitcoin_btc: 'Bitcoin · BTC',
-  changenow: 'Crypto Pay · ChangeNOW',
+  changenow: 'Crypto Pay',
   heleket: 'Heleket · Crypto',
   card: 'Bank card',
   demo: 'Demo funds',
@@ -1389,12 +1389,23 @@ export function WalletPage({ initialAction = '' }) {
                                     }))
                                   }
                                 />
-                                {['heleket', 'changenow'].includes(method) && (
+                                {method === 'heleket' && (
                                   <span
                                     className="deposit-method-icon"
                                     aria-hidden="true"
                                   >
                                     <Bitcoin size={30} strokeWidth={2.2} />
+                                  </span>
+                                )}
+                                {method === 'changenow' && (
+                                  <span
+                                    className="deposit-method-icon deposit-method-provider-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <img
+                                      src="/images/crypto-pay-icon.png"
+                                      alt=""
+                                    />
                                   </span>
                                 )}
                                 <span>
@@ -1955,7 +1966,7 @@ export function WalletPayment() {
       if (!navigator.clipboard?.writeText)
         throw new Error('Clipboard access is unavailable.')
       await navigator.clipboard.writeText(payment.changeNowPayinAddress)
-      toast('ChangeNOW payment address copied.')
+      toast('Crypto Pay payment address copied.')
     } catch (err) {
       setError(err.message)
     }
@@ -1983,7 +1994,7 @@ export function WalletPayment() {
                 <dt>Payment method</dt>
                 <dd>
                   {row.method === 'changenow'
-                    ? 'Crypto Pay · ChangeNOW'
+                    ? 'Crypto Pay'
                     : row.method === 'heleket'
                       ? 'Heleket · Crypto'
                     : row.method === 'binance'
@@ -2067,7 +2078,7 @@ export function WalletPayment() {
               <>
                 <p className="notice">
                   {row.method === 'changenow'
-                    ? 'Payment status is checked against ChangeNOW. Your wallet is credited only after the fixed-rate transaction is verified as finished and all order details match.'
+                    ? 'Your wallet is credited only after the fixed-rate transaction is verified as complete and all order details match.'
                     : 'Accswap credits this payment after the provider confirms the matching order and amount.'}
                 </p>
                 {qr && (
