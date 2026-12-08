@@ -4200,6 +4200,103 @@ button.chat-conversation-link {
 [data-theme='dark'] a:hover {
   text-decoration-color: currentColor;
 }
+[data-theme='dark'] .skip:focus {
+  background: var(--white);
+  color: var(--ink);
+}
+[data-theme='dark'] .media-instagram {
+  background: linear-gradient(135deg, #321b28, #2d1b3d);
+}
+[data-theme='dark'] .listing-bottom .listing-favourite {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--accent);
+}
+[data-theme='dark'] .trustpilot-section {
+  border-color: var(--line);
+  background: var(--soft);
+}
+[data-theme='dark'] .trustpilot-wordmark {
+  color: var(--ink);
+}
+[data-theme='dark'] .trustpilot-review-card {
+  border-color: var(--line);
+  background: var(--white);
+}
+[data-theme='dark'] .trustpilot-review-card > p {
+  color: var(--muted);
+}
+[data-theme='dark'] .trustpilot-review-meta span {
+  background: var(--soft);
+  color: var(--muted);
+}
+[data-theme='dark'] .chip-premium {
+  border-color: #80621c;
+  background: #3a3016;
+  color: #f5d477;
+  box-shadow: none;
+}
+[data-theme='dark'] .premium-plan[aria-pressed='true'] {
+  border-color: #a17c20;
+  background: #302715;
+  color: #f2d578;
+  box-shadow: 0 0 0 2px rgb(215 169 40 / 18%);
+}
+[data-theme='dark'] .premium-plan[aria-pressed='true'] span {
+  color: #e5ca79;
+}
+[data-theme='dark'] .safety-notice {
+  border-color: #6b5b2b;
+  background: #292313;
+  color: #f2dfa7;
+}
+[data-theme='dark'] .safety-notice-icon {
+  border-color: #6b5b2b;
+  background: #3a311a;
+  color: #f4cb69;
+}
+[data-theme='dark'] .pin-duration {
+  border-color: #7a5a18;
+  background: rgb(245 158 11 / 10%);
+}
+[data-theme='dark'] .pin-duration span,
+[data-theme='dark'] .account-pin-status {
+  color: #f5cb70;
+}
+[data-theme='dark'] .auth-google-button:hover:not(:disabled) {
+  background: var(--soft);
+}
+[data-theme='dark'] .auth-tabs {
+  background: var(--soft);
+}
+[data-theme='dark'] .auth-input {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--muted);
+}
+[data-theme='dark'] .advanced-channel-search,
+[data-theme='dark'] .advanced-topic {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--muted);
+}
+[data-theme='dark'] .advanced-channel-search input {
+  color: var(--ink);
+}
+[data-theme='dark'] .advanced-channel-search input::placeholder,
+[data-theme='dark'] .advanced-range-row input::placeholder {
+  color: var(--muted);
+}
+[data-theme='dark'] .advanced-topic select {
+  color: var(--muted);
+}
+[data-theme='dark'] .advanced-monetization select,
+[data-theme='dark'] .advanced-verified select,
+[data-theme='dark'] .advanced-range-row input {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
 @media (max-width: 385px) {
   .topbar .brand {
     font-size: 20px;
