@@ -617,7 +617,7 @@ svg {
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: #fff;
+  background: transparent;
   color: var(--brand);
   transform: none;
 }
@@ -3278,7 +3278,7 @@ button.chat-conversation-link {
   color: #fff;
 }
 .footer .brand-mark {
-  background: #fff;
+  background: transparent;
 }
 .footer-brand p {
   color: #d4d4d8;
