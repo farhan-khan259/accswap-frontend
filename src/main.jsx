@@ -293,7 +293,7 @@ function Header() {
     <>
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <Logo name={site.siteName} media={site.logo} />
+          <Logo name={site.siteName} />
           <nav className="topnav" aria-label="Main">
             <NavLink to="/marketplace">Marketplace</NavLink>
             <NavLink to="/escrow-services">Escrow</NavLink>
@@ -473,7 +473,7 @@ function Footer() {
       <div className="wrap">
         <div className="footer-main">
           <div className="footer-brand">
-            <Logo name={site.siteName} media={site.logo} />
+            <Logo name={site.siteName} />
             <p>AccSwap Digital Marketplace</p>
             <Link className="footer-cta" to="/marketplace">
               Explore marketplace

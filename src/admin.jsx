@@ -1521,7 +1521,6 @@ function SiteSettings() {
   const { site, refreshSite, toast } = useApp()
   const [form, setForm] = useState(() => ({
     ...site,
-    logo: site.logo || null,
     heroImage: site.heroImage || null,
     categoriesText: site.categories.join(', '),
     minimum: site.fees.minimum / 100,
@@ -1538,6 +1537,7 @@ function SiteSettings() {
     try {
       const payload = {
         ...form,
+        logo: null,
         categories: [
           ...new Set(
             form.categoriesText
@@ -1591,11 +1591,10 @@ function SiteSettings() {
               </Field>
             ))}
             <p className="wide muted">
-              The site palette is fixed to blue, black and white for a
-              consistent look across every page.
+              The Accswap logo and blue, black and white site palette are fixed
+              for a consistent look across every page.
             </p>
             {[
-              ['logo', 'Brand logo'],
               ['heroImage', 'Homepage image'],
             ].map(([key, label]) => (
               <div className="stack" key={key}>

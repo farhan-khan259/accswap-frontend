@@ -216,7 +216,7 @@ export function Home() {
         <div className="wrap advanced-hero-content">
           <form className="advanced-search-card" onSubmit={submitAdvancedSearch}>
             <div className="advanced-search-brand">
-              <Logo name={site.siteName} media={site.logo} />
+              <Logo name={site.siteName} />
             </div>
             <p className="advanced-search-tagline">
               Quick &amp; secure accounts marketplace
