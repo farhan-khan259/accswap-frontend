@@ -4998,3 +4998,5 @@ button.chat-conversation-link {
 .pin-section-label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pin-duration { display: flex; gap: 12px; padding: 15px; border: 2px solid #e5a128; border-radius: 12px; background: rgba(245, 158, 11, .08); }
 .pin-duration span { color: #b66c08; font-weight: 700; }
+.listing-pin-badge { position: absolute; top: 10px; right: 10px; z-index: 4; display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border-radius: 8px; color: #754500; background: #fff1c2; font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }
+.account-pin-status { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: #a45f00; font-weight: 700; }

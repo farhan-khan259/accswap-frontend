@@ -367,6 +367,9 @@ export function MyListings() {
                         <PlatformIcon platform={row.platform} size={13} />
                         {row.reviewNote || labelPlatform(row.platform)}
                       </small>
+                      {row.pinnedUntil && new Date(row.pinnedUntil).getTime() > Date.now() && (
+                        <small className="account-pin-status"><Pin size={13} /> Pinned until {time(row.pinnedUntil)}</small>
+                      )}
                     </div>
                     <Chip value={row.status} />
                     <div className="row-actions">
@@ -395,7 +398,7 @@ export function MyListings() {
                             setSelected({ action: 'pin', row })
                           }}
                         >
-                          Pin
+                          {row.pinnedUntil && new Date(row.pinnedUntil).getTime() > Date.now() ? 'Extend pin' : 'Pin'}
                         </button>
                       )}
                     </div>

@@ -16,6 +16,7 @@ import {
   Crown,
   Heart,
   Inbox,
+  Pin,
   ShieldCheck,
   X,
 } from 'lucide-react'
@@ -538,6 +539,7 @@ export function ListingCard({ item }) {
   const { user, favorites, toggleSave } = useApp()
   const loc = useLocation()
   const photo = item.cover ? imagePath(item.cover) : item.featureImage
+  const pinned = item.pinnedUntil && new Date(item.pinnedUntil).getTime() > Date.now()
   return (
     <article className="listing-card">
       <div className={'listing-media media-' + item.platform}>
@@ -554,6 +556,7 @@ export function ListingCard({ item }) {
           <PlatformIcon platform={item.platform} />
           {labelPlatform(item.platform)}
         </span>
+        {pinned && <span className="listing-pin-badge"><Pin size={13} /> Pinned</span>}
         <div className="listing-image-title">
           <strong>{item.title}</strong>
         </div>
