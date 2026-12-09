@@ -104,6 +104,155 @@ const normalizeSitePlatforms = (site) => ({
     ]),
   ],
 })
+const routeMetadata = {
+  '/': {
+    title: 'AccSwap: Buy & Sell YouTube Channels — Escrow Marketplace',
+    description:
+      'Buy and sell verified YouTube channels, Instagram & TikTok accounts safely on AccSwap. 100% escrow-protected deals, verified stats, and fast payouts.',
+  },
+  '/marketplace': {
+    title: 'Buy & Sell Creator Accounts | AccSwap Marketplace',
+    description:
+      'Browse creator accounts for sale across YouTube, Instagram, TikTok, and Facebook. Compare stats, prices, and sellers, then manage your deal with escrow protection.',
+  },
+  '/youtube-channels': {
+    title: 'Buy & Sell YouTube Channels | AccSwap',
+    description:
+      'Discover YouTube channels for sale with audience details, verified stats, and seller information. Compare listings and manage deals with escrow protection.',
+  },
+  '/escrow-services': {
+    title: 'Escrow Services for Creator Accounts | AccSwap',
+    description:
+      'Learn how AccSwap helps protect creator account transactions with structured deal steps, ownership review, clear fees, and buyer and seller support.',
+  },
+  '/sell': {
+    title: 'Sell Your YouTube Channel or Social Account | AccSwap',
+    description:
+      'List a YouTube channel, Instagram, TikTok, or Facebook account on AccSwap. Submit ownership details for review and manage interested buyers.',
+  },
+  '/support': {
+    title: 'AccSwap Support | Help with Listings and Deals',
+    description:
+      'Get help with AccSwap listings, account verification, deals, escrow, and your marketplace account.',
+  },
+  '/about': {
+    title: 'About AccSwap | Creator Account Marketplace',
+    description:
+      'Learn how AccSwap helps buyers and sellers discover creator accounts and manage transactions with escrow-protected deal steps.',
+  },
+  '/buy-youtube-channel': {
+    title: 'Buy YouTube Channels | AccSwap',
+    description:
+      'Compare YouTube channels for sale, review their stats and ownership details, and manage your purchase through AccSwap.',
+  },
+  '/how-it-works': {
+    title: 'How AccSwap Escrow Deals Work',
+    description:
+      'See the steps for starting, reviewing, and completing a creator account transaction with AccSwap.',
+  },
+  '/escrow-fee': {
+    title: 'AccSwap Escrow Fees | Fee Calculator',
+    description:
+      'Review AccSwap marketplace fee rates and estimate the fee for a creator account deal before you get started.',
+  },
+  '/contact': {
+    title: 'Contact AccSwap Support',
+    description:
+      'Contact AccSwap for help with marketplace listings, deals, account access, and support requests.',
+  },
+  '/top-sellers': {
+    title: 'Top Creator Account Sellers | AccSwap',
+    description:
+      'Discover AccSwap sellers ranked by completed marketplace activity and explore their creator account listings.',
+  },
+  '/sold-out-channels': {
+    title: 'Recently Sold Creator Accounts | AccSwap',
+    description:
+      'Browse creator account listings marked sold after completed deals on the AccSwap marketplace.',
+  },
+  '/blog': {
+    title: 'Creator Marketplace Guides | AccSwap Blog',
+    description:
+      'Read practical guides about listing, reviewing, and transferring creator accounts on AccSwap.',
+  },
+}
+function metadataForPath(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (routeMetadata[path]) return routeMetadata[path]
+
+  const parts = path.split('/').filter(Boolean)
+  const section = parts[0]?.toLowerCase()
+  if (section === 'marketplace' && parts[1]) {
+    const platform = parts[1][0].toUpperCase() + parts[1].slice(1)
+    return {
+      title: `${platform} Creator Accounts | AccSwap Marketplace`,
+      description: `Browse ${platform} creator account listings on AccSwap. Compare seller details and account stats before starting a deal.`,
+    }
+  }
+  if (section === 'youtube-channels' && parts[1]) {
+    const collection = parts[1]
+      .split('-')
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(' ')
+    return {
+      title: `${collection} YouTube Channels | AccSwap`,
+      description: `Explore ${collection.toLowerCase()} YouTube channel listings on AccSwap and compare account details, stats, and sellers.`,
+    }
+  }
+  if (section === 'listing' || section === 'channel')
+    return {
+      title: 'Creator Account Listing | AccSwap',
+      description:
+        'Review creator account listing details, stats, and seller information on AccSwap.',
+    }
+  if (section === 'seller' || section === 'user')
+    return {
+      title: 'Creator Account Seller Profile | AccSwap',
+      description:
+        'View a creator account seller profile, marketplace activity, and active listings on AccSwap.',
+    }
+  if (section === 'blog' && parts[1]) {
+    const article = parts[1]
+      .split('-')
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(' ')
+    return {
+      title: `${article} | AccSwap Blog`,
+      description: `${article}. Practical creator marketplace information from AccSwap.`,
+    }
+  }
+  if (section === 'app' || section === 'admin' || section === 'auth')
+    return {
+      title: 'Account | AccSwap',
+      description: 'Manage your AccSwap marketplace account.',
+    }
+
+  const page = parts
+    .map((part) =>
+      part
+        .split('-')
+        .map((word) => word[0].toUpperCase() + word.slice(1))
+        .join(' '),
+    )
+    .join(' ')
+  return {
+    title: page ? `${page} | AccSwap` : 'AccSwap Marketplace',
+    description: page
+      ? `Explore ${page.toLowerCase()} on AccSwap, the creator account marketplace.`
+      : routeMetadata['/'].description,
+  }
+}
+function RouteMetadata() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const { title, description } = metadataForPath(pathname)
+    document.title = title
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', description)
+  }, [pathname])
+  return null
+}
 function Provider({ children }) {
   const [site, setSite] = useState(publicOnly ? publicSite : initialSite)
   const [theme, updateTheme] = useState(() =>
@@ -166,9 +315,6 @@ function Provider({ children }) {
     const timer = setTimeout(() => setToast(''), 4500)
     return () => clearTimeout(timer)
   }, [toast])
-  useEffect(() => {
-    document.title = site.siteName + ' | Creator marketplace'
-  }, [site])
   async function toggleSave(id) {
     try {
       const { saved } = await put('/wishlist/' + id, {
@@ -206,6 +352,7 @@ function Provider({ children }) {
         rate,
       }}
     >
+      <RouteMetadata />
       {children}
       {toast && (
         <div className="toast" role="status">
