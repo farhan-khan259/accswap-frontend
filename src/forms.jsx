@@ -535,6 +535,7 @@ const blank = {
   language: '',
   audienceCountry: '',
   channelAge: '',
+  createdYear: '',
   audience: '',
   views: '',
   videos: '',
@@ -619,6 +620,8 @@ function Wizard({ row }) {
           audience: Number(form.audience),
           channelAge:
             form.channelAge === '' ? undefined : Number(form.channelAge),
+          createdYear:
+            form.createdYear === '' ? undefined : Number(form.createdYear),
           views: Number(form.views || 0),
           videos: Number(form.videos || 0),
           price: centsInput(form.price),
@@ -933,10 +936,11 @@ function Wizard({ row }) {
               <Field label="Created in">
                 <input
                   type="number"
-                  min="0"
-                  max="600"
-                  value={form.channelAge}
-                  onChange={change('channelAge')}
+                  min="1900"
+                  max={new Date().getFullYear()}
+                  step="1"
+                  value={form.createdYear}
+                  onChange={change('createdYear')}
                 />
               </Field>
             </div>

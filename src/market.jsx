@@ -1084,14 +1084,18 @@ export function Listing() {
                         </div>
                         <div>
                           <dt>
-                            {row.platform === 'youtube'
-                              ? 'Channel age'
-                              : 'Account age'}
+                            {row.createdYear !== undefined
+                              ? 'Created in'
+                              : row.platform === 'youtube'
+                                ? 'Channel age'
+                                : 'Account age'}
                           </dt>
                           <dd>
-                            {row.channelAge === undefined
-                              ? 'Unspecified'
-                              : row.channelAge + ' months'}
+                            {row.createdYear !== undefined
+                              ? row.createdYear
+                              : row.channelAge === undefined
+                                ? 'Unspecified'
+                                : row.channelAge + ' months'}
                           </dd>
                         </div>
                       </dl>
