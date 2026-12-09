@@ -257,6 +257,7 @@ function Thread({ id }) {
   const [rows, setRows] = useState([])
   const [older, setOlder] = useState([])
   const [hasMore, setHasMore] = useState(true)
+  const [showSafetyNotice, setShowSafetyNotice] = useState(true)
   const [body, setBody] = useState(''),
     [image, setImage] = useState(''),
     [error, setError] = useState(''),
@@ -398,7 +399,9 @@ function Thread({ id }) {
                   </Link>
                 ))}
           </header>
-          {data.kind !== 'support' && <ContactSafetyNotice />}
+          {data.kind !== 'support' && showSafetyNotice && (
+            <ContactSafetyNotice onDismiss={() => setShowSafetyNotice(false)} />
+          )}
           <div className="message-scroll" ref={scroll}>
             {rows.length >= 50 && hasMore && (
               <Button variant="text" onClick={loadOlder}>

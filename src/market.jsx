@@ -33,7 +33,6 @@ import {
   Button,
   Cards,
   Chip,
-  ContactSafetyNotice,
   Data,
   ErrorBox,
   Field,
@@ -1201,7 +1200,6 @@ export function Listing() {
                       </span>
                       <ArrowUpRight size={17} />
                     </Link>
-                    <ContactSafetyNotice />
                     {row.demoOnly ? (
                       <div className="notice">
                         Example listing. Checkout and messaging are disabled for

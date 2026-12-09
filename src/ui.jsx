@@ -346,7 +346,7 @@ export function ErrorBox({ text }) {
     </div>
   ) : null
 }
-export function ContactSafetyNotice() {
+export function ContactSafetyNotice({ onDismiss }) {
   return (
     <aside
       className="safety-notice"
@@ -362,6 +362,14 @@ export function ContactSafetyNotice() {
         <Link to="/escrow-services">escrow</Link> for your safety to make a
         deal.
       </p>
+      <button
+        className="safety-notice-dismiss"
+        type="button"
+        aria-label="Dismiss safety notice"
+        onClick={onDismiss}
+      >
+        <X size={18} />
+      </button>
     </aside>
   )
 }
