@@ -3305,6 +3305,32 @@ button.chat-conversation-link {
   max-height: 67vh;
   object-fit: contain;
 }
+.modal.screenshot-modal {
+  width: min(1000px, 100%);
+}
+.screenshot-viewer {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.screenshot-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(20 24 32 / 75%);
+  color: #fff;
+  cursor: pointer;
+}
+.screenshot-arrow.previous { left: 8px; }
+.screenshot-arrow.next { right: 8px; }
+.screenshot-arrow:hover { background: #2563eb; }
+.screenshot-arrow:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .footer {
   background: var(--deep);
   color: #fff;

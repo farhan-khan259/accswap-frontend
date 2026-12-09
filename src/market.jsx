@@ -8,6 +8,8 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Flag,
   Headphones,
   LockKeyhole,
@@ -905,6 +907,32 @@ export function Marketplace({ platform: fixedPlatform, sold = false }) {
     </div>
   )
 }
+function ScreenshotViewer({ screenshots, current, onSelect, onClose }) {
+  const index = screenshots.indexOf(current)
+  const move = (offset) => onSelect(screenshots[(index + offset + screenshots.length) % screenshots.length])
+  useEffect(() => {
+    const key = (event) => {
+      if (screenshots.length < 2) return
+      if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1) }
+      if (event.key === 'ArrowRight') { event.preventDefault(); move(1) }
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [current, screenshots])
+  if (index < 0) return null
+  return (
+    <Modal title={`Listing screenshot ${index + 1} / ${screenshots.length}`} onClose={onClose} className="screenshot-modal">
+      <div className="screenshot-viewer">
+        <img className="enlarged" src={imagePath(current)} alt={`Listing screenshot ${index + 1} of ${screenshots.length}`} />
+        {screenshots.length > 1 && <>
+          <button type="button" className="screenshot-arrow previous" aria-label="Previous screenshot" onClick={() => move(-1)}><ChevronLeft size={23} /></button>
+          <button type="button" className="screenshot-arrow next" aria-label="Next screenshot" onClick={() => move(1)}><ChevronRight size={23} /></button>
+        </>}
+      </div>
+    </Modal>
+  )
+}
+
 export function Listing() {
   const formatMoney = useMoney()
   const { id } = useParams()
@@ -1253,13 +1281,12 @@ export function Listing() {
                 </aside>
               </div>
               {modal.startsWith('image:') ? (
-                <Modal title="Listing screenshot" onClose={() => setModal('')}>
-                  <img
-                    className="enlarged"
-                    src={imagePath(modal.split(':')[1])}
-                    alt="Channel screenshot"
-                  />
-                </Modal>
+                <ScreenshotViewer
+                  screenshots={row.screenshots || []}
+                  current={modal.slice(6)}
+                  onSelect={(asset) => setModal('image:' + asset)}
+                  onClose={() => setModal('')}
+                />
               ) : (
                 modal && (
                   <Modal
