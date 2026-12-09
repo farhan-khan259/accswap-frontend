@@ -803,7 +803,7 @@ export function Deal() {
                   </Button>
                   {!buying && row.status === 'funded' && (
                     <Button onClick={() => start('sent')}>
-                      Mark transfer started
+                      Mark Transferred
                     </Button>
                   )}
                   {buying && row.status === 'transferring' && (
