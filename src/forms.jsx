@@ -828,10 +828,12 @@ function Wizard({ row }) {
                 Apify API token.
               </div>
             )}
-            <p className="muted">
-              Profile lookups may incur third-party charges to the site
-              operator’s Apify account.
-            </p>
+            {form.platform !== 'tiktok' && (
+              <p className="muted">
+                Profile lookups may incur third-party charges to the site
+                operator’s Apify account.
+              </p>
+            )}
             {profileCheck?.url === form.url && (
               <div className="notice">
                 <strong>Current public bio:</strong>
@@ -1070,10 +1072,12 @@ function Wizard({ row }) {
                 required to continue.
               </div>
             )}
-            <p className="muted">
-              Profile checks may incur third-party charges to the site
-              operator’s Apify account.
-            </p>
+            {form.platform !== 'tiktok' && (
+              <p className="muted">
+                Profile checks may incur third-party charges to the site
+                operator’s Apify account.
+              </p>
+            )}
             <div className="notice">
               Keep your password and recovery codes private. Reviewers only need
               access to the public listing proof.
