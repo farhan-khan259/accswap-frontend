@@ -725,7 +725,7 @@ function Layout() {
           <MessageSquare size={19} />
           Chat
         </NavLink>
-        <NavLink to={user ? '/app' : '/auth'}>
+        <NavLink to={user ? '/app' : '/auth'} end={Boolean(user)}>
           {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}
           Account
         </NavLink>
