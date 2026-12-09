@@ -1795,7 +1795,6 @@ export function Seller() {
       <Data state={state}>
         {(data) => (
           <>
-            <ContactSafetyNotice />
             <div className="seller-public-layout">
               <aside className="seller-sidebar">
                 <section className="panel seller-about">
