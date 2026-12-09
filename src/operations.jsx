@@ -88,6 +88,14 @@ const paymentMethodDetails = {
 }
 const depositWindowSeconds = 30 * 60
 
+function DealChatImage({ row, other }) {
+  const [failed, setFailed] = useState(false)
+  const src = row.listingImage ? imagePath(row.listingImage) : row.listingFeatureImage
+  useEffect(() => setFailed(false), [src])
+  if (!src || failed) return <Avatar person={other} name={row.title} />
+  return <span className="avatar"><img src={src} alt="" onError={() => setFailed(true)} /></span>
+}
+
 export function Chat() {
   const { id } = useParams()
   const { user, site, toast } = useApp()
@@ -215,7 +223,9 @@ export function Chat() {
                 key={row._id}
                 className={'chat-row' + (row._id === id ? ' active' : '')}
               >
-                {other && row.kind === 'support' ? (
+                {row.kind === 'deal' ? (
+                  <span className="chat-profile-link"><DealChatImage row={row} other={other} /></span>
+                ) : other && row.kind === 'support' ? (
                   <span className="chat-profile-link">
                     <Avatar person={other} />
                   </span>
