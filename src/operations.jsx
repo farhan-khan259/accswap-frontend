@@ -789,7 +789,7 @@ export function Deal() {
                 </section>
                 <section className="panel spacing stack">
                   <h2>Deal actions</h2>
-                  {!buying && row.status === 'funded' && ['tiktok', 'instagram', 'facebook'].includes(row.platform) && (
+                  {!buying && row.status === 'funded' && ['tiktok', 'instagram'].includes(row.platform) && (
                     row.accountDetailsSubmittedAt ? <p>Account details submitted to admin.</p> : <Button onClick={() => start('account-details')}>Submit Account Details</Button>
                   )}
                   <Button
