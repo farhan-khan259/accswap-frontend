@@ -789,7 +789,14 @@ export function Deal() {
                 </section>
                 <section className="panel spacing stack">
                   <h2>Deal actions</h2>
-                  {!buying && row.status === 'funded' && ['tiktok', 'instagram'].includes(row.platform) && (
+                  {!buying && row.status === 'funded' && !row.sellerAcceptedAt && (
+                    <div className="stack">
+                      <div className="notice">Buyer has funded this deal. Please accept to proceed.</div>
+                      <Button onClick={() => start('accept')}>Accept Deal</Button>
+                      <Button variant="outline" onClick={() => start('decline')}>Decline Deal</Button>
+                    </div>
+                  )}
+                  {!buying && row.status === 'funded' && row.sellerAcceptedAt && ['tiktok', 'instagram'].includes(row.platform) && (
                     row.accountDetailsSubmittedAt ? <p>Account details submitted to admin.</p> : <Button onClick={() => start('account-details')}>Submit Account Details</Button>
                   )}
                   <Button
@@ -802,7 +809,7 @@ export function Deal() {
                   >
                     <MessageSquare size={16} /> Open deal conversation
                   </Button>
-                  {!buying && row.status === 'funded' && (
+                  {!buying && row.status === 'funded' && row.sellerAcceptedAt && (
                     <Button onClick={() => start('sent')}>
                       Mark Transferred
                     </Button>
@@ -846,6 +853,8 @@ export function Deal() {
                 <Modal
                   title={
                     {
+                      accept: 'Accept deal',
+                      decline: 'Decline deal',
                       sent: 'Confirm transfer started',
                       confirm: 'Confirm successful transfer',
                       dispute: 'Open a dispute',
@@ -856,6 +865,7 @@ export function Deal() {
                 >
                   <form className="stack" onSubmit={submit}>
                     <ErrorBox text={error} />
+                    {action === 'decline' && <p>The buyer will be refunded the amount collected from their wallet, and the listing will become available again.</p>}
                     {action === 'account-details' ? <>
                       <p>Share account details privately with the AccSwap admin. The buyer cannot view this submission.</p>
                       <Field label="Account Email / Username"><input required maxLength={254} value={credentials.username} onChange={(e) => setCredentials({ ...credentials, username: e.target.value })} autoComplete="off" /></Field>
