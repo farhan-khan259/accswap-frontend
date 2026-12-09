@@ -585,6 +585,7 @@ export function Deals() {
                         <strong>{row.title}</strong>
                         <small>
                           {friendly(row.mode)} ·{' '}
+                          Transaction ID #{row.transactionId} ·{' '}
                           {row.buyer === user._id ? 'Buying' : 'Selling'} ·{' '}
                           {time(row.createdAt)}
                         </small>
@@ -723,7 +724,7 @@ export function Deal() {
             <>
               <PageHead
                 title={row.title}
-                description={friendly(row.mode) + ' deal · ' + id}
+                description={friendly(row.mode) + ' deal · Transaction ID #' + row.transactionId}
                 action={<Chip value={row.status} />}
               />
               <div className="two-col">

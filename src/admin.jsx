@@ -740,7 +740,7 @@ function description(section, row) {
     ]
   if (section === 'users') return [row.name, row.email + ' · @' + row.username]
   if (section === 'deals')
-    return [row.title, friendly(row.mode) + ' · ' + formatMoney(row.price)]
+    return [row.title, 'Transaction ID #' + row.transactionId + ' · ' + friendly(row.mode) + ' · ' + formatMoney(row.price)]
   if (section === 'payments')
     return [
       (manualCryptoMethods.has(row.method)
@@ -1051,8 +1051,8 @@ function Records({ section, title }) {
             <p className="muted preserve">{description(section, row)[1]}</p>
             <dl className="key-values">
               <div>
-                <dt>Record ID</dt>
-                <dd>{row._id}</dd>
+                <dt>{section === 'deals' ? 'Transaction ID' : 'Record ID'}</dt>
+                <dd>{section === 'deals' ? '#' + row.transactionId : row._id}</dd>
               </div>
               {section === 'deals' &&
                 user.role === 'admin' &&
