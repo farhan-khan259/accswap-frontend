@@ -107,10 +107,17 @@ export function Chat() {
             setThreads((p) => ({ ...p, loading: false, error: error.message }))
         })
     load()
+    const stream = new EventSource(apiBase + '/chat/events/inbox', {
+      withCredentials: true,
+    })
+    stream.onmessage = load
+    window.addEventListener('accswap:chat-read', load)
     const timer = setInterval(load, 8000)
     return () => {
       active = false
       clearInterval(timer)
+      stream.close()
+      window.removeEventListener('accswap:chat-read', load)
     }
   }, [id])
   const support = threads.data.find((row) => row.kind === 'support')
@@ -280,7 +287,10 @@ function Thread({ id }) {
     const load = () =>
       api('/chat/' + id + '/messages')
         .then((data) => {
-          if (active) setRows(data)
+          if (active) {
+            setRows(data)
+            window.dispatchEvent(new Event('accswap:chat-read'))
+          }
         })
         .catch((err) => {
           if (active) setError(err.message)

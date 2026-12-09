@@ -203,6 +203,21 @@ export function Admin() {
   const { section = 'overview' } = useParams()
   const { user, site, setUser, toast } = useApp()
   const navigate = useNavigate()
+  const [unreadMessages, setUnreadMessages] = useState(0)
+  useEffect(() => {
+    let active = true
+    const load = () => api('/admin/messages').then((rows) => {
+      if (active) setUnreadMessages(rows.reduce((total, row) => total + (row.unreadCount || 0), 0))
+    }).catch(() => {})
+    load()
+    const timer = setInterval(load, 3000)
+    window.addEventListener('accswap:admin-chat-read', load)
+    return () => {
+      active = false
+      clearInterval(timer)
+      window.removeEventListener('accswap:admin-chat-read', load)
+    }
+  }, [])
   const items = sections.filter(
     ([slug]) => user.role === 'admin' || !finance.includes(slug),
   )
@@ -254,6 +269,11 @@ export function Admin() {
               >
                 <Icon size={18} />
                 {label}
+                {slug === 'messages' && unreadMessages > 0 && (
+                  <span className="chat-unread-count" aria-label={`${unreadMessages} unread messages`}>
+                    {unreadMessages > 99 ? '99+' : unreadMessages}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -324,10 +344,12 @@ function AdminMessages() {
             }))
         })
     load()
-    const timer = setInterval(load, 8000)
+    const timer = setInterval(load, 3000)
+    window.addEventListener('accswap:admin-chat-read', load)
     return () => {
       active = false
       clearInterval(timer)
+      window.removeEventListener('accswap:admin-chat-read', load)
     }
   }, [])
   return (
@@ -374,6 +396,11 @@ function AdminMessages() {
                         </strong>
                         <small>{row.lastMessage || 'No messages yet'}</small>
                       </div>
+                      {row.unreadCount > 0 && (
+                        <span className="chat-unread-count" aria-label={`${row.unreadCount} unread messages`}>
+                          {row.unreadCount > 99 ? '99+' : row.unreadCount}
+                        </span>
+                      )}
                     </Link>
                   )
                 })
@@ -415,6 +442,7 @@ function AdminSupportThread({ id }) {
           if (active) {
             setRows(data)
             setError('')
+            window.dispatchEvent(new Event('accswap:admin-chat-read'))
           }
         })
         .catch((err) => {
