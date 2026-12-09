@@ -194,7 +194,14 @@ export function Profile() {
           ['Notification settings', '/app/notifications/settings'],
           ['Referral program', '/app/referrals'],
         ].map(([name, to]) => (
-          <ActionLink key={to} variant="outline" to={to}>
+          <ActionLink
+            key={to}
+            variant={name === 'Premium badge' ? 'premium' : 'outline'}
+            to={to}
+          >
+            {name === 'Premium badge' && (
+              <Crown size={15} fill="currentColor" />
+            )}
             {name}
             <ArrowRight size={15} />
           </ActionLink>
