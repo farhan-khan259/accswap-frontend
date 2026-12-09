@@ -714,7 +714,7 @@ export function Deal() {
                       <dt>Listing price</dt>
                       <dd>{formatMoney(row.price)}</dd>
                     </div>
-                    {row.accessEmail && (
+                    {buying && row.accessEmail && (
                       <div>
                         <dt>
                           {row.platform === 'youtube'

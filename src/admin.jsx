@@ -1026,6 +1026,14 @@ function Records({ section, title }) {
                 <dt>Record ID</dt>
                 <dd>{row._id}</dd>
               </div>
+              {section === 'deals' &&
+                user.role === 'admin' &&
+                row.accessEmail && (
+                  <div>
+                    <dt>Buyer’s access email</dt>
+                    <dd>{row.accessEmail}</dd>
+                  </div>
+                )}
               {[
                 'status',
                 'role',
