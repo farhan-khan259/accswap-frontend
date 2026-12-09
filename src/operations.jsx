@@ -114,6 +114,7 @@ export function Chat() {
     }
   }, [id])
   const support = threads.data.find((row) => row.kind === 'support')
+  const hasUnread = (row) => Number(row?.unreadCount) > 0
   const openSupport = () => {
     if (support) return navigate('/app/chat/' + support._id)
     post('/chat/support')
@@ -123,11 +124,7 @@ export function Chat() {
   const list = threads.data.filter((row) => {
     if (row._id === support?._id) return false
     const other = row.people.find((p) => p._id !== user._id)
-    const unread =
-      row.lastSender !== user._id &&
-      row.lastSender &&
-      (!row.seen?.[user._id] ||
-        new Date(row.seen[user._id]) < new Date(row.updatedAt))
+    const unread = hasUnread(row)
     return (
       (filter === 'all' ||
         (filter === 'unread' && unread) ||
@@ -194,6 +191,11 @@ export function Chat() {
                 <strong>Accswap Admin</strong>
                 <small>{support?.lastMessage || 'Message support'}</small>
               </button>
+              {hasUnread(support) && (
+                <span className="chat-unread-count" aria-label={`${support.unreadCount} unread messages`}>
+                  {support.unreadCount > 99 ? '99+' : support.unreadCount}
+                </span>
+              )}
             </div>
           )}
           {!threads.loading && !list.length && filter !== 'all' && (
@@ -233,6 +235,11 @@ export function Chat() {
                     {row.lastMessage || other?.name || 'New conversation'}
                   </small>
                 </Link>
+                {hasUnread(row) && (
+                  <span className="chat-unread-count" aria-label={`${row.unreadCount} unread messages`}>
+                    {row.unreadCount > 99 ? '99+' : row.unreadCount}
+                  </span>
+                )}
               </div>
             )
           })}
