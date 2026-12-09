@@ -3954,6 +3954,10 @@ button.chat-conversation-link {
     grid-template-columns: 1fr;
     min-height: 360px;
   }
+  .chat-layout.chat-selected {
+    height: min(65dvh, 560px);
+    min-height: 340px;
+  }
   .chat-list {
     border: none;
   }
@@ -3961,8 +3965,15 @@ button.chat-conversation-link {
   .chat-empty {
     display: none;
   }
+  .thread {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
   .message-scroll {
-    height: 290px;
+    flex: 1;
+    height: auto;
+    min-height: 0;
   }
   .toast {
     bottom: 67px;
