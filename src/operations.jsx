@@ -9,6 +9,7 @@ import {
   CreditCard,
   Copy,
   Clock,
+  Crown,
   Gavel,
   HandCoins,
   ImagePlus,
@@ -1156,9 +1157,10 @@ export function WalletPage({ initialAction = '' }) {
                       Request withdrawal <ArrowUpRight size={16} />
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="premium"
                       onClick={() => navigate('/app/wallet/premium')}
                     >
+                      <Crown size={15} fill="currentColor" />
                       Premium badge
                     </Button>
                   </div>
