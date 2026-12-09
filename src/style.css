@@ -1003,6 +1003,15 @@ svg {
   align-items: center;
   gap: 5px;
 }
+.admin-deal-platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
 .image-monogram {
   height: 100%;
   display: grid;

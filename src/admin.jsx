@@ -1015,6 +1015,12 @@ function Records({ section, title }) {
                         <tr key={current._id}>
                           <td>
                             <strong>{name}</strong>
+                            {section === 'deals' && (
+                              <span className="admin-deal-platform">
+                                {current.platform && <PlatformIcon platform={current.platform} size={14} />}
+                                {current.platform ? labelPlatform(current.platform) : 'Platform unavailable'}
+                              </span>
+                            )}
                             <small>{detail}</small>
                           </td>
                           <td>
