@@ -5211,8 +5211,18 @@ button.chat-conversation-link {
   color: var(--muted);
   font-size: 11px;
 }
-.seller-review > strong {
+.seller-review-deal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.seller-review-deal strong {
   overflow-wrap: anywhere;
+}
+.seller-review-deal span {
+  color: var(--brand);
+  font-weight: 700;
 }
 .seller-review p {
   margin: 0;

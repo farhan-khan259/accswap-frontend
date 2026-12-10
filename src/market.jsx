@@ -1992,7 +1992,10 @@ export function Seller() {
                             </span>
                             <time>{time(review.createdAt)}</time>
                           </div>
-                          <strong>{review.listing || 'Completed deal'}</strong>
+                          <div className="seller-review-deal">
+                            <strong>{review.listing || 'Completed deal'}</strong>
+                            {review.amount != null && <span>{formatMoney(review.amount)}</span>}
+                          </div>
                           {review.comment && <p>{review.comment}</p>}
                           <small>Verified transaction review</small>
                         </article>

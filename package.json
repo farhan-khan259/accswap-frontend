@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && node scripts/prerender-seo.js",
+    "dev": "node init && vite",
+    "build": "node init && vite build && node scripts/prerender-seo.js",
     "preview": "vite preview"
   },
   "dependencies": {
