@@ -2896,6 +2896,38 @@ select {
   border-color: #16a34a;
   color: #fff;
 }
+.deal-secured-notice {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #bfd6ff;
+  border-radius: 10px;
+  background: #e1edff;
+  color: #163d80;
+  line-height: 1.5;
+}
+.deal-secured-notice svg { flex: none; margin-top: 2px; }
+.deal-secured-notice strong { font-weight: 800; }
+.deal-secured-notice p { margin: 5px 0 0; }
+.secured-payment-summary .key-values div { border: 0; padding: 10px 0; font-size: 14px; }
+.secured-payment-summary .key-values .direct-payment-total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 16px; }
+.secured-payment-summary .direct-payment-total dt { color: var(--ink); font-weight: 800; }
+.secured-deal-actions { align-content: start; }
+.secured-deal-actions .btn { width: 100%; }
+.secured-deal-actions > .text-link { justify-self: center; color: var(--ink); margin-top: 5px; }
+.deal-action-hint, .admin-deal-action-hint { color: var(--muted); font-size: 12px; line-height: 1.4; margin: -4px 0 4px; }
+.secured-deal-dispute { margin-top: 14px; }
+.chip-account_secured, .chip-payment_sent { background: #2563eb; color: #fff; }
+.admin-deal-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.admin-deal-actions .deal-release-button, .admin-deal-actions .btn-primary { width: 100%; }
+.admin-deal-action-hint { align-self: center; text-align: center; }
+.admin-deal-modal .key-values a { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; }
+@media (max-width: 720px) {
+  .secured-deal-columns { grid-template-columns: 1fr; }
+  .secured-payment-summary, .secured-deal-actions { padding: 18px; }
+  .secured-deal-dispute { margin-top: 18px; }
+}
+[data-theme='dark'] .deal-secured-notice { background: #142c50; border-color: #315b93; color: #d5e6ff; }
 button.chat-conversation-link {
   flex: 1;
   border: 0;

@@ -1061,23 +1061,25 @@ function Records({ section, title }) {
       {row && (
         <Modal
           title={description(section, row)[0]}
+          className={section === 'deals' ? 'admin-deal-modal' : ''}
           onClose={() => setRow(null)}
         >
           <div className="stack">
             <p className="muted preserve">{description(section, row)[1]}</p>
             <dl className="key-values">
               <div>
-                <dt>{section === 'deals' ? 'Transaction ID' : 'Record ID'}</dt>
-                <dd>{section === 'deals' ? (row.transactionId != null ? '#' + row.transactionId : 'Unavailable') : row._id}</dd>
+                <dt>Record ID</dt>
+                <dd>{row._id}</dd>
               </div>
               {section === 'deals' &&
                 user.role === 'admin' &&
-                row.accessEmail && (
+                (row.accessEmail || row.buyerAccountEmail) && (
                   <div>
-                    <dt>{row.platform === 'youtube' ? 'Buyer’s YouTube Manager Email' : 'Buyer’s access email'}</dt>
-                    <dd>{row.accessEmail}</dd>
+                    <dt>{row.platform === 'youtube' ? 'Buyer’s YouTube Manager Email' : 'Buyer’s access email'}<br /><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={12} /></Link></dt>
+                    <dd>{row.accessEmail || row.buyerAccountEmail}</dd>
                   </div>
                 )}
+              {section === 'deals' && user.role === 'admin' && row.seller && <div><dt>Seller’s access email<br /><Link className="text-link" to={'/seller/' + row.seller} target="_blank">View seller’s Accswap profile <ArrowUpRight size={12} /></Link></dt><dd>{row.sellerAccountEmail || 'Unavailable'}</dd></div>}
               {[
                 'status',
                 'role',
@@ -1098,7 +1100,7 @@ function Records({ section, title }) {
                     <dt>{friendly(k)}</dt>
                     <dd>
                       {k === 'fee'
-                        ? formatMoney(row[k])
+                        ? formatMoney(row[k]) + (section === 'deals' && row.platform !== 'youtube' ? ' (Escrow Fee Only)' : '')
                         : ['releaseAt', 'reviewedAt'].includes(k)
                           ? time(row[k])
                           : String(row[k])}
@@ -1106,7 +1108,7 @@ function Records({ section, title }) {
                   </div>
                 ))}
             </dl>
-            {section === 'deals' && row.buyer && (
+            {section === 'deals' && row.buyer && user.role !== 'admin' && (
               <p><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={14} /></Link></p>
             )}
             {section === 'deals' && row.facebookProfileLink && user.role === 'admin' && (
@@ -1334,7 +1336,6 @@ function Records({ section, title }) {
                     </div>
                   ))}
                 </div>
-                <DealTranscript id={row._id} />
               </>
             )}
             {section === 'listings' &&
@@ -1405,23 +1406,26 @@ function Records({ section, title }) {
                 </Button>
               </form>
             )}
-            <div className="row-actions">
+            <div className={section === 'deals' ? 'admin-deal-actions' : 'row-actions'}>
+              {section === 'deals' && row.platform !== 'youtube' && row.status !== 'payment_received' && !['complete', 'refunded'].includes(row.status) && <><Button className="deal-release-button" disabled>Mark Deal Completed</Button><p className="admin-deal-action-hint">Available after the seller confirms payment. No wallet payout.</p></>}
               {allowed().map((key) => (
-                <Button
+                <React.Fragment key={key}><Button
                   key={key}
-                  variant={action === key ? 'primary' : 'outline'}
+                  variant={action === key || key === 'secure' ? 'primary' : 'outline'}
                   className={key === 'release' ? 'deal-release-button' : undefined}
                   onClick={() => {
                     setEditing(null)
                     choose(key)
                   }}
                 >
+                  {key === 'secure' && <LockKeyhole size={16} />}
                   {section === 'payments' && key === 'reject'
                     ? 'Reject deposit'
                     : actionLabels[key]}
-                </Button>
+                </Button>{key === 'release' && row.platform !== 'youtube' && <p className="admin-deal-action-hint">Closes deal &amp; marks listing as sold. No wallet payout.</p>}</React.Fragment>
               ))}
             </div>
+            {section === 'deals' && <DealTranscript id={row._id} />}
             {action && (
               <form className="stack admin-confirm" onSubmit={save}>
                 <ErrorBox text={error} />

@@ -698,6 +698,15 @@ export function Deal() {
   const [credentials, setCredentials] = useState({ username: '', password: '', recovery: '' })
   const [clock, setClock] = useState(Date.now())
   useEffect(() => {
+    let active = true
+    const refresh = () => api('/deals/' + id).then((row) => {
+      if (active) result.setData(row)
+    }).catch(() => {})
+    const timer = setInterval(refresh, 8000)
+    window.addEventListener('focus', refresh)
+    return () => { active = false; clearInterval(timer); window.removeEventListener('focus', refresh) }
+  }, [id])
+  useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
@@ -734,26 +743,28 @@ export function Deal() {
       <Data state={result}>
         {(row) => {
           const buying = row.buyer === user._id
+          const direct = ['instagram', 'tiktok', 'facebook'].includes(row.platform)
+          const secured = direct && ['account_secured', 'payment_sent'].includes(row.status)
           const remaining = row.releaseAt ? Math.max(0, new Date(row.releaseAt).getTime() - clock) : 0
           const seconds = Math.floor(remaining / 1000)
           return (
             <>
               <PageHead
                 title={row.title}
-                description={friendly(row.mode) + ' deal' + (row.transactionId != null ? ' · Transaction ID #' + row.transactionId : '')}
+                description={friendly(row.mode) + ' deal · ' + row._id}
                 action={<Chip value={row.status} />}
               />
-              {row.platform !== 'youtube' && row.status === 'account_secured' && <div className="notice section-gap">Account secured by Escrow Agent. {buying ? `Pay ${formatMoney(row.price)} directly to the seller, then mark payment sent.` : 'The buyer will pay you directly and mark the payment sent.'}</div>}
+              {secured && <div className="deal-secured-notice section-gap"><LockKeyhole size={21} /><div><strong>✓ Account secured by Escrow Agent</strong><p>{buying ? `Admin has secured the account credentials. ${row.status === 'account_secured' ? `Please transfer the ${formatMoney(row.price)} payment directly to the seller, then click "Mark Payment Sent" below.` : 'Your payment has been marked as sent. The seller will verify and confirm.'}` : `The admin has secured account access. Once you receive the ${formatMoney(row.price)} payment directly from the buyer, click "Confirm Payment Received" below.`}</p></div></div>}
               {row.status === 'seven_day_hold' && <div className="notice section-gap">7-Day Transfer Hold: {remaining ? `${Math.floor(seconds / 86400)}d ${Math.floor(seconds % 86400 / 3600)}h ${Math.floor(seconds % 3600 / 60)}m ${seconds % 60}s remaining` : 'Hold ended. The escrow agent will complete the ownership transfer.'}</div>}
-              <div className="two-col">
-                <section className="panel spacing">
+              <div className={'two-col' + (secured ? ' secured-deal-columns' : '')}>
+                <section className={'panel spacing' + (secured ? ' secured-payment-summary' : '')}>
                   <h2>Payment summary</h2>
                   <dl className="key-values">
                     <div>
                       <dt>Listing price</dt>
                       <dd>{formatMoney(row.price)}</dd>
                     </div>
-                    {buying && row.accessEmail && (
+                    {!secured && buying && row.accessEmail && (
                       <div>
                         <dt>
                           {row.platform === 'youtube'
@@ -767,7 +778,7 @@ export function Deal() {
                         </dd>
                       </div>
                     )}
-                    {row.facebookProfileLink && (
+                    {!secured && row.facebookProfileLink && (
                       <div>
                         <dt>Facebook profile</dt>
                         <dd>
@@ -782,16 +793,16 @@ export function Deal() {
                       </div>
                     )}
                     <div>
-                      <dt>Marketplace fee</dt>
-                      <dd>{formatMoney(row.fee)}</dd>
+                      <dt>{secured && buying ? 'Escrow fee' : 'Marketplace fee'}</dt>
+                      <dd>{formatMoney(row.fee)}{secured && buying ? ' (Paid)' : ''}</dd>
                     </div>
-                    {row.platform !== 'youtube' && <div><dt>{buying ? 'Amount to pay seller directly' : 'Payment received directly from buyer'}</dt><dd>{formatMoney(row.price)}</dd></div>}
-                    <div>
+                    {secured ? (buying ? <div className="direct-payment-total"><dt>Amount to pay seller directly</dt><dd>{formatMoney(row.price)}</dd></div> : <div><dt>Escrow fee paid</dt><dd>{formatMoney(row.fee)} (Paid by Buyer)</dd></div>) : direct && <div><dt>{buying ? 'Amount to pay seller directly' : 'Payment received directly from buyer'}</dt><dd>{formatMoney(row.price)}</dd></div>}
+                    {!secured && <div>
                       <dt>Collected from wallet</dt>
                       <dd>
                         {formatMoney(row.funded.credits + row.funded.crypto)}
                       </dd>
-                    </div>
+                    </div>}
                     {row.releaseAt && (
                       <div>
                         <dt>Review period ends</dt>
@@ -806,7 +817,7 @@ export function Deal() {
                     </p>
                   )}
                 </section>
-                <section className="panel spacing stack">
+                <section className={'panel spacing stack' + (secured ? ' secured-deal-actions' : '')}>
                   <h2>Deal actions</h2>
                   {!buying && row.status === 'funded' && !row.sellerAcceptedAt && (
                     <div className="stack">
@@ -818,6 +829,8 @@ export function Deal() {
                   {!buying && row.status === 'funded' && row.sellerAcceptedAt && ['tiktok', 'instagram'].includes(row.platform) && (
                     row.accountDetailsSubmittedAt ? <p>Account details submitted to admin.</p> : <Button onClick={() => start('account-details')}>Submit Account Details</Button>
                   )}
+                  {secured && buying && row.status === 'account_secured' && <><Button onClick={() => start('payment_sent')}>Mark Payment Sent</Button><p className="deal-action-hint">Click only after you have transferred the {formatMoney(row.price)} payment to the seller. Seller will verify and confirm.</p></>}
+                  {secured && !buying && <><Button disabled={row.status !== 'payment_sent'} onClick={() => start('payment_received')}>Confirm Payment Received</Button><p className="deal-action-hint">{row.status === 'payment_sent' ? `Click only after you have received the ${formatMoney(row.price)} payment from the buyer.` : 'Available after the buyer marks payment as sent.'}</p></>}
                   <Button
                     variant="outline"
                     onClick={() =>
@@ -826,13 +839,11 @@ export function Deal() {
                         .catch((err) => toast(err.message))
                     }
                   >
-                    <MessageSquare size={16} /> Open deal conversation
+                    {secured ? null : <MessageSquare size={16} />} Open deal conversation
                   </Button>
-                  {buying && row.status === 'account_secured' && <Button onClick={() => start('payment_sent')}>Mark Payment Sent</Button>}
-                  {!buying && row.status === 'payment_sent' && <Button onClick={() => start('payment_received')}>Confirm Payment Received</Button>}
                   {!row.escrowWorkflow && !buying && row.status === 'funded' && row.sellerAcceptedAt && <Button onClick={() => start('sent')}>Mark Transferred</Button>}
                   {!row.escrowWorkflow && buying && row.status === 'transferring' && <Button disabled={remaining > 0} onClick={() => start('confirm')}>Confirm successful transfer</Button>}
-                  {['funded', 'transferring', 'confirmed', 'account_secured', 'payment_sent', 'payment_received', 'seven_day_hold'].includes(
+                  {!secured && ['funded', 'transferring', 'confirmed', 'account_secured', 'payment_sent', 'payment_received', 'seven_day_hold'].includes(
                     row.status,
                   ) && (
                     <Button variant="danger" onClick={() => start('dispute')}>
@@ -844,6 +855,7 @@ export function Deal() {
                   </Link>
                 </section>
               </div>
+              {secured && <div className="secured-deal-dispute"><Button variant="danger" onClick={() => start('dispute')}>Open dispute</Button></div>}
               <section className="panel spacing section-gap">
                 <h2>Deal timeline</h2>
                 <div className="timeline">
