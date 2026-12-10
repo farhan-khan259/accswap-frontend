@@ -2,11 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /app/
-Disallow: /auth
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
-Disallow: /sell$
 Disallow: /sell/
 
 Sitemap: https://accswap.com/sitemap.xml

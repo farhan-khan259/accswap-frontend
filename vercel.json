@@ -27,5 +27,18 @@
       ]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.accswap.com" }], "destination": "https://accswap.com/:path*", "statusCode": 301 },
+    { "source": "/channel/:id", "destination": "/listing/:id", "statusCode": 301 },
+    { "source": "/User/:id", "destination": "/seller/:id", "statusCode": 301 },
+    { "source": "/escrow", "destination": "/how-it-works", "statusCode": 301 },
+    { "source": "/sell-youtube-channel", "destination": "/sell", "statusCode": 301 }
+  ],
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/marketplace", "destination": "/seo/marketplace.html" },
+    { "source": "/marketplace/:platform(youtube|instagram|tiktok|facebook)", "destination": "/seo/marketplace--:platform.html" },
+    { "source": "/:page(sell|top-sellers|how-it-works|escrow-fee|support|auth|youtube-channels|sold-out-channels|blog|about|escrow-services|refund|terms|privacy)", "destination": "/seo/:page.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

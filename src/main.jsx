@@ -79,6 +79,7 @@ import {
   themes,
 } from './preferences.js'
 import { publicOnly, publicSite } from './public-data.js'
+import { pageMetadata, siteOrigin } from './seo.js'
 
 const initialSite = {
   siteName: 'Accswap',
@@ -176,6 +177,7 @@ const routeMetadata = {
     description:
       'Read practical guides about listing, reviewing, and transferring creator accounts on AccSwap.',
   },
+  ...pageMetadata,
 }
 function metadataForPath(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
@@ -251,6 +253,14 @@ function RouteMetadata() {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', description)
+    const path = pathname.replace(/\/+$/, '') || '/'
+    const canonical = siteOrigin + path
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical)
+    const robots = document.querySelector('meta[name="robots"]')
+    if (robots) robots.setAttribute('content', /^\/(auth|app|admin)(\/|$)/.test(path) ? 'noindex, nofollow' : 'index, follow')
   }, [pathname])
   return null
 }
