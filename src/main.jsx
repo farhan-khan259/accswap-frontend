@@ -44,6 +44,7 @@ import {
   toAuth,
   useApp,
   Avatar,
+  apiBase,
 } from './ui.jsx'
 import {
   Home,
@@ -691,6 +692,40 @@ function Footer() {
 }
 function Layout() {
   const { startup, site, user } = useApp()
+  const [unreadMessages, setUnreadMessages] = useState(0)
+
+  useEffect(() => {
+    if (!user) {
+      setUnreadMessages(0)
+      return
+    }
+    let active = true
+    const load = () =>
+      api('/chat')
+        .then((threads) => {
+          if (active)
+            setUnreadMessages(
+              threads.reduce((total, thread) => total + (Number(thread.unreadCount) || 0), 0),
+            )
+        })
+        .catch(() => {
+          if (active) setUnreadMessages(0)
+        })
+    load()
+    const stream = new EventSource(apiBase + '/chat/events/inbox', {
+      withCredentials: true,
+    })
+    stream.onmessage = load
+    window.addEventListener('accswap:chat-read', load)
+    const timer = setInterval(load, 8000)
+    return () => {
+      active = false
+      clearInterval(timer)
+      stream.close()
+      window.removeEventListener('accswap:chat-read', load)
+    }
+  }, [user])
+
   return (
     <>
       <Header />
@@ -721,9 +756,17 @@ function Layout() {
           <Search size={19} />
           Explore
         </NavLink>
-        <NavLink to="/app/chat">
+        <NavLink to="/app/chat" className="bottom-nav-chat">
           <MessageSquare size={19} />
           Chat
+          {unreadMessages > 0 && (
+            <span
+              className="bottom-nav-unread-count"
+              aria-label={`${unreadMessages} unread messages`}
+            >
+              {unreadMessages > 99 ? '99+' : unreadMessages}
+            </span>
+          )}
         </NavLink>
         <NavLink to={user ? '/app' : '/auth'} end={Boolean(user)}>
           {user ? <UserRound size={19} /> : <LayoutDashboard size={19} />}

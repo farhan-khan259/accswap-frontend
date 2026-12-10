@@ -3703,6 +3703,7 @@ button.chat-conversation-link {
     background: var(--white);
   }
   .bottom-nav a {
+    position: relative;
     display: grid;
     justify-items: center;
     gap: 2px;
@@ -3710,6 +3711,23 @@ button.chat-conversation-link {
     font-size: 9px;
     font-weight: 850;
     padding: 3px;
+  }
+  .bottom-nav-unread-count {
+    position: absolute;
+    top: -4px;
+    right: calc(50% - 18px);
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    place-items: center;
+    border: 2px solid var(--white);
+    border-radius: 999px;
+    background: #e3342f;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 850;
+    line-height: 1;
   }
   .bottom-nav a.active {
     color: var(--brand);
