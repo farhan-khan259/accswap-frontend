@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Clock,
   Crown,
   Heart,
   Inbox,
@@ -300,6 +301,23 @@ export function Chip({ value }) {
       {friendly(value)}
     </span>
   )
+}
+export function TransferCountdown({ releaseAt }) {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [releaseAt])
+  const end = new Date(releaseAt).getTime()
+  if (!releaseAt || !Number.isFinite(end)) return null
+  const seconds = Math.max(0, Math.ceil((end - now) / 1000))
+  const values = [Math.floor(seconds / 86400), Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
+  return <section className="transfer-countdown" aria-label="7-day waiting period">
+    <h2>7-day waiting period</h2>
+    <div className="transfer-countdown-heading"><span><Clock size={22} /></span><p>{seconds ? 'Primary ownership can be transferred in' : 'Waiting period complete. The escrow agent can complete the ownership transfer.'}</p></div>
+    <div className="transfer-countdown-grid">{values.map((value, index) => <div key={index}><strong>{String(value).padStart(2, '0')}</strong><span>{['days', 'hours', 'minutes', 'seconds'][index]}</span></div>)}</div>
+  </section>
 }
 export function Button({
   children,

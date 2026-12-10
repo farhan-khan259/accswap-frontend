@@ -47,6 +47,7 @@ import {
   PageHead,
   Pagination,
   PlatformIcon,
+  TransferCountdown,
   centsInput,
   field,
   friendly,
@@ -777,6 +778,13 @@ function Records({ section, title }) {
     [confirm, setConfirm] = useState(false),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
+  const [dealClock, setDealClock] = useState(Date.now())
+  useEffect(() => {
+    if (row?.status !== 'seven_day_hold') return
+    setDealClock(Date.now())
+    const timer = setInterval(() => setDealClock(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [row?.status, row?.releaseAt])
   const identity = useData(
     section === 'users' &&
       user.role === 'admin' &&
@@ -833,7 +841,7 @@ function Records({ section, title }) {
           account_secured: ['refund'],
           payment_sent: ['refund'],
           payment_received: ['release', 'refund'],
-          seven_day_hold: [...(row.releaseAt && new Date(row.releaseAt) <= new Date() ? ['release'] : []), 'refund'],
+          seven_day_hold: [...(row.releaseAt && new Date(row.releaseAt).getTime() <= dealClock ? ['release'] : []), 'refund'],
         }[row.status] || []
       )
     if (section === 'payouts' && row.status === 'pending')
@@ -876,8 +884,12 @@ function Records({ section, title }) {
                     : {}),
                 }
             : { action, confirmed: confirm, note: message }
-      await post('/admin/' + section + '/' + row._id, payload)
-      setRow(null)
+      const updated = await post('/admin/' + section + '/' + row._id, payload)
+      if (section === 'deals') {
+        setRow((current) => ({ ...current, ...updated }))
+        setAction('')
+        setMessage('')
+      } else setRow(null)
       result.reload()
       toast('Admin action saved.')
     } catch (err) {
@@ -1068,8 +1080,8 @@ function Records({ section, title }) {
             <p className="muted preserve">{description(section, row)[1]}</p>
             <dl className="key-values">
               <div>
-                <dt>Record ID</dt>
-                <dd>{row._id}</dd>
+                <dt>{section === 'deals' && row.platform === 'youtube' ? 'Transaction ID' : 'Record ID'}</dt>
+                <dd>{section === 'deals' && row.platform === 'youtube' && row.transactionId != null ? '#' + row.transactionId : row._id}</dd>
               </div>
               {section === 'deals' &&
                 user.role === 'admin' &&
@@ -1080,6 +1092,7 @@ function Records({ section, title }) {
                   </div>
                 )}
               {section === 'deals' && user.role === 'admin' && row.seller && <div><dt>Seller’s access email<br /><Link className="text-link" to={'/seller/' + row.seller} target="_blank">View seller’s Accswap profile <ArrowUpRight size={12} /></Link></dt><dd>{row.sellerAccountEmail || 'Unavailable'}</dd></div>}
+              {section === 'deals' && row.platform === 'youtube' && <><div><dt>Escrow Mode</dt><dd>Full Escrow (7-Day Brand Account)</dd></div><div><dt>Amount held</dt><dd>{row.funded ? formatMoney((row.funded.credits || 0) + (row.funded.crypto || 0)) + ' (' + formatMoney(row.price) + ' payout + ' + formatMoney(row.fee) + ' fee)' : 'Unavailable'}</dd></div></>}
               {[
                 'status',
                 'role',
@@ -1108,6 +1121,7 @@ function Records({ section, title }) {
                   </div>
                 ))}
             </dl>
+            {section === 'deals' && row.platform === 'youtube' && row.status === 'seven_day_hold' && <TransferCountdown releaseAt={row.releaseAt} />}
             {section === 'deals' && row.buyer && user.role !== 'admin' && (
               <p><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={14} /></Link></p>
             )}
@@ -1329,7 +1343,7 @@ function Records({ section, title }) {
                     <div key={i}>
                       <span />
                       <div>
-                        <strong>{friendly(entry.status)}</strong>
+                        <strong>{entry.status === 'seven_day_hold' ? '7-Day Hold Started' : friendly(entry.status)}</strong>
                         <small>{time(entry.at)}</small>
                         {entry.note && <p>{entry.note}</p>}
                       </div>
@@ -1411,7 +1425,7 @@ function Records({ section, title }) {
               {allowed().map((key) => (
                 <React.Fragment key={key}><Button
                   key={key}
-                  variant={action === key || key === 'secure' ? 'primary' : 'outline'}
+                  variant={action === key || key === 'secure' || key === 'start_hold' ? 'primary' : 'outline'}
                   className={key === 'release' ? 'deal-release-button' : undefined}
                   onClick={() => {
                     setEditing(null)
@@ -1422,13 +1436,15 @@ function Records({ section, title }) {
                   {section === 'payments' && key === 'reject'
                     ? 'Reject deposit'
                     : actionLabels[key]}
-                </Button>{key === 'release' && row.platform !== 'youtube' && <p className="admin-deal-action-hint">Closes deal &amp; marks listing as sold. No wallet payout.</p>}</React.Fragment>
+                </Button>{key === 'start_hold' && <p className="admin-deal-action-hint">Click to start the 7-day brand account waiting period.</p>}{key === 'start_hold' && <><Button className="deal-release-button" disabled><LockKeyhole size={16} /> Complete Deal &amp; Release Funds</Button><p className="admin-deal-action-hint">Unlocks after the 7-day hold · Releases {formatMoney(row.price)} to the seller.</p></>}{key === 'release' && row.platform !== 'youtube' && <p className="admin-deal-action-hint">Closes deal &amp; marks listing as sold. No wallet payout.</p>}{key === 'release' && row.platform === 'youtube' && <p className="admin-deal-action-hint">After transferring ownership, releases {formatMoney(row.price)} to the seller’s wallet.</p>}</React.Fragment>
               ))}
+              {section === 'deals' && row.platform === 'youtube' && row.status === 'seven_day_hold' && (!row.releaseAt || new Date(row.releaseAt).getTime() > dealClock) && <><Button className="deal-release-button" disabled><LockKeyhole size={16} /> Complete Deal &amp; Release Funds</Button><p className="admin-deal-action-hint">Unlocks after the 7-day waiting period · Releases {formatMoney(row.price)} to the seller’s wallet.</p></>}
             </div>
             {section === 'deals' && <DealTranscript id={row._id} />}
             {action && (
               <form className="stack admin-confirm" onSubmit={save}>
                 <ErrorBox text={error} />
+                {section === 'deals' && action === 'refund' && <div className="notice">{row.funded ? `Refund ${formatMoney((row.funded.credits || 0) + (row.funded.crypto || 0))} to the buyer’s wallet: ${formatMoney(row.funded.credits || 0)} service credits and ${formatMoney(row.funded.crypto || 0)} crypto balance. The deal will close and the listing will be restored if eligible.` : 'The buyer’s original wallet funding will be returned and the deal will close.'}{row.platform !== 'youtube' && ' Any payment made directly between buyer and seller is not returned by Accswap.'}</div>}
                 {action === 'publish' && (
                   <label className="check">
                     <input

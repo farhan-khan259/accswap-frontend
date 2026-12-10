@@ -47,6 +47,7 @@ import {
   useData,
   apiBase,
   PresenceBadge,
+  TransferCountdown,
   Avatar,
 } from './ui.jsx'
 
@@ -746,7 +747,6 @@ export function Deal() {
           const direct = ['instagram', 'tiktok', 'facebook'].includes(row.platform)
           const secured = direct && ['account_secured', 'payment_sent'].includes(row.status)
           const remaining = row.releaseAt ? Math.max(0, new Date(row.releaseAt).getTime() - clock) : 0
-          const seconds = Math.floor(remaining / 1000)
           return (
             <>
               <PageHead
@@ -755,7 +755,7 @@ export function Deal() {
                 action={<Chip value={row.status} />}
               />
               {secured && <div className="deal-secured-notice section-gap"><LockKeyhole size={21} /><div><strong>✓ Account secured by Escrow Agent</strong><p>{buying ? `Admin has secured the account credentials. ${row.status === 'account_secured' ? `Please transfer the ${formatMoney(row.price)} payment directly to the seller, then click "Mark Payment Sent" below.` : 'Your payment has been marked as sent. The seller will verify and confirm.'}` : `The admin has secured account access. Once you receive the ${formatMoney(row.price)} payment directly from the buyer, click "Confirm Payment Received" below.`}</p></div></div>}
-              {row.status === 'seven_day_hold' && <div className="notice section-gap">7-Day Transfer Hold: {remaining ? `${Math.floor(seconds / 86400)}d ${Math.floor(seconds % 86400 / 3600)}h ${Math.floor(seconds % 3600 / 60)}m ${seconds % 60}s remaining` : 'Hold ended. The escrow agent will complete the ownership transfer.'}</div>}
+              {row.platform === 'youtube' && row.status === 'seven_day_hold' && <div className="section-gap"><TransferCountdown releaseAt={row.releaseAt} /></div>}
               <div className={'two-col' + (secured ? ' secured-deal-columns' : '')}>
                 <section className={'panel spacing' + (secured ? ' secured-payment-summary' : '')}>
                   <h2>Payment summary</h2>
