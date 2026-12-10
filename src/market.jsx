@@ -1804,6 +1804,7 @@ export function Listing() {
 }
 export function Seller() {
   const { site } = useApp()
+  const formatMoney = useMoney()
   const { id } = useParams()
   const [network, setNetwork] = useState('all')
   const [page, setPage] = useState(1)
@@ -1890,6 +1891,14 @@ export function Seller() {
                       <span>Completed deals</span>
                     </div>
                   </div>
+                  <section className="seller-deal-history" aria-label="Deals history">
+                    <h2>Deals history</h2>
+                    <p>
+                      Made {data.stats.completed}{' '}
+                      {data.stats.completed === 1 ? 'deal' : 'deals'} worth{' '}
+                      <strong>{formatMoney(data.stats.volume)}</strong>
+                    </p>
+                  </section>
                 </section>
               </aside>
               <div className="seller-content">

@@ -5109,6 +5109,25 @@ button.chat-conversation-link {
   color: var(--muted);
   font-size: 11px;
 }
+.seller-deal-history {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+.seller-deal-history h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.seller-deal-history p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.seller-deal-history strong {
+  color: var(--brand);
+}
 .seller-content-heading,
 .seller-reviews-heading {
   display: flex;
