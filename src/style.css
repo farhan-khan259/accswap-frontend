@@ -2891,6 +2891,11 @@ select {
   font-weight: 800;
   line-height: 1;
 }
+.btn.deal-release-button {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
 button.chat-conversation-link {
   flex: 1;
   border: 0;

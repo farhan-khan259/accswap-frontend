@@ -1317,10 +1317,10 @@ export function Listing() {
                             <Field
                               label={
                                 row.platform === 'youtube'
-                                  ? 'Gmail address for YouTube access'
+                                  ? "Buyer's YouTube Manager Email"
                                   : 'Email address for account access'
                               }
-                              hint="This email will be visible to both parties in the private deal."
+                              hint={row.platform === 'youtube' ? 'The escrow agent will use this email to add you as a channel manager.' : 'The escrow agent will use this email for the account handover.'}
                             >
                               <input
                                 required
@@ -1355,9 +1355,9 @@ export function Listing() {
                                   as-is.
                                 </li>
                                 <li>
-                                  You have {row.holdDays || site.holdDays} days
-                                  to inspect the handoff. Raise any issue in the
-                                  deal room before the review period ends.
+                                  The escrow agent starts a seven-day ownership
+                                  transfer hold after adding your manager email.
+                                  Raise any issue in the deal room.
                                 </li>
                                 <li>
                                   Do not upload, edit, delete, or change account
@@ -2099,7 +2099,7 @@ export function Escrow({ kind = 'process' }) {
             earnings.
           </p>
           <p className="notice">
-            YouTube deals have a {site.holdDays}-day transfer review window.
+            YouTube deals have a seven-day ownership transfer hold.
           </p>
         </section>
       </div>

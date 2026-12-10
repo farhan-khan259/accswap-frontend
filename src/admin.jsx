@@ -98,6 +98,10 @@ const statuses = {
     'funded',
     'transferring',
     'confirmed',
+    'account_secured',
+    'payment_sent',
+    'payment_received',
+    'seven_day_hold',
     'disputed',
     'complete',
     'refunded',
@@ -823,9 +827,13 @@ function Records({ section, title }) {
       return (
         {
           disputed: ['resume', 'refund'],
-          confirmed: ['release', 'refund'],
+          confirmed: [...(!row.escrowWorkflow && row.releaseAt && new Date(row.releaseAt) <= new Date() ? ['release'] : []), 'refund'],
           transferring: ['refund'],
-          funded: ['refund'],
+          funded: [row.platform === 'youtube' ? 'start_hold' : 'secure', 'refund'],
+          account_secured: ['refund'],
+          payment_sent: ['refund'],
+          payment_received: ['release', 'refund'],
+          seven_day_hold: [...(row.releaseAt && new Date(row.releaseAt) <= new Date() ? ['release'] : []), 'refund'],
         }[row.status] || []
       )
     if (section === 'payouts' && row.status === 'pending')
@@ -909,7 +917,9 @@ function Records({ section, title }) {
     verify_demo: 'Approve demo KYC',
     approve_kyc: 'Approve identity verification',
     reject_kyc: 'Reject identity verification',
-    release: 'Release deal',
+    release: row?.platform === 'youtube' ? 'Complete Deal & Release Funds' : 'Mark Deal Completed',
+    secure: 'Mark Account Secured',
+    start_hold: 'Start 7-Day Transfer Hold',
     refund: 'Refund wallet',
     resume: 'Resume deal',
     paid: 'Record payout as paid',
@@ -1064,7 +1074,7 @@ function Records({ section, title }) {
                 user.role === 'admin' &&
                 row.accessEmail && (
                   <div>
-                    <dt>Buyer’s access email</dt>
+                    <dt>{row.platform === 'youtube' ? 'Buyer’s YouTube Manager Email' : 'Buyer’s access email'}</dt>
                     <dd>{row.accessEmail}</dd>
                   </div>
                 )}
@@ -1309,6 +1319,9 @@ function Records({ section, title }) {
               )}
             {section === 'deals' && (
               <>
+                {row.platform === 'youtube' && row.status === 'funded' && <p>Ask the seller to add the escrow agent as owner, then add the buyer’s manager email before starting the hold.</p>}
+                {row.platform === 'youtube' && row.status === 'seven_day_hold' && <p>After the hold ends, promote the buyer to primary owner and remove the seller and agent before releasing funds.</p>}
+                {row.platform !== 'youtube' && row.status === 'payment_received' && <p>Hand over the account before completing the deal. No seller wallet payout will be made.</p>}
                 <div className="timeline">
                   {row.timeline?.map((entry, i) => (
                     <div key={i}>
@@ -1397,6 +1410,7 @@ function Records({ section, title }) {
                 <Button
                   key={key}
                   variant={action === key ? 'primary' : 'outline'}
+                  className={key === 'release' ? 'deal-release-button' : undefined}
                   onClick={() => {
                     setEditing(null)
                     choose(key)

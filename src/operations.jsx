@@ -696,6 +696,11 @@ export function Deal() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [credentials, setCredentials] = useState({ username: '', password: '', recovery: '' })
+  const [clock, setClock] = useState(Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
   const start = (key) => {
     setError('')
     setNote('')
@@ -729,7 +734,8 @@ export function Deal() {
       <Data state={result}>
         {(row) => {
           const buying = row.buyer === user._id
-          const holding = row.releaseAt && new Date(row.releaseAt) > new Date()
+          const remaining = row.releaseAt ? Math.max(0, new Date(row.releaseAt).getTime() - clock) : 0
+          const seconds = Math.floor(remaining / 1000)
           return (
             <>
               <PageHead
@@ -737,6 +743,8 @@ export function Deal() {
                 description={friendly(row.mode) + ' deal' + (row.transactionId != null ? ' · Transaction ID #' + row.transactionId : '')}
                 action={<Chip value={row.status} />}
               />
+              {row.platform !== 'youtube' && row.status === 'account_secured' && <div className="notice section-gap">Account secured by Escrow Agent. {buying ? `Pay ${formatMoney(row.price)} directly to the seller, then mark payment sent.` : 'The buyer will pay you directly and mark the payment sent.'}</div>}
+              {row.status === 'seven_day_hold' && <div className="notice section-gap">7-Day Transfer Hold: {remaining ? `${Math.floor(seconds / 86400)}d ${Math.floor(seconds % 86400 / 3600)}h ${Math.floor(seconds % 3600 / 60)}m ${seconds % 60}s remaining` : 'Hold ended. The escrow agent will complete the ownership transfer.'}</div>}
               <div className="two-col">
                 <section className="panel spacing">
                   <h2>Payment summary</h2>
@@ -777,6 +785,7 @@ export function Deal() {
                       <dt>Marketplace fee</dt>
                       <dd>{formatMoney(row.fee)}</dd>
                     </div>
+                    {row.platform !== 'youtube' && <div><dt>{buying ? 'Amount to pay seller directly' : 'Payment received directly from buyer'}</dt><dd>{formatMoney(row.price)}</dd></div>}
                     <div>
                       <dt>Collected from wallet</dt>
                       <dd>
@@ -819,19 +828,11 @@ export function Deal() {
                   >
                     <MessageSquare size={16} /> Open deal conversation
                   </Button>
-                  {!buying && row.status === 'funded' && row.sellerAcceptedAt && (
-                    <Button onClick={() => start('sent')}>
-                      Mark Transferred
-                    </Button>
-                  )}
-                  {buying && row.status === 'transferring' && (
-                    <Button disabled={holding} onClick={() => start('confirm')}>
-                      {holding
-                        ? 'Transfer review window active'
-                        : 'Confirm successful transfer'}
-                    </Button>
-                  )}
-                  {['funded', 'transferring', 'confirmed'].includes(
+                  {buying && row.status === 'account_secured' && <Button onClick={() => start('payment_sent')}>Mark Payment Sent</Button>}
+                  {!buying && row.status === 'payment_sent' && <Button onClick={() => start('payment_received')}>Confirm Payment Received</Button>}
+                  {!row.escrowWorkflow && !buying && row.status === 'funded' && row.sellerAcceptedAt && <Button onClick={() => start('sent')}>Mark Transferred</Button>}
+                  {!row.escrowWorkflow && buying && row.status === 'transferring' && <Button disabled={remaining > 0} onClick={() => start('confirm')}>Confirm successful transfer</Button>}
+                  {['funded', 'transferring', 'confirmed', 'account_secured', 'payment_sent', 'payment_received', 'seven_day_hold'].includes(
                     row.status,
                   ) && (
                     <Button variant="danger" onClick={() => start('dispute')}>
@@ -865,6 +866,8 @@ export function Deal() {
                     {
                       accept: 'Accept deal',
                       decline: 'Decline deal',
+                      payment_sent: 'Confirm payment sent directly to seller',
+                      payment_received: 'Confirm payment received from buyer',
                       sent: 'Confirm transfer started',
                       confirm: 'Confirm successful transfer',
                       dispute: 'Open a dispute',
