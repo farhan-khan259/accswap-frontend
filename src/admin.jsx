@@ -1091,7 +1091,6 @@ function Records({ section, title }) {
                     <dd>{row.accessEmail || row.buyerAccountEmail}</dd>
                   </div>
                 )}
-              {section === 'deals' && user.role === 'admin' && row.seller && <div><dt>Seller’s access email<br /><Link className="text-link" to={'/seller/' + row.seller} target="_blank">View seller’s Accswap profile <ArrowUpRight size={12} /></Link></dt><dd>{row.sellerAccountEmail || 'Unavailable'}</dd></div>}
               {section === 'deals' && row.platform === 'youtube' && <><div><dt>Escrow Mode</dt><dd>Full Escrow (7-Day Brand Account)</dd></div><div><dt>Amount held</dt><dd>{row.funded ? formatMoney((row.funded.credits || 0) + (row.funded.crypto || 0)) + ' (' + formatMoney(row.price) + ' payout + ' + formatMoney(row.fee) + ' fee)' : 'Unavailable'}</dd></div></>}
               {[
                 'status',
