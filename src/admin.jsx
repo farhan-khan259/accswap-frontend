@@ -868,12 +868,12 @@ function Records({ section, title }) {
       return ['paid', 'rejected']
     if (section === 'tickets') {
       if (row.type === 'email_change')
-        return row.status === 'open'
+        return ['open', 'resolved'].includes(row.status) &&
+          !row.emailChangeDecision
           ? [
               'approve_email_change',
               'reject_email_change',
-              'reply',
-              'resolve',
+              ...(row.status === 'open' ? ['reply', 'resolve'] : []),
             ]
           : []
       return ['reply', 'resolve']
