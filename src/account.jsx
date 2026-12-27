@@ -962,6 +962,7 @@ export function Settings() {
   const [password, setPassword] = useState({ current: '', password: '' })
   const [dialog, setDialog] = useState('')
   const [message, setMessage] = useState('')
+  const [requestedEmail, setRequestedEmail] = useState('')
   const [error, setError] = useState('')
   const [dialogError, setDialogError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -1016,8 +1017,14 @@ export function Settings() {
     setDialogError('')
     setBusy(true)
     try {
-      await post('/account/requests', { type: dialog, message })
+      await post('/account/requests', {
+        type: dialog,
+        message,
+        ...(dialog === 'email_change' ? { requestedEmail } : {}),
+      })
       setDialog('')
+      setRequestedEmail('')
+      setMessage('')
       toast('Request sent to support.')
     } catch (err) {
       setDialogError(err.message)
@@ -1237,6 +1244,7 @@ export function Settings() {
               variant="outline"
               onClick={() => {
                 setMessage('')
+                setRequestedEmail('')
                 setDialogError('')
                 setDialog('email_change')
               }}
@@ -1247,6 +1255,7 @@ export function Settings() {
               variant="danger"
               onClick={() => {
                 setMessage('')
+                setRequestedEmail('')
                 setDialogError('')
                 setDialog('deletion')
               }}
@@ -1267,11 +1276,22 @@ export function Settings() {
         >
           <form className="stack" onSubmit={request}>
             <ErrorBox text={dialogError} />
+            {dialog === 'email_change' && (
+              <Field label="New email address">
+                <input
+                  required
+                  type="email"
+                  autoComplete="email"
+                  value={requestedEmail}
+                  onChange={(e) => setRequestedEmail(e.target.value)}
+                />
+              </Field>
+            )}
             <Field
               label={
                 dialog === 'deletion'
                   ? 'Why are you closing your account?'
-                  : 'New email address and reason'
+                  : 'Reason for changing your email'
               }
             >
               <textarea
@@ -1723,6 +1743,11 @@ export function Support() {
                       <Chip value={row.status} />
                     </div>
                     <p className="preserve">{row.message}</p>
+                    {row.requestedEmail && (
+                      <p>
+                        Requested new email: <strong>{row.requestedEmail}</strong>
+                      </p>
+                    )}
                     {row.response && (
                       <div className="notice preserve">
                         <strong>Support reply</strong>

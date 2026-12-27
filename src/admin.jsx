@@ -109,7 +109,7 @@ const statuses = {
   ],
   payments: ['draft', 'pending', 'review', 'paid', 'rejected'],
   payouts: ['pending', 'paid', 'rejected'],
-  tickets: ['open', 'resolved'],
+  tickets: ['open', 'approved', 'rejected', 'resolved'],
   reports: ['open', 'resolved'],
 }
 export function AdminLogin() {
@@ -761,9 +761,23 @@ function description(section, row) {
     ]
   if (section === 'payouts')
     return [formatMoney(row.amount) + ' · ' + row.network, row.destination]
-  if (section === 'tickets') return [row.subject, row.message]
+  if (section === 'tickets')
+    return [
+      row.subject,
+      emailChangeAddress(row) && row.type === 'email_change'
+        ? emailChangeAddress(row) + ' · ' + row.message
+        : row.message,
+    ]
   if (section === 'reports') return ['Report ' + ref, row.reason]
   return [row.action, 'Actor ' + row.actor + ' · Target ' + row.target]
+}
+function emailChangeAddress(row) {
+  if (row.requestedEmail) return row.requestedEmail
+  const matches =
+    String(row.message || '').match(
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+    ) || []
+  return matches.length === 1 ? matches[0] : ''
 }
 function Records({ section, title }) {
   const { user, site, toast } = useApp()
@@ -805,7 +819,13 @@ function Records({ section, title }) {
   }
   const choose = (key) => {
     setAction(key)
-    setMessage('')
+    setMessage(
+      key === 'approve_email_change'
+        ? 'Your email change request was approved. Verify your new email before signing in again.'
+        : key === 'reject_email_change'
+          ? 'Your email change request was not approved. Please contact support if you need help.'
+          : '',
+    )
     setReviewCredit(row?.amount ? (row.amount / 100).toFixed(2) : '')
     setConfirm(false)
     setError('')
@@ -846,7 +866,18 @@ function Records({ section, title }) {
       )
     if (section === 'payouts' && row.status === 'pending')
       return ['paid', 'rejected']
-    if (section === 'tickets') return ['reply', 'resolve']
+    if (section === 'tickets') {
+      if (row.type === 'email_change')
+        return row.status === 'open'
+          ? [
+              'approve_email_change',
+              'reject_email_change',
+              'reply',
+              'resolve',
+            ]
+          : []
+      return ['reply', 'resolve']
+    }
     if (section === 'reports' && row.status === 'open') return ['resolve']
     if (section === 'payments' && row.status === 'pending')
       return manualCryptoMethods.has(row.method)
@@ -869,10 +900,13 @@ function Records({ section, title }) {
         section === 'payouts'
           ? { status: action, reference: message }
           : section === 'tickets'
-            ? {
-                status: action === 'resolve' ? 'resolved' : 'open',
-                response: message,
-              }
+                ? action === 'approve_email_change' ||
+                  action === 'reject_email_change'
+                  ? { action, response: message }
+                  : {
+                      status: action === 'resolve' ? 'resolved' : 'open',
+                      response: message,
+                    }
             : section === 'payments'
               ? {
                   action,
@@ -938,6 +972,8 @@ function Records({ section, title }) {
     rejected: 'Reject payout',
     reply: 'Reply',
     resolve: 'Resolve',
+    approve_email_change: 'Approve email change',
+    reject_email_change: 'Reject email change',
     reconcile: 'Check payment status',
     approve: 'Approve deposit',
   }
@@ -1083,6 +1119,14 @@ function Records({ section, title }) {
                 <dt>{section === 'deals' && row.platform === 'youtube' ? 'Transaction ID' : 'Record ID'}</dt>
                 <dd>{section === 'deals' && row.platform === 'youtube' && row.transactionId != null ? '#' + row.transactionId : row._id}</dd>
               </div>
+              {section === 'tickets' &&
+                row.type === 'email_change' &&
+                emailChangeAddress(row) && (
+                  <div>
+                    <dt>Requested new email</dt>
+                    <dd>{emailChangeAddress(row)}</dd>
+                  </div>
+                )}
               {section === 'deals' &&
                 user.role === 'admin' &&
                 (row.accessEmail || row.buyerAccountEmail) && (
@@ -1464,7 +1508,11 @@ function Records({ section, title }) {
                           ? 'External payment receipt or transaction reference'
                           : 'Rejection reason'
                         : section === 'tickets'
-                          ? 'Message to user'
+                          ? action === 'approve_email_change'
+                            ? 'Approval message to user'
+                            : action === 'reject_email_change'
+                              ? 'Rejection message to user'
+                              : 'Message to user'
                           : section === 'payments' &&
                               row.method === 'changenow' &&
                               row.status === 'review'
