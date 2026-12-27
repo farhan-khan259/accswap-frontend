@@ -418,8 +418,15 @@ export function Home() {
           </ActionLink>
         </div>
         <Data state={overview}>
-          {(data) => (
-            <>
+          {(data) => {
+            const visibleReviews = data.reviews.filter(
+              (review) =>
+                review.listing !== 'Hells Kitchen' &&
+                review.comment !== 'Best Seller',
+            )
+
+            return (
+              <>
               <div className="stat-grid">
                 <div className="panel stat">
                   <strong>{data.available}</strong>
@@ -431,14 +438,16 @@ export function Home() {
                 </div>
                 <div className="panel stat">
                   <strong>
-                    {data.reviewsCount ? data.rating.toFixed(1) + '/5' : '—'}
+                    {visibleReviews.length
+                      ? data.rating.toFixed(1) + '/5'
+                      : '—'}
                   </strong>
-                  <span>{data.reviewsCount} buyer reviews</span>
+                  <span>{visibleReviews.length} buyer reviews</span>
                 </div>
               </div>
-              {data.reviews.length > 0 && (
+              {visibleReviews.length > 0 && (
                 <div className="reference-grid">
-                  {data.reviews.map((review) => (
+                  {visibleReviews.map((review) => (
                     <article className="panel spacing stack" key={review._id}>
                       <strong>
                         {review.rating}/5 · {review.listing}
@@ -448,8 +457,9 @@ export function Home() {
                   ))}
                 </div>
               )}
-            </>
-          )}
+              </>
+            )
+          }}
         </Data>
       </section>
       <section className="wrap stack home-list">
