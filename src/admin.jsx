@@ -1131,7 +1131,7 @@ function Records({ section, title }) {
                 user.role === 'admin' &&
                 (row.accessEmail || row.buyerAccountEmail) && (
                   <div>
-                    <dt>{row.platform === 'youtube' ? 'Buyer’s YouTube Manager Email' : 'Buyer’s access email'}<br /><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={12} /></Link></dt>
+                    <dt>{row.platform === 'youtube' ? 'Buyer’s YouTube Manager Email' : 'Buyer’s access email'}</dt>
                     <dd>{row.accessEmail || row.buyerAccountEmail}</dd>
                   </div>
                 )}
@@ -1165,8 +1165,11 @@ function Records({ section, title }) {
                 ))}
             </dl>
             {section === 'deals' && row.platform === 'youtube' && row.status === 'seven_day_hold' && <TransferCountdown releaseAt={row.releaseAt} />}
-            {section === 'deals' && row.buyer && user.role !== 'admin' && (
+            {section === 'deals' && row.buyer && (
               <p><Link className="text-link" to={'/seller/' + row.buyer} target="_blank">View buyer’s Accswap profile <ArrowUpRight size={14} /></Link></p>
+            )}
+            {section === 'users' && (
+              <p><Link className="text-link" to={'/seller/' + row._id} target="_blank">View Accswap profile <ArrowUpRight size={14} /></Link></p>
             )}
             {section === 'deals' && row.facebookProfileLink && user.role === 'admin' && (
               <p><a className="text-link" href={row.facebookProfileLink} target="_blank" rel="noreferrer">Open buyer’s Facebook profile <ArrowUpRight size={14} /></a></p>
