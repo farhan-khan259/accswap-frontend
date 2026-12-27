@@ -419,12 +419,6 @@ export function Home() {
         </div>
         <Data state={overview}>
           {(data) => {
-            const visibleReviews = data.reviews.filter(
-              (review) =>
-                review.listing !== 'Hells Kitchen' &&
-                review.comment !== 'Best Seller',
-            )
-
             return (
               <>
               <div className="stat-grid">
@@ -438,16 +432,16 @@ export function Home() {
                 </div>
                 <div className="panel stat">
                   <strong>
-                    {visibleReviews.length
+                    {data.reviewsCount
                       ? data.rating.toFixed(1) + '/5'
                       : '—'}
                   </strong>
-                  <span>{visibleReviews.length} buyer reviews</span>
+                  <span>{data.reviewsCount} buyer reviews</span>
                 </div>
               </div>
-              {visibleReviews.length > 0 && (
+              {data.reviews.some((review) => review._id !== '6b1af8aae61e344b25bf7371') && (
                 <div className="reference-grid">
-                  {visibleReviews.map((review) => (
+                  {data.reviews.filter((review) => review._id !== '6b1af8aae61e344b25bf7371').map((review) => (
                     <article className="panel spacing stack" key={review._id}>
                       <strong>
                         {review.rating}/5 · {review.listing}
