@@ -392,18 +392,13 @@ function Thread({ id }) {
                 .filter((row) => row._id !== user._id)
                 .map((row) => (
                   <div className="thread-person" key={row._id}>
-                    {data.kind === 'support' ? (
-                      <span className="thread-profile-name">
-                        <strong>{row.name}</strong>
-                      </span>
-                    ) : (
-                      <Link
-                        className="thread-profile-name"
-                        to={'/seller/' + row._id}
-                      >
-                        <strong>{row.name}</strong>
-                      </Link>
-                    )}
+                    <Link
+                      className="thread-profile-name"
+                      to={'/seller/' + row._id}
+                      aria-label={'Open ' + row.name + ' profile'}
+                    >
+                      <strong>{row.name}</strong>
+                    </Link>
                     <small>{data.title}</small>
                     <PresenceBadge person={row} compact />
                   </div>
